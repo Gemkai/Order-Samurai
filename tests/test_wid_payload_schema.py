@@ -98,3 +98,17 @@ def test_malformed_payload_raises(mutate):
     mutate(payload)
     with pytest.raises(jsonschema.ValidationError):
         validate_payload(payload)
+
+
+def test_shipped_demo_payload_validates():
+    """The committed dashboard-ui/public/wid_payload.json is what a fresh checkout
+    boots on. reflex-engine validates it at startup and throws on a violation, so a
+    demo payload that drifts from the schema (e.g. a custom schema_version) kills
+    the dojo-api process and the dashboard never loads."""
+    import json
+    payload_path = _REPO / "dashboard-ui" / "public" / "wid_payload.json"
+    if not payload_path.exists():
+        pytest.skip("no shipped demo payload in this tree")
+    schema = json.loads(_WID_PAYLOAD_SCHEMA_PATH.read_text(encoding="utf-8"))
+    payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    jsonschema.Draft7Validator(schema).validate(payload)
