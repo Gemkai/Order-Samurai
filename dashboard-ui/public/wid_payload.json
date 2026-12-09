@@ -1,5 +1,5 @@
 {
-  "schema_version": "ordersamurai.demo.1",
+  "schema_version": "agentica.1",
   "timestamp": "2026-09-28T12:00:00Z",
   "platforms": [
     "claude",
