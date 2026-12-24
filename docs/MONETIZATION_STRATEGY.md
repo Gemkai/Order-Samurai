@@ -27,7 +27,7 @@ Order Samurai employs a clean, transparent **2-Tier Model (Free Core vs. Pro Lif
 * **Target**: Individual developers, open-source contributors, and teams evaluating agent containment.
 * **Core Principle**: Safety is never held hostage behind a paywall.
 * **Included**:
-  * **100% Fail-Closed Prompt-Injection & Subprocess Guards (14 ATT&CK Kill Chains)**.
+  * **Prompt-Injection & Subprocess Guards (14 ATT&CK Kill Chains)**. If the prompt-injection guard itself errors, it fails open on Claude Code and Codex and fails closed on Cursor and Gemini CLI.
   * **Real-Time In-Memory Secret Scrubber (<2ms)**: Redacts tokens, AWS/SSH keys, and passwords before prompts hit model gateways.
   * **Full 4-Pillar Metric Visibility**: SWORD, BOW, BRUSH, ARTS (7-day local rolling log window).
   * **Deterministic Reconciler**: `samurai doctor`, `samurai audit`, and `samurai reconcile`.

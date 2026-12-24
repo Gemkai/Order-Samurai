@@ -17,7 +17,7 @@ both, plus verification and troubleshooting.
 |---|---|---|
 | 14-chain ATT&CK security interception (prompt-injection, secret exfil) | ✅ | ✅ |
 | Real-time secret scrubbing | ✅ | ✅ |
-| Fail-closed security posture | ✅ | ✅ |
+| Fail-closed reflex repair gate (the prompt-injection guard fails open on Claude Code and Codex if it errors) | ✅ | ✅ |
 | Four-pillar metrics + web dashboard | ✅ | ✅ |
 | Honesty invariant (MEASURED vs SIMULATED labels) | ✅ | ✅ |
 | **Nightly Dojo** — scheduled regression checks and approved backlog work | — | ✅ |
