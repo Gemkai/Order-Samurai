@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.4] - 2026-12-24
+
+### Fixed
+
+- Reinstalling preserves this machine's daily budget ledger, vibe measurements and calibration instead of replacing them with shipped defaults. Missing state initializes without overwriting a concurrent writer. The web installer also rejects archives without a usable CLI entrypoint before changing the install.
+- A source checkout that still uses the bundled demo payload starts again: the payload's `schema_version` matches the schema, so the dashboard API no longer exits at startup. (#103)
+
+### Security
+
+- Updated the API and dashboard npm lockfiles to clear every advisory `npm audit` reported on 2026-12-24, including Vite, `ws` and `body-parser`.
+
+### Changed
+
+- README, SECURITY, the honesty table and onboarding say when the prompt-injection guard fails open (Claude Code, Codex) and when it fails closed (Cursor, Gemini CLI). `BUSHIDO_FAIL_OPEN=false` governs only the reflex repair gate. (#102)
+
 ## [2.4.3] - 2026-10-27
 
 ### Changed
