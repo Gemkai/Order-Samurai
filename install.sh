@@ -43,8 +43,8 @@ offer_audit() {
 }
 
 # The package's own installer moves the sample dashboard data aside, adds the report
-# dependencies and writes the first real report. Protection does not need any of it, so a
-# failure here never stops the install. </dev/null: stdin may be this script. The license
+# dependencies and writes the first real report. Protection does not need any of it, so it
+# runs after the guards are registered, and a failure here never stops the install. </dev/null: stdin may be this script. The license
 # key stays with `samurai install`, which is the only step that needs it.
 install_package() {
   local package="$1" live="$1/dashboard-ui/public/wid_payload.json" saved=""
@@ -54,13 +54,18 @@ install_package() {
   if [ -f "${live}" ] && python3 -c 'import json, sys
 with open(sys.argv[1], encoding="utf-8") as f:
     sys.exit(0 if "license" in json.load(f) else 1)' "${live}" 2>/dev/null; then
-    saved="$(mktemp)" && cp "${live}" "${saved}"
+    saved="$(mktemp)" && cp "${live}" "${saved}" || saved=""
   fi
   env -u SAMURAI_LICENSE_KEY bash "${package}/bin/install.sh" </dev/null || \
     echo "  [!] Report dependencies were not installed; protection still works. Retry: bash \"${package}/bin/install.sh\""
   if [ -n "${saved}" ]; then
-    [ -e "${live}" ] || cp "${saved}" "${live}"
-    rm -f "${saved}"
+    # Through a temporary name, so a full disk cannot leave half a file in the live path.
+    if [ -e "${live}" ] || { cp "${saved}" "${live}.tmp" && mv -f "${live}.tmp" "${live}"; }; then
+      rm -f "${saved}"
+    else
+      rm -f "${live}.tmp"
+      echo "  [!] Your earlier dashboard data could not be put back. It is saved at ${saved}"
+    fi
   fi
 }
 
@@ -68,8 +73,9 @@ if [ -n "${SCRIPT_DIR}" ] && [ -f "${SAMURAI_BIN}" ]; then
   echo "⚔️  Order Samurai Local Installer"
   echo "--------------------------------------------------------"
   chmod +x "${SAMURAI_BIN}"
+  # install_package refreshes the dashboard once its packages are there.
+  SAMURAI_DEFER_REFRESH=1 python3 "${SAMURAI_BIN}" install </dev/null
   install_package "${SCRIPT_DIR}"
-  python3 "${SAMURAI_BIN}" install </dev/null
   python3 "${SAMURAI_BIN}" doctor </dev/null
   offer_audit "${SAMURAI_BIN}"
   echo "--------------------------------------------------------"
@@ -182,9 +188,10 @@ PYSEED
   fi
 
   chmod +x "${TARGET_DIR}/bin/samurai"
-  install_package "${TARGET_DIR}"
   # </dev/null: under curl | bash stdin is this script; the key prompt reads /dev/tty.
-  python3 "${TARGET_DIR}/bin/samurai" install </dev/null
+  # install_package refreshes the dashboard once its packages are there.
+  SAMURAI_DEFER_REFRESH=1 python3 "${TARGET_DIR}/bin/samurai" install </dev/null
+  install_package "${TARGET_DIR}"
   python3 "${TARGET_DIR}/bin/samurai" doctor </dev/null
   offer_audit "${TARGET_DIR}/bin/samurai"
   echo "--------------------------------------------------------"

@@ -9,6 +9,10 @@ At **Order Samurai**, privacy is not a feature — it is a core architectural in
 ## 1. Local-First Analysis, No Telemetry to Order Samurai
 
 - **100% On-Device Storage**: All telemetry, metric snapshots, agent session logs, secret detection events, and Dojo state files are stored locally in your filesystem (`~/.samurai/`, `~/.claude/data/` or project-relative `.tmp/`).
+- **Optional Session Recorder**: Off unless you run `samurai recorder on`. When a Claude Code session ends, it adds one line to
+  `~/.claude/telemetry/telemetry.jsonl` with the project folder's name, session id, model, token counts, an estimated cost, the
+  names of the tools and skills used, and how often certain words (such as "again" or "not working") appeared. It reads the
+  session's transcript to count these and stores no prompts, replies or code. `samurai recorder off` stops it and keeps the file.
 - **No Remote Event Tracking**: Order Samurai does not ping remote tracking endpoints, Google Analytics, Mixpanel, or custom telemetry servers.
 - **No Code or Prompt Harvesting by Order Samurai**: Your source code, subagent prompts, internal documentation, and LLM conversations are never uploaded to any Order Samurai server. If you explicitly configure a third-party cloud LLM provider (e.g. Gemini, Anthropic, OpenRouter) with your own API key for AI-assisted review, prompts are sent directly to that provider under its own privacy terms — Order Samurai does not intermediate, log, or retain that traffic.
 
@@ -34,7 +38,8 @@ Because all data remains on your local filesystem, you have total control over y
   - Some files stay outside `~/.samurai/`. The license backup holds your license key and purchase email in plain text, and
     replaces any earlier backup: to use it again, copy it to `~/.samurai/license.json` after reinstalling, which does not use
     another activation. Otherwise delete it. `secret_scrubber_realtime.jsonl` (labels and counts of detected secrets, not the
-    secrets) and `auto_eureka_skills.md` (a dashboard report) may be in `~/.claude/data/`; delete them if you do not want them.
+    secrets) and `auto_eureka_skills.md` (a dashboard report) may be in `~/.claude/data/`, and the session recorder's
+    `telemetry.jsonl` in `~/.claude/telemetry/`; delete them if you do not want them.
     Python packages the installer added for your user account also stay.
   - Do not delete `~/.samurai/` by hand: the hooks would stay registered and point at a missing file, which can block your
     agent's tool calls.

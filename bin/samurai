@@ -34,6 +34,10 @@ SCRUBBER_MATCHER = "Bash|Read"  # post-mode ignores WebFetch output
 # The guard makes one 3s local-LLM call and fails open, so 10s is ample.
 GUARD_TIMEOUT_S = 10
 SCRUBBER_TIMEOUT_S = 10
+RECORDER_EVENT = "SessionEnd"
+RECORDER_SCRIPT = "agentica_emit.py"
+RECORDER_TIMEOUT_S = 15
+RECORDER_LOG = "~/.claude/telemetry/telemetry.jsonl"  # agentica_core's store for Claude Code
 
 def _licensing_module():
     return _core_module("licensing")
@@ -165,6 +169,8 @@ def _refresh_dashboard():
     if (root / ".git").exists():
         print("  The dashboard was not refreshed: a git checkout keeps its sample data. "
               f"For your own: cd {shlex.quote(str(root))} && python3 refresh_dashboard.py")
+        return
+    if os.environ.get("SAMURAI_DEFER_REFRESH") == "1":  # install.sh refreshes it a step later
         return
     quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL,
              "env": {k: v for k, v in os.environ.items() if k != "SAMURAI_LICENSE_KEY"}}
@@ -513,9 +519,10 @@ def _group(matcher, command, timeout):
     return {"matcher": matcher, "hooks": [{"type": "command", "command": command, "timeout": timeout}]}
 
 
-def hook_definitions(harness, root):
+def hook_definitions(harness, root, recorder=False):
     """(event, group) pairs Samurai writes for a harness. Codex, Cursor and Gemini get the
-    guard only: the secret scrubber is not mirrored to them. Cursor entries are flat."""
+    guard only: the secret scrubber is not mirrored to them. Cursor entries are flat.
+    `recorder` adds the optional session recorder, which only Claude Code has."""
     if harness == "cursor":
         entry = {"command": _command(root, GUARD_SCRIPT), "timeout": GUARD_TIMEOUT_S, "failClosed": True}
         return [(event, dict(entry, matcher=matcher) if matcher else dict(entry))
@@ -528,15 +535,19 @@ def hook_definitions(harness, root):
                    _command(root, GUARD_SCRIPT), GUARD_TIMEOUT_S)
     if harness == "codex":
         return [("PreToolUse", guard)]
-    return [("PreToolUse", guard),
-            ("PostToolUse", _group(SCRUBBER_MATCHER, _command(root, SCRUBBER_SCRIPT), SCRUBBER_TIMEOUT_S))]
+    definitions = [("PreToolUse", guard),
+                   ("PostToolUse", _group(SCRUBBER_MATCHER, _command(root, SCRUBBER_SCRIPT), SCRUBBER_TIMEOUT_S))]
+    if recorder:
+        # The timeout also lifts Claude Code's 1.5 s limit on session-end hooks.
+        definitions.append((RECORDER_EVENT, _group("", _command(root, RECORDER_SCRIPT), RECORDER_TIMEOUT_S)))
+    return definitions
 
 
 def _known_definitions(harness, roots):
     """Every exact group an earlier or current Samurai wrote for this harness, per event."""
     known = {}
     for root in roots:
-        for event, group in hook_definitions(harness, root):
+        for event, group in hook_definitions(harness, root, recorder=True):
             known.setdefault(event, []).append(group)
         if harness == "claude":
             known["PreToolUse"].append(_group(GUARD_MATCHER, _command(root, GUARD_SCRIPT), LEGACY_TIMEOUT))
@@ -745,13 +756,21 @@ def _locate(groups, record, path):
 
 # --- Install ---------------------------------------------------------------------
 
-def _plan_install(harness, data, entry, paths, manifest, config):
+def _recorder_record(entry):
+    """The install record of the optional session recorder, or None when it is off."""
+    return next((r for r in (entry or {}).get("groups", []) if r["event"] == RECORDER_EVENT), None)
+
+
+def _plan_install(harness, data, entry, paths, manifest, config, recorder=False):
     """[(event, index or None to append, new definition, previous list)] for one config.
-    index None means append; a known group in place is replaced at its index."""
+    index None means append; a known group in place is replaced at its index. The session
+    recorder is planned when asked for, or when it is already on."""
     hooks = data.get("hooks", {})
     known = _known_definitions(harness, _owned_roots(paths, manifest))
+    recorder = (recorder or _recorder_record(entry) is not None
+                or any(g in known.get(RECORDER_EVENT, []) for g in hooks.get(RECORDER_EVENT, [])))
     plan = []
-    for event, definition in hook_definitions(harness, paths["root"]):
+    for event, definition in hook_definitions(harness, paths["root"], recorder):
         groups = hooks.get(event, [])
         record = next((r for r in (entry or {}).get("groups", []) if r["event"] == event), None)
         if record is not None:
@@ -813,7 +832,7 @@ def _recover_entry(entry, installing):
     return entry
 
 
-def _install_harness(harness, paths, manifest):
+def _install_harness(harness, paths, manifest, recorder=False):
     """Install or update one harness; returns its result text. Raises on refusal."""
     entry = manifest["harnesses"].get(harness)
     config = Path(entry["config_path"]) if entry else _config_path(harness, paths)
@@ -822,7 +841,7 @@ def _install_harness(harness, paths, manifest):
         raise Refusal(f"refusing: {paths['root']} contains '$', which Gemini CLI expands inside settings.json; "
                       f"install Order Samurai under a path without it")
     data = _hooks_doc(config)
-    plan = _plan_install(harness, data, entry, paths, manifest, config)
+    plan = _plan_install(harness, data, entry, paths, manifest, config, recorder)
     # Cursor files carry "version": 1; an otherwise unchanged file without it is rewritten.
     if (all(i is not None and data["hooks"][e][i] == d for e, i, d, _ in plan)
             and not (harness == "cursor" and "version" not in data)):
@@ -844,7 +863,7 @@ def _install_harness(harness, paths, manifest):
 
     def mutate(current):
         _validate_hooks_doc(current, config)
-        current_plan = _plan_install(harness, current, entry, paths, manifest, config)
+        current_plan = _plan_install(harness, current, entry, paths, manifest, config, recorder)
         current, final["records"] = _apply_plan(current, current_plan)
         if harness == "cursor":
             current.setdefault("version", 1)
@@ -1022,6 +1041,8 @@ def cmd_install(args):
 
     _print_results(results)
     _print_unprotected()
+    if results.get("claude") in ("installed", "updated", "unchanged"):
+        print(f"  Session recorder: {_recorder_state(paths)}")
 
     # install.sh runs `install` on every upgrade, and the zip never ships these
     # logs, so this is where rows from older guards get cleaned up.
@@ -1057,6 +1078,72 @@ def cmd_install(args):
     if targets and not failed:
         cmd_restart_hint(args)
     return 1 if failed or not targets else 0
+
+
+# --- Session recorder (optional) ---------------------------------------------------
+
+def _recorder_state(paths):
+    if _recorder_record(_load_manifest(paths)["harnesses"].get("claude")):
+        return f"on. Turn it off: {_self_cmd()} recorder off"
+    return f"off (optional; fills more dashboard metrics). Turn it on: {_self_cmd()} recorder on"
+
+
+def _recorder_off(paths, manifest):
+    """Remove only the recorder's hook. A hook that is already gone is just forgotten."""
+    entry = manifest["harnesses"].get("claude")
+    record = _recorder_record(entry)
+    if record is None:
+        return
+    config = Path(entry["config_path"])
+
+    def mutate(current):
+        _validate_hooks_doc(current, config)
+        groups = current.get("hooks", {}).get(RECORDER_EVENT, [])
+        try:
+            del groups[_locate(groups, record, config)]
+        except MissingHook:
+            if any(_runs_any(g, _script_paths([record["definition"]])) for g in groups):
+                raise Refusal(f"refusing: the session recorder's hook in {config} was edited; "
+                              f"remove it by hand, then re-run") from None
+        if not groups:
+            current.get("hooks", {}).pop(RECORDER_EVENT, None)
+        return current
+
+    _update_json_file(config, mutate, backup=(paths["backups"], CONFIG_BACKUP_LABELS["claude"]))
+    entry["groups"] = [r for r in entry["groups"] if r is not record]
+    _save_manifest(paths, manifest)
+
+
+def cmd_recorder(args):
+    paths = get_paths()
+    try:
+        if args.action == "status":
+            print(f"Session recorder: {_recorder_state(paths)}")
+            return 0
+        with _state_lock(paths):
+            manifest = _load_manifest(paths)
+            if args.action == "off":
+                _recorder_off(paths, manifest)
+                print(f"Session recorder is off. Earlier records stay in {RECORDER_LOG}; delete that file if you "
+                      "do not want them.")
+                return 0
+            if manifest["harnesses"].get("claude", {}).get("state") != "installed":
+                print(f"❌ The session recorder needs Order Samurai's Claude Code hooks. Run '{_self_cmd()} install' "
+                      "first.", file=sys.stderr)
+                return 1
+            paths["backups"].mkdir(parents=True, exist_ok=True)
+            _install_harness("claude", paths, manifest, recorder=True)
+    except (Refusal, TimeoutError, ValueError, UnsafeFile, ConcurrentModification, OSError) as e:
+        print(f"❌ {e}", file=sys.stderr)
+        return 1
+    print(f"""Session recorder is on for Claude Code. When a session ends it adds one line to
+{RECORDER_LOG} on this machine, with:
+  - the project folder's name, session id, model, token counts and an estimated cost
+  - the names of the tools and skills used, and how many calls and errors there were
+  - how often certain words appeared, such as "again" or "not working"
+It stores no prompts, replies or code, and sends nothing anywhere.
+Restart Claude Code to start recording. Turn it off: {_self_cmd()} recorder off""")
+    return 0
 
 
 def _dispatcher_covers_hooks(claude_settings: Path) -> bool:
@@ -1248,7 +1335,7 @@ def _registration_problem(harness, entry, paths):
     except (OSError, ValueError, UnsafeFile) as e:
         return f"cannot read {config}: {e}"
     hooks = doc.get("hooks", {})
-    current = dict(hook_definitions(harness, paths["root"]))
+    current = dict(hook_definitions(harness, paths["root"], recorder=True))
     for record in entry.get("groups", []):
         groups = hooks.get(record["event"], [])
         try:
@@ -1457,6 +1544,8 @@ def cmd_doctor(args):
     print("----------------------------------------")
     _print_results(results)
     _print_unprotected()
+    if "claude" in recorded:
+        print(f"  Session recorder: {_recorder_state(paths)}")
     _print_update_notice()
     print(f"Summary: {passed}/{total} checks passed.")
     print(f"Feedback or problems: {SUPPORT_EMAIL}")
@@ -1734,6 +1823,9 @@ def main():
     audit_parser.add_argument("--codex-dir", help="Override the Codex sessions root (default: $CODEX_HOME/sessions)")
     subparsers.add_parser("restart-hint", help="Print restart steps for the installed coding agents")
 
+    rec_parser = subparsers.add_parser("recorder", help="Turn the optional Claude Code session recorder on or off")
+    rec_parser.add_argument("action", choices=["on", "off", "status"])
+
     # uninstall
     un_parser = subparsers.add_parser("uninstall", help="Uninstall Order Samurai hooks and restore settings")
     un_parser.add_argument("--keep-data", action="store_true", help="Preserve ~/.samurai state directory")
@@ -1760,6 +1852,8 @@ def main():
         sys.exit(cmd_audit(args))
     elif args.command == "restart-hint":
         sys.exit(cmd_restart_hint(args))
+    elif args.command == "recorder":
+        sys.exit(cmd_recorder(args))
     elif args.command == "uninstall":
         sys.exit(cmd_uninstall(args))
     elif args.command == "activate":

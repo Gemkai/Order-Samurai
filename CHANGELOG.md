@@ -7,12 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `samurai recorder on` turns on an optional session recorder for Claude Code, which fills more of the dashboard's metrics. It is off by default. When a session ends it stores totals on your machine (tokens, tool names, an estimated cost), never your prompts or replies. `samurai recorder off` turns it off again.
+
 ### Fixed
 
+- The installers register the guards before they download the report packages, so a slow or failed download no longer delays protection. A full disk while they keep your dashboard data no longer stops the install.
+- `ronin disarm` now stops a running cycle, including anything it started, and records its cost. It used to leave the agent running and its cost uncounted.
+- When Ronin refuses to start because files have changed, the stash command it suggests no longer resets the day's spend.
+- `review_pending_patch.py` refuses to apply or reject a patch when it cannot record the decision, before changing anything.
+- Secret detection finds passwords in `postgresql://`, `mongodb+srv://` and driver-suffixed database links, redacts the password when the link's host is a private address, and no longer loses log rows when two hooks run at once.
 - Activating or deactivating Pro now refreshes the dashboard, so the Pro pages unlock (or lock) right away. If the refresh fails, the command says so and prints the step to run.
 - The GitHub installer no longer shows the sample dashboard as your own data. It now installs the report dependencies like the website installer, and an update keeps your existing dashboard data.
 - `ronin arm` reports an error when the daemon stops during startup, instead of "Daemon armed".
-- Ronin's daily budget counts the cost Claude Code reports for each cycle, including failed and discarded ones, and limits each cycle to what is left. A cycle that is stopped by its time limit reports no cost, so its full limit is counted, and Ronin then stops for the day. It used to count a flat $0.08. Ronin also stops if it cannot record the cost.
+- Ronin's daily budget counts the cost Claude Code reports for each cycle, including failed and discarded ones, and limits each cycle to what is left. A cycle that is stopped early usually reports no cost, so its full limit is counted, and Ronin then stops for the day. It used to count a flat $0.08. Ronin also stops if it cannot record the cost.
 - `review_pending_patch.py --apply` works from a git clone without extra settings, and applying or rejecting a patch is recorded in the review log. Neither worked in the shipped layout.
 
 ### Changed

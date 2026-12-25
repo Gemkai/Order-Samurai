@@ -167,6 +167,16 @@ def _resolve_queue_item(queue_id: str | None, patch_name: str, outcome: str) -> 
               file=sys.stderr)
 
 
+def _review_log_writable() -> bool:
+    """Checked before anything changes: a reviewed patch moves to the archive, so a decision
+    that could not be recorded could not be repeated either."""
+    log = STATE_DIR / "review_ledger.jsonl"
+    ok = log.is_file() and os.access(log, os.W_OK) if os.path.lexists(log) else os.access(STATE_DIR, os.W_OK)
+    if not ok:
+        print(f"review_pending_patch: cannot write the review log {log}; nothing was changed", file=sys.stderr)
+    return ok
+
+
 def do_list() -> int:
     patches = _pending()
     if not patches:
@@ -184,6 +194,8 @@ def do_show(name: str) -> int:
 
 def do_apply(name: str) -> int:
     patch = _resolve(name)
+    if not _review_log_writable():
+        return 1
     # Looked up before the patch moves, so a match is possible either way this ends.
     queue_id = _find_reflex_patch_queue_id(patch.name)
     # Anti-pattern #1: confirm the target is a git repo before piping git at it.
@@ -210,6 +222,8 @@ def do_apply(name: str) -> int:
 
 def do_reject(name: str) -> int:
     patch = _resolve(name)
+    if not _review_log_writable():
+        return 1
     queue_id = _find_reflex_patch_queue_id(patch.name)
     dest = _archive(patch, ARCHIVE_REJECTED)
     _resolve_queue_item(queue_id, patch.name, "reject")

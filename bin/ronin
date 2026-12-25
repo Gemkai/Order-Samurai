@@ -126,9 +126,9 @@ cmd_arm() {
   REPO_DIR="$REPO_DIR" nohup bash "$DAEMON_SCRIPT" >> "$nohup_log" 2>&1 &
   local new_pid=$!
 
-  # 7. Save PID, then wait for the daemon to pass its startup checks. It logs its WARN
-  #    baseline once they pass; the validator behind that can take minutes, so stop waiting
-  #    after 20 s and say so.
+  # 7. Save PID, then wait for the daemon to start its first cycle, which means every startup
+  #    check passed. The validator among them can take minutes, so stop waiting after 20 s
+  #    and say so.
   echo "$new_pid" > "$PID_FILE"
   local ready=0 waited
   for waited in {1..20}; do
@@ -140,9 +140,7 @@ cmd_arm() {
       _err "the daemon stopped right after starting (log: $nohup_log):
 ${reason:-no output}"
     fi
-    # Checked one pass after the line appears: the budget and backlog gates come right after it.
-    [[ "$ready" == 1 ]] && break
-    if tail -c "+$((log_start + 1))" "$nohup_log" | grep -q "Initial WARN baseline"; then ready=1; fi
+    if tail -c "+$((log_start + 1))" "$nohup_log" | grep -q "── cycle 1 ──"; then ready=1; break; fi
   done
 
   local daily_limit
@@ -168,7 +166,17 @@ cmd_disarm() {
   pid="$(_read_pid)"
   if [[ -n "$pid" ]] && _pid_running "$pid"; then
     if kill -TERM "$pid" 2>/dev/null; then
-      _info "Sent SIGTERM to PID $pid."
+      _info "Sent SIGTERM to PID $pid. A running cycle is stopped and its cost recorded."
+      local waited
+      for waited in {1..15}; do
+        _pid_running "$pid" || break
+        sleep 1
+      done
+      if _pid_running "$pid"; then
+        _info "Still stopping. Check with: bash bin/ronin status"
+      else
+        _info "Daemon stopped."
+      fi
     else
       _info "SIGTERM failed for PID $pid (may have already exited)."
     fi

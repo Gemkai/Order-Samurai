@@ -17,16 +17,63 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "${SCRIPT_DIR}/lib_pro_gate.sh" 2>/dev/null || { echo "Ronin Daemon: license gate missing (bin/lib_pro_gate.sh)" >&2; exit 2; }
 require_pro "Ronin Daemon"
 
-# Portable timeout: GNU coreutils `timeout` when present, bash watchdog on macOS
-# (where `timeout` does not exist — it silently killed every Mac meditation cycle).
-tmo() {
-  local secs="${1%s}"; shift
-  if command -v timeout >/dev/null 2>&1; then timeout "${secs}s" "$@"; return $?; fi
-  "$@" & local pid=$!
-  ( sleep "$secs" && kill -TERM "$pid" 2>/dev/null ) & local wd=$!
-  local rc=0; wait "$pid" || rc=$?
-  kill "$wd" 2>/dev/null || true
+# End a process group: TERM first, KILL what is left after 10 s. $1 is the group leader's PID.
+stop_group() {
+  local _
+  kill -TERM -- "-$1" 2>/dev/null || return 0
+  for _ in {1..20}; do
+    kill -0 -- "-$1" 2>/dev/null || return 0
+    sleep 0.5
+  done
+  kill -KILL -- "-$1" 2>/dev/null || true
+}
+
+# Run a cycle's agent for at most $1 seconds and return its exit code, or 124 when the time
+# limit ended it. The agent gets its own process group (set -m), so stopping it also stops
+# whatever it started. macOS has no `timeout` command, so a watchdog stands in for it there;
+# $2 is the scratch file it leaves when it ended the agent.
+AGENT_PID=""
+STOPPING=0
+run_agent() {
+  local secs="$1" expired="$2" watchdog="" rc
+  shift 2
+  rm -f "$expired"
+  set -m
+  if command -v timeout >/dev/null 2>&1; then
+    timeout -k 10 "$secs" "$@" </dev/null &
+    AGENT_PID=$!
+  else
+    "$@" </dev/null &
+    AGENT_PID=$!
+    ( sleep "$secs"; : > "$expired"; stop_group "$AGENT_PID" ) </dev/null >/dev/null 2>&1 &
+    watchdog=$!
+  fi
+  set +m
+  # A stop that arrived before AGENT_PID was set.
+  [ "$STOPPING" = 0 ] || stop_group "$AGENT_PID"
+  # `wait` also returns when a signal arrives, so wait again until the agent is really gone.
+  while :; do
+    rc=0
+    wait "$AGENT_PID" || rc=$?
+    kill -0 "$AGENT_PID" 2>/dev/null || break
+  done
+  AGENT_PID=""
+  [ -n "$watchdog" ] || return "$rc"
+  if [ -e "$expired" ]; then
+    wait "$watchdog" 2>/dev/null
+    rm -f "$expired"
+    return 124
+  fi
+  kill -TERM -- "-$watchdog" 2>/dev/null
+  wait "$watchdog" 2>/dev/null
   return "$rc"
+}
+
+# `ronin disarm`, Ctrl-C or a closed terminal during a cycle. The main loop then records the
+# cost and exits. Outside a cycle these signals end the daemon at once.
+on_stop() {
+  STOPPING=1
+  [ -z "$AGENT_PID" ] || stop_group "$AGENT_PID"
 }
 
 # ---------------------------------------------------------------------------
@@ -78,7 +125,9 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "not a git repo"; 
 # The ledger is tracked and changes every cycle, so it does not count as a dirty tree.
 OTHER_FILES=(. ":(exclude)${BUDGET_LEDGER}")
 if ! git diff --quiet -- "${OTHER_FILES[@]}" || ! git diff --cached --quiet -- "${OTHER_FILES[@]}"; then
-    echo "Working tree is dirty. Commit or stash first."; exit 1
+    echo "Working tree is dirty. Commit your changes, or stash them without today's spend:"
+    echo "  git stash push -- . ':(exclude)${BUDGET_LEDGER}'"
+    exit 1
 fi
 [ -f "$MEDITATION_STATE" ] || cp "${STATE_DIR}/MEDITATION_STATE.seed.json" "$MEDITATION_STATE" 2>/dev/null || true
 
@@ -146,16 +195,19 @@ PYEOF
 
 # Add one cycle to the ledger; fails if it cannot. $1 is the cycle's stream-json log, where
 # the last total_cost_usd is its cost. $2 is what to count when the log has no usable figure.
+# $3 = killed: only the very last line counts, because an earlier figure misses later work.
 record_cycle_cost() {
-    python3 - "$BUDGET_LEDGER" "$1" "$2" <<'PYEOF'
+    python3 - "$BUDGET_LEDGER" "$1" "$2" "${3:-}" <<'PYEOF'
 import json, math, os, sys
-ledger, cycle_log, fallback = sys.argv[1:]
+ledger, cycle_log, fallback, killed = sys.argv[1:]
 cost = float(fallback)
 try:
     with open(cycle_log, "rb") as f:
-        lines = f.read().split(b"\n")
+        lines = [line for line in f.read().split(b"\n") if line.strip()]
 except OSError:
     lines = []
+if killed:
+    lines = lines[-1:]
 for line in reversed(lines):
     try:
         found = json.loads(line)["total_cost_usd"]
@@ -334,8 +386,9 @@ while :; do
     CYCLE_LOG="${STATE_DIR}/logs/cycle_${DATE}_$(printf '%03d' "$cycle")"
 
     BUDGET_LEFT="$(budget_left)"
+    trap on_stop TERM INT HUP
     set +e
-    tmo "${CYCLE_TIMEOUT}s" claude -p "$(cat "$PROMPT_FILE")" \
+    run_agent "$CYCLE_TIMEOUT" "${CYCLE_LOG}.expired" claude -p "$(cat "$PROMPT_FILE")" \
         --allowedTools "$ALLOWED" \
         --permission-mode acceptEdits \
         --max-turns "$MAX_TURNS" \
@@ -346,10 +399,17 @@ while :; do
     set -e
     # Before the checks below, because a discarded cycle still cost money. A killed cycle
     # reports no cost, so count all it was allowed to spend.
-    case $rc in 124|137|143) UNREPORTED_COST="$BUDGET_LEFT" ;; *) UNREPORTED_COST="$CYCLE_COST_USD" ;; esac
-    if ! record_cycle_cost "${CYCLE_LOG}.json" "$UNREPORTED_COST"; then
+    UNREPORTED_COST="$CYCLE_COST_USD"; KILLED=""
+    case "${STOPPING}:${rc}" in 1:*|*:124|*:137|*:143) UNREPORTED_COST="$BUDGET_LEFT"; KILLED=killed ;; esac
+    if ! record_cycle_cost "${CYCLE_LOG}.json" "$UNREPORTED_COST" "$KILLED"; then
         log "FATAL: could not record this cycle's cost, so the daily budget cannot be enforced. Halting."
         exit 1
+    fi
+
+    trap - TERM INT HUP
+    if [ "$STOPPING" = 1 ]; then
+        log "Stopped during cycle ${cycle}. Its cost is recorded; any edits it made are still in the working tree."
+        break
     fi
 
     # Extract result summary from last JSON line
