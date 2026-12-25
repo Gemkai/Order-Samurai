@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-25
+
 ### Changed
 
 - Free is now the whole Security pillar (Sword) with nothing locked, plus every guard and `samurai audit` with its spend estimate. The Bow, Brush and Arts dashboard pages are part of Pro. On Free, the Overview and Needs attention list only Security and system findings.
