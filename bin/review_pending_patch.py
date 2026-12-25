@@ -47,10 +47,9 @@ ARCHIVE_REJECTED = STATE_DIR / "patch_archive" / "rejected"
 # Patches are generated against the AgenticaOS superproject (the reflex worktree's repo),
 # so git apply must run from there, not from Order Samurai/.
 REPO_ROOT = Path(os.environ.get("AGENTICA_REPO_ROOT", str(_ROOT.parents[1])))
-# Parent of Order Samurai/ — sys.path prefix to import agentica_core, mirroring how
-# reflex-engine.ts's HITL_ENQUEUE_PY resolves the same package to WRITE the queue item
-# this file needs to resolve.
-GOVERNANCE_ROOT = _ROOT.parent
+# sys.path prefix to import agentica_core, the package that writes the queue item this file
+# needs to resolve: inside the product root as shipped, beside it in the older layout.
+GOVERNANCE_ROOT = _ROOT if (_ROOT / "agentica_core" / "bushido_engine.py").is_file() else _ROOT.parent
 GIT_TIMEOUT = 60           # every external call gets a timeout (Release It! rule)
 # Matches the filename token, not "patch=<rest of the string>": the patch's absolute
 # path embeds ".../Order Samurai/state/..." — a directory name WITH a space — so a
@@ -148,10 +147,14 @@ def _resolve_queue_item(queue_id: str | None, outcome: str) -> None:
         if str(GOVERNANCE_ROOT) not in sys.path:
             sys.path.insert(0, str(GOVERNANCE_ROOT))
         from agentica_core.bushido_engine import mark_complete, review_hitl
-        if outcome == "apply":
-            mark_complete(queue_id, _ROOT, failed=False)
-        else:
-            review_hitl(queue_id, _ROOT, "reject", reason="rejected via review_pending_patch.py")
+        # Both go through review_hitl, which writes the review ledger. Approving does not
+        # start a run: only items from source 'reflex' are pushed, and these are 'reflex_patch'.
+        action, verb = ("approve", "applied") if outcome == "apply" else ("reject", "rejected")
+        settled = review_hitl(queue_id, _ROOT, action, reason=f"{verb} via review_pending_patch.py")
+        if settled and outcome == "apply":
+            settled = mark_complete(queue_id, _ROOT, failed=False)
+        if not settled:
+            print(f"review_pending_patch: hitl_queue item {queue_id} was not updated", file=sys.stderr)
     except Exception as exc:  # noqa: BLE001 — see docstring: must never fail the caller
         print(f"review_pending_patch: could not resolve hitl_queue item {queue_id}: {exc}",
               file=sys.stderr)

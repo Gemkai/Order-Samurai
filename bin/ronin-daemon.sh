@@ -38,7 +38,7 @@ MAX_CONSECUTIVE_FAILS="${MAX_CONSECUTIVE_FAILS:-5}"
 CYCLE_TIMEOUT="${CYCLE_TIMEOUT:-1200}"
 MAX_TURNS="${MAX_TURNS:-80}"      # 4 parallel ronins × ~15 turns each + Sensei overhead
 COOLDOWN="${COOLDOWN:-15}"
-CYCLE_COST_USD="${CYCLE_COST_USD:-0.08}"   # 4 ronins × ~$0.02 each per cycle
+CYCLE_COST_USD="${CYCLE_COST_USD:-0.08}"   # used only when a cycle reports no cost (e.g. a timeout)
 ENABLED_RONINS="${ENABLED_RONINS:-bow,sword,brush,arts}"
 # NB: must stay in sync with meditation.env and meditation_overnight.sh — the old fallback's
 # `&& python agentica_core/aggregate.py` half never resolved from this cwd.
@@ -127,16 +127,35 @@ except Exception as e:
 PYEOF
 }
 
-# Add cost of one cycle to the ledger
+# Dollars left today: the most one cycle may spend
+budget_left() {
+    python3 - "$BUDGET_LEDGER" "$DAILY_BUDGET_USD" <<'PYEOF'
+import json, sys
+with open(sys.argv[1]) as f:
+    d = json.load(f)
+print(f"{float(d.get('daily_limit_usd', sys.argv[2])) - float(d.get('spent_usd', 0)):.4f}")
+PYEOF
+}
+
+# Add one cycle to the ledger. $1 is the cycle's stream-json log, whose last line reports
+# total_cost_usd. Without a usable figure (killed or crashed cycle), count CYCLE_COST_USD.
 record_cycle_cost() {
-    python3 - <<PYEOF
-import json
+    python3 - "$BUDGET_LEDGER" "$1" "$CYCLE_COST_USD" <<'PYEOF'
+import json, math, sys
+ledger, cycle_log, fallback = sys.argv[1:]
 try:
-    with open("${BUDGET_LEDGER}") as f:
+    with open(cycle_log, encoding="utf-8", errors="replace") as f:
+        cost = json.loads(f.read().strip().splitlines()[-1])["total_cost_usd"]
+    if type(cost) not in (int, float) or not math.isfinite(cost) or cost < 0:
+        raise ValueError(cost)
+except (OSError, ValueError, LookupError, TypeError, OverflowError):
+    cost = float(fallback)
+try:
+    with open(ledger) as f:
         d = json.load(f)
-    d["spent_usd"] = round(float(d.get("spent_usd", 0)) + ${CYCLE_COST_USD}, 4)
+    d["spent_usd"] = round(float(d.get("spent_usd", 0)) + cost, 4)
     d["cycles"] = int(d.get("cycles", 0)) + 1
-    with open("${BUDGET_LEDGER}", "w") as f:
+    with open(ledger, "w") as f:
         json.dump(d, f, indent=2)
 except Exception as e:
     print(f"budget ledger update failed: {e}")
@@ -153,6 +172,10 @@ except Exception:
     print('?')
 " 2>/dev/null || echo '?'
 }
+
+# Undo a cycle's edits but keep the ledger: it is tracked, so a plain checkout would also
+# undo today's spend.
+discard_cycle() { git checkout -- . ":(exclude)${BUDGET_LEDGER}" 2>/dev/null || true; }
 
 # ---------------------------------------------------------------------------
 # WARN baseline helpers
@@ -292,15 +315,18 @@ while :; do
 
     CYCLE_LOG="${STATE_DIR}/logs/cycle_${DATE}_$(printf '%03d' "$cycle")"
 
+    BUDGET_LEFT="$(budget_left)"
     set +e
     tmo "${CYCLE_TIMEOUT}s" claude -p "$(cat "$PROMPT_FILE")" \
         --allowedTools "$ALLOWED" \
         --permission-mode acceptEdits \
         --max-turns "$MAX_TURNS" \
+        --max-budget-usd "$BUDGET_LEFT" \
         --output-format stream-json --verbose \
         > "${CYCLE_LOG}.json" 2> "${CYCLE_LOG}.err"
     rc=$?
     set -e
+    record_cycle_cost "${CYCLE_LOG}.json"   # before the checks below: a discarded cycle still cost money
 
     # Extract result summary from last JSON line
     CYCLE_RESULT="$(tail -n1 "${CYCLE_LOG}.json" 2>/dev/null \
@@ -315,7 +341,7 @@ while :; do
     # non-numeric baseline.
     if ! is_count "$POST_WARNS" || ! is_count "$PREV_WARNS"; then
         log "VALIDATOR DEAD after cycle (post='${POST_WARNS}' prev='${PREV_WARNS}') — discarding cycle (git checkout -- .)"
-        git checkout -- . 2>/dev/null || true
+        discard_cycle
         consecutive_fails=$((consecutive_fails+1))
         printf '%s | cycle %d | VALIDATOR_DEAD post=%s prev=%s rc=%d\n' \
             "$(date '+%F %T')" "$cycle" "$POST_WARNS" "$PREV_WARNS" "$rc" >> "$LOGBOOK"
@@ -325,7 +351,7 @@ while :; do
 
     if [ "$POST_WARNS" -gt "$PREV_WARNS" ] 2>/dev/null; then
         log "WARN ratchet triggered: ${PREV_WARNS} -> ${POST_WARNS} WARNs — discarding cycle (git checkout -- .)"
-        git checkout -- . 2>/dev/null || true
+        discard_cycle
         consecutive_fails=$((consecutive_fails+1))
         printf '%s | cycle %d | WARN_RATCHET warns=%d->%d rc=%d\n' \
             "$(date '+%F %T')" "$cycle" "$PREV_WARNS" "$POST_WARNS" "$rc" >> "$LOGBOOK"
@@ -336,10 +362,7 @@ while :; do
     # WARN baseline stays at prev value (or improves)
     write_warn_baseline "$POST_WARNS"
 
-    # ── 8. Cost accounting ───────────────────────────────────────────────────
-    record_cycle_cost
-
-    # ── 9. Result classification ─────────────────────────────────────────────
+    # ── 8. Result classification ─────────────────────────────────────────────
     case $rc in
         0)
             log "cycle ${cycle} ok — ${CYCLE_RESULT}"
@@ -362,7 +385,7 @@ while :; do
             ;;
     esac
 
-    # ── 10. Dry-run early exit ────────────────────────────────────────────────
+    # ── 9. Dry-run early exit ────────────────────────────────────────────────
     if [ "$MEDITATION_DRYRUN" = "1" ]; then
         log "DRYRUN — one cycle done, stopping."
         break

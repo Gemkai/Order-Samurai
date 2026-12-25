@@ -42,10 +42,21 @@ offer_audit() {
   esac
 }
 
+# The package's own installer moves the sample dashboard data aside, adds the report
+# dependencies and writes the first real report. Protection does not need any of it, so a
+# failure here never stops the install. </dev/null: stdin may be this script.
+install_package() {
+  local package="$1"
+  [ -f "${package}/bin/install.sh" ] || return 0
+  bash "${package}/bin/install.sh" </dev/null || \
+    echo "  [!] Report dependencies were not installed; protection still works. Retry: bash \"${package}/bin/install.sh\""
+}
+
 if [ -n "${SCRIPT_DIR}" ] && [ -f "${SAMURAI_BIN}" ]; then
   echo "⚔️  Order Samurai Local Installer"
   echo "--------------------------------------------------------"
   chmod +x "${SAMURAI_BIN}"
+  install_package "${SCRIPT_DIR}"
   python3 "${SAMURAI_BIN}" install </dev/null
   python3 "${SAMURAI_BIN}" doctor </dev/null
   offer_audit "${SAMURAI_BIN}"
@@ -119,7 +130,9 @@ PYCHECK
   # seed atomically without replacing a file (or symlink) created by a running writer.
   # Policy data, such as kill_chain_taxonomy.json, still updates with the code.
   RUNTIME_STATE=(state/budget_ledger.json state/vibe_alignment.json state/calibration_coefficients.json)
-  unzip -q -o "${TMP_DIR}/order-samurai-core.zip" -d "${TARGET_DIR}" -x "${RUNTIME_STATE[@]}"
+  # The sample dashboard data never lands in the live path: it would replace the user's own.
+  PAYLOAD="dashboard-ui/public/wid_payload.json"
+  unzip -q -o "${TMP_DIR}/order-samurai-core.zip" -d "${TARGET_DIR}" -x "${RUNTIME_STATE[@]}" "${PAYLOAD}"
   python3 - "${TMP_DIR}/order-samurai-core.zip" "${TARGET_DIR}" "${RUNTIME_STATE[@]}" <<'PYSEED'
 import os
 from pathlib import Path
@@ -157,6 +170,15 @@ PYSEED
   fi
 
   chmod +x "${TARGET_DIR}/bin/samurai"
+  # The package installer moves the current payload aside before it rebuilds it. If the
+  # rebuild fails, put the user's last one back.
+  if [ -f "${TARGET_DIR}/${PAYLOAD}" ]; then
+    cp "${TARGET_DIR}/${PAYLOAD}" "${TMP_DIR}/previous_payload.json"
+  fi
+  install_package "${TARGET_DIR}"
+  if [ -f "${TMP_DIR}/previous_payload.json" ] && [ ! -e "${TARGET_DIR}/${PAYLOAD}" ]; then
+    cp "${TMP_DIR}/previous_payload.json" "${TARGET_DIR}/${PAYLOAD}"
+  fi
   # </dev/null: under curl | bash stdin is this script; the key prompt reads /dev/tty.
   python3 "${TARGET_DIR}/bin/samurai" install </dev/null
   python3 "${TARGET_DIR}/bin/samurai" doctor </dev/null
