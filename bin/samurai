@@ -1084,7 +1084,7 @@ def cmd_install(args):
 
 def _recorder_state(paths):
     if _recorder_record(_load_manifest(paths)["harnesses"].get("claude")):
-        return f"on. Turn it off: {_self_cmd()} recorder off"
+        return "on"
     return f"off (optional; fills more dashboard metrics). Turn it on: {_self_cmd()} recorder on"
 
 

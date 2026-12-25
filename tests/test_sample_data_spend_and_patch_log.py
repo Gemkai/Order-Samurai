@@ -167,8 +167,8 @@ def web(tmp_path):
     return Installer(tmp_path, "web")
 
 
-def test_package_installer_runs_before_samurai_install(installer):
-    assert installer.run().calls == ["bin/install.sh", "install", "doctor"]
+def test_samurai_install_runs_before_the_package_installer(installer):
+    assert installer.run().calls == ["install", "bin/install.sh", "doctor"]
 
 
 def test_sample_payload_is_not_live_after_install(installer):
@@ -178,7 +178,7 @@ def test_sample_payload_is_not_live_after_install(installer):
 
 def test_failing_package_installer_is_reported_in_one_line_and_install_continues(installer):
     installer.run("fail")
-    assert installer.calls == ["bin/install.sh", "install", "doctor"]
+    assert installer.calls == ["install", "bin/install.sh", "doctor"]
     notes = [line for line in installer.output.lower().splitlines()
              if "dependenc" in line and "not installed" in line and "protection" in line]
     assert len(notes) == 1, installer.output

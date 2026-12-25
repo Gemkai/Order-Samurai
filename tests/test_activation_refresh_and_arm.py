@@ -387,7 +387,9 @@ def test_arm_reports_pid_of_a_daemon_that_stays_up(product):
                 pass
 
 
-READY = 'echo "2026-01-01 00:00:00 | Initial WARN baseline: 3"\n'
+BASELINE = 'echo "2026-01-01 00:00:00 | Initial WARN baseline: 3"\n'
+# What the daemon logs once every startup check has passed.
+READY = BASELINE + 'echo "2026-01-01 00:00:00 | ── cycle 1 ── (spent \\$0 / \\$5.00)"\n'
 
 
 def _loop(seconds):
@@ -452,7 +454,7 @@ def test_arm_says_when_startup_checks_are_still_running(product, arm):
 
 
 def test_arm_failure_shows_the_last_few_log_lines(product, arm):
-    res, _ = arm(READY + 'echo "Backlog empty, awaiting human: bin/ronin promote"\n'
+    res, _ = arm(BASELINE + 'echo "Backlog empty, awaiting human: bin/ronin promote"\n'
                  'echo "RONIN DAEMON end: 0 cycles run"\nexit 0')
     _assert_arm_failed(product, res, "RONIN DAEMON end")
     assert "awaiting human: bin/ronin promote" in res.out

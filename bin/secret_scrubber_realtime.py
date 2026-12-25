@@ -163,10 +163,22 @@ def _append_jsonl(file_path: Path, entry: dict):
     """One write in append mode: hooks that overlap cannot drop each other's rows."""
     try:
         file_path.parent.mkdir(parents=True, exist_ok=True)
+        row = (json.dumps(entry) + "\n").encode("utf-8")
+        if _ends_mid_line(file_path):
+            row = b"\n" + row
         with open(file_path, "ab", buffering=0) as f:
-            f.write((json.dumps(entry) + "\n").encode("utf-8"))
+            f.write(row)
     except OSError:
         pass
+
+
+def _ends_mid_line(file_path: Path) -> bool:
+    try:
+        with open(file_path, "rb") as f:
+            f.seek(-1, os.SEEK_END)
+            return f.read(1) != b"\n"
+    except OSError:  # missing, empty or unreadable
+        return False
 
 def _log_pre_event(tool_name: str, findings: list[str], action: str) -> None:
     DATA.mkdir(parents=True, exist_ok=True)

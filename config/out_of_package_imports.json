@@ -1318,6 +1318,26 @@
       "scope": "public-only"
     },
     {
+      "file": "tests/test_installer_order_and_recorder.py",
+      "symbol": "Product.samurai",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
+      "file": "tests/test_installer_order_and_recorder.py",
+      "symbol": "Review.run",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
       "file": "tests/test_refresh_never_creates_claude_home.py",
       "symbol": "_refresh",
       "class": "test-harness-unresolved",
