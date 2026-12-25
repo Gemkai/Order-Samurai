@@ -59,7 +59,7 @@ OUR AGGREGATE FINANCIAL LIABILITY FOR ANY CLAIMS UNDER THESE TERMS IS STRICTLY L
 
 ## 6. Privacy & Data Ownership
 
-Order Samurai is engineered with a **local-first** architecture. All logs, telemetry, secret scrubbing records, and Dojo state files remain local to your machine (`~/.samurai/`) by default. Order Samurai does not collect, transmit, or store your code, prompt histories, or API keys.
+Order Samurai is engineered with a **local-first** architecture. All logs, telemetry, secret detection records, and Dojo state files remain local to your machine (`~/.samurai/` and `~/.claude/data/`) by default. Order Samurai does not collect, transmit, or store your code, prompt histories, or API keys.
 
 ---
 

@@ -44,12 +44,24 @@ offer_audit() {
 
 # The package's own installer moves the sample dashboard data aside, adds the report
 # dependencies and writes the first real report. Protection does not need any of it, so a
-# failure here never stops the install. </dev/null: stdin may be this script.
+# failure here never stops the install. </dev/null: stdin may be this script. The license
+# key stays with `samurai install`, which is the only step that needs it.
 install_package() {
-  local package="$1"
+  local package="$1" live="$1/dashboard-ui/public/wid_payload.json" saved=""
   [ -f "${package}/bin/install.sh" ] || return 0
-  bash "${package}/bin/install.sh" </dev/null || \
+  # It moves the current payload aside before it rebuilds it. Keep the user's last one in
+  # case the rebuild fails. Only a real payload has a "license" entry; the samples do not.
+  if [ -f "${live}" ] && python3 -c 'import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    sys.exit(0 if "license" in json.load(f) else 1)' "${live}" 2>/dev/null; then
+    saved="$(mktemp)" && cp "${live}" "${saved}"
+  fi
+  env -u SAMURAI_LICENSE_KEY bash "${package}/bin/install.sh" </dev/null || \
     echo "  [!] Report dependencies were not installed; protection still works. Retry: bash \"${package}/bin/install.sh\""
+  if [ -n "${saved}" ]; then
+    [ -e "${live}" ] || cp "${saved}" "${live}"
+    rm -f "${saved}"
+  fi
 }
 
 if [ -n "${SCRIPT_DIR}" ] && [ -f "${SAMURAI_BIN}" ]; then
@@ -170,15 +182,7 @@ PYSEED
   fi
 
   chmod +x "${TARGET_DIR}/bin/samurai"
-  # The package installer moves the current payload aside before it rebuilds it. If the
-  # rebuild fails, put the user's last one back.
-  if [ -f "${TARGET_DIR}/${PAYLOAD}" ]; then
-    cp "${TARGET_DIR}/${PAYLOAD}" "${TMP_DIR}/previous_payload.json"
-  fi
   install_package "${TARGET_DIR}"
-  if [ -f "${TMP_DIR}/previous_payload.json" ] && [ ! -e "${TARGET_DIR}/${PAYLOAD}" ]; then
-    cp "${TMP_DIR}/previous_payload.json" "${TARGET_DIR}/${PAYLOAD}"
-  fi
   # </dev/null: under curl | bash stdin is this script; the key prompt reads /dev/tty.
   python3 "${TARGET_DIR}/bin/samurai" install </dev/null
   python3 "${TARGET_DIR}/bin/samurai" doctor </dev/null

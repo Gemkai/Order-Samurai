@@ -123,7 +123,7 @@ cmd_arm() {
   local nohup_log="$ARTIFACTS_DIR/ronin_daemon_nohup.log"
   local log_start=0
   [[ -f "$nohup_log" ]] && log_start="$(wc -c < "$nohup_log")"
-  nohup bash "$DAEMON_SCRIPT" >> "$nohup_log" 2>&1 &
+  REPO_DIR="$REPO_DIR" nohup bash "$DAEMON_SCRIPT" >> "$nohup_log" 2>&1 &
   local new_pid=$!
 
   # 7. Save PID, then wait for the daemon to pass its startup checks. It logs its WARN

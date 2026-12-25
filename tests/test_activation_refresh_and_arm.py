@@ -52,8 +52,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 lic = Path(os.environ.get("SAMURAI_HOME") or Path.home() / ".samurai") / "license.json"
 with open(here / "refresh_runs.jsonl", "a") as f:
-    f.write(json.dumps({"cwd": os.getcwd(), "executable": sys.executable,
-                        "prefix": sys.prefix, "argv": sys.orig_argv}) + "\\n")
+    f.write(json.dumps({"cwd": os.getcwd(), "prefix": sys.prefix, "argv": sys.orig_argv}) + "\\n")
 mode = (here / "refresh_mode").read_text() if (here / "refresh_mode").exists() else ""
 if mode == "fail":
     sys.exit(3)
@@ -149,6 +148,13 @@ def product(tmp_path):
     return Product(tmp_path)
 
 
+def _make_venv(path: Path, with_jsonschema: bool) -> None:
+    venv.create(path, symlinks=True, with_pip=False)
+    if with_jsonschema:
+        site = path / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "site-packages"
+        (site / "jsonschema.py").write_text("def validate(*_args, **_kwargs): pass\n")
+
+
 def _same(a, b) -> bool:
     return os.path.realpath(a) == os.path.realpath(b)
 
@@ -209,6 +215,14 @@ def test_hung_refresh_is_cut_off_and_prints_manual_step(product):
     assert product.tier == "stale", "the hung refresh was left to finish"
 
 
+@pytest.mark.parametrize("mode", ["fail", "hang"])
+def test_unfinished_refresh_says_dashboard_may_not_be_up_to_date(product, mode):
+    """A late timeout can come after the data was written, so "was not refreshed" is too strong."""
+    (product.root / "refresh_mode").write_text(mode)
+    res = product.samurai("activate", prefix=("-c", SHORT_TIMEOUTS))
+    assert "The dashboard may not be up to date (refresh_dashboard.py did not finish)" in res.out
+
+
 def test_missing_refresh_script_still_activates(product):
     (product.root / "refresh_dashboard.py").unlink()
     res = product.samurai("activate")
@@ -230,13 +244,13 @@ def test_refresh_uses_private_venv_python(product, tmp_path, custom_home):
     if custom_home:
         product.samurai_home = tmp_path / "custom"
         product.env["SAMURAI_HOME"] = str(product.samurai_home)
-    venv.create(product.samurai_home / "venv", symlinks=True, with_pip=False)
+    _make_venv(product.samurai_home / "venv", with_jsonschema=True)
     res = product.samurai("activate")
     assert len(product.runs) == 1, f"refresh_dashboard.py did not run\n{res.out}"
     assert _same(product.runs[0]["prefix"], product.samurai_home / "venv")
 
 
-@pytest.mark.parametrize("broken", ["absent", "dangling", "exits-nonzero"])
+@pytest.mark.parametrize("broken", ["absent", "dangling", "exits-nonzero", "lacks-jsonschema"])
 def test_refresh_falls_back_to_current_python_without_working_venv(product, broken):
     python = product.samurai_home / "venv" / "bin" / "python"
     if broken == "dangling":
@@ -244,9 +258,12 @@ def test_refresh_falls_back_to_current_python_without_working_venv(product, brok
         python.symlink_to(product.home / "removed-python")
     elif broken == "exits-nonzero":
         _script(python, "exit 1")
+    elif broken == "lacks-jsonschema":  # it runs, but the refresh needs that package
+        _make_venv(product.samurai_home / "venv", with_jsonschema=False)
     res = product.samurai("activate")
     assert len(product.runs) == 1, f"refresh_dashboard.py did not run\n{res.out}"
-    assert _same(product.runs[0]["executable"], sys.executable)
+    # Not the executable: a venv's python is a symlink to the current one.
+    assert _same(product.runs[0]["prefix"], sys.prefix), "the refresh ran in the private venv"
 
 
 def test_install_refreshes_once_when_pro_is_already_active(product):

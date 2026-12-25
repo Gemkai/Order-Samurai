@@ -171,7 +171,7 @@ def _refresh_dashboard():
     python = str(paths["home"] / "venv" / "bin" / "python")
     try:
         try:
-            subprocess.run([python, "-c", ""], check=True, timeout=10, **quiet)
+            subprocess.run([python, "-c", "import jsonschema"], check=True, timeout=10, **quiet)
         except (OSError, subprocess.SubprocessError):
             python = sys.executable
         print("  Updating the dashboard...", flush=True)
@@ -179,7 +179,7 @@ def _refresh_dashboard():
                        timeout=DASHBOARD_REFRESH_TIMEOUT_S, **quiet)
     except (OSError, subprocess.SubprocessError, KeyboardInterrupt):
         # bin/install.sh also adds the packages the refresh needs, the likeliest cause.
-        print("  [!] The dashboard was not refreshed (refresh_dashboard.py did not finish). "
+        print("  [!] The dashboard may not be up to date (refresh_dashboard.py did not finish). "
               f"Run: bash {shlex.quote(str(root / 'bin' / 'install.sh'))}")
 
 

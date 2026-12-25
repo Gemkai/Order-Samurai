@@ -8,7 +8,7 @@ At **Order Samurai**, privacy is not a feature — it is a core architectural in
 
 ## 1. Local-First Analysis, No Telemetry to Order Samurai
 
-- **100% On-Device Storage**: All telemetry, metric snapshots, agent session logs, secret scrubbing events, and Dojo state files are stored locally in your filesystem (`~/.samurai/` or project-relative `.tmp/`).
+- **100% On-Device Storage**: All telemetry, metric snapshots, agent session logs, secret detection events, and Dojo state files are stored locally in your filesystem (`~/.samurai/`, `~/.claude/data/` or project-relative `.tmp/`).
 - **No Remote Event Tracking**: Order Samurai does not ping remote tracking endpoints, Google Analytics, Mixpanel, or custom telemetry servers.
 - **No Code or Prompt Harvesting by Order Samurai**: Your source code, subagent prompts, internal documentation, and LLM conversations are never uploaded to any Order Samurai server. If you explicitly configure a third-party cloud LLM provider (e.g. Gemini, Anthropic, OpenRouter) with your own API key for AI-assisted review, prompts are sent directly to that provider under its own privacy terms — Order Samurai does not intermediate, log, or retain that traffic.
 
@@ -31,9 +31,11 @@ Because all data remains on your local filesystem, you have total control over y
   a Pro license to `~/order-samurai-license-backup.json`, and then deletes `~/.samurai/` with all local state, logs, and
   metric history. **This is irreversible.** The data is gone only when the command ends with "uninstalled cleanly".
   - If it stops because of a hook in one of your agents' settings, fix that and run it again, or add `--force` to the same command.
-  - Two files stay outside `~/.samurai/`. The license backup holds your license key and purchase email in plain text: to use
-    it again, copy it to `~/.samurai/license.json` after reinstalling, which does not use another activation. Otherwise delete
-    it. `~/.claude/data/auto_eureka_skills.md`, if present, is a report the dashboard wrote; delete it if you do not want it.
+  - Some files stay outside `~/.samurai/`. The license backup holds your license key and purchase email in plain text, and
+    replaces any earlier backup: to use it again, copy it to `~/.samurai/license.json` after reinstalling, which does not use
+    another activation. Otherwise delete it. `secret_scrubber_realtime.jsonl` (labels and counts of detected secrets, not the
+    secrets) and `auto_eureka_skills.md` (a dashboard report) may be in `~/.claude/data/`; delete them if you do not want them.
+    Python packages the installer added for your user account also stay.
   - Do not delete `~/.samurai/` by hand: the hooks would stay registered and point at a missing file, which can block your
     agent's tool calls.
   - If you run Order Samurai from a git clone, use `python3 bin/samurai uninstall` there. State files in the clone stay until

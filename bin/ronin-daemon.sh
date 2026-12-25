@@ -38,7 +38,7 @@ MAX_CONSECUTIVE_FAILS="${MAX_CONSECUTIVE_FAILS:-5}"
 CYCLE_TIMEOUT="${CYCLE_TIMEOUT:-1200}"
 MAX_TURNS="${MAX_TURNS:-80}"      # 4 parallel ronins × ~15 turns each + Sensei overhead
 COOLDOWN="${COOLDOWN:-15}"
-CYCLE_COST_USD="${CYCLE_COST_USD:-0.08}"   # used only when a cycle reports no cost (e.g. a timeout)
+CYCLE_COST_USD="${CYCLE_COST_USD:-0.08}"   # counted when a cycle fails without reporting a cost
 ENABLED_RONINS="${ENABLED_RONINS:-bow,sword,brush,arts}"
 # NB: must stay in sync with meditation.env and meditation_overnight.sh — the old fallback's
 # `&& python agentica_core/aggregate.py` half never resolved from this cwd.
@@ -75,7 +75,9 @@ command -v claude >/dev/null 2>&1 || { echo "claude not found in PATH"; exit 1; 
 command -v python3 >/dev/null 2>&1 || { echo "python3 not found in PATH"; exit 1; }
 [ -f "$PROMPT_FILE" ] || { echo "missing $PROMPT_FILE"; exit 1; }
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "not a git repo"; exit 1; }
-if ! git diff --quiet || ! git diff --cached --quiet; then
+# The ledger is tracked and changes every cycle, so it does not count as a dirty tree.
+OTHER_FILES=(. ":(exclude)${BUDGET_LEDGER}")
+if ! git diff --quiet -- "${OTHER_FILES[@]}" || ! git diff --cached --quiet -- "${OTHER_FILES[@]}"; then
     echo "Working tree is dirty. Commit or stash first."; exit 1
 fi
 [ -f "$MEDITATION_STATE" ] || cp "${STATE_DIR}/MEDITATION_STATE.seed.json" "$MEDITATION_STATE" 2>/dev/null || true
@@ -96,9 +98,14 @@ try:
     d = json.load(open('${BUDGET_LEDGER}'))
     print(d.get('date',''))
 except Exception:
-    print('')
-" 2>/dev/null || echo '')"
+    print('unreadable')
+" 2>/dev/null || echo unreadable)"
         [ "$stored_date" = "$today" ] && return 0
+        # A reset here could hand out a second budget for the same day.
+        if [ "$stored_date" = unreadable ]; then
+            log "FATAL: ${BUDGET_LEDGER} is damaged, so today's spend is unknown. Delete it to start again from \$0."
+            exit 1
+        fi
     fi
     # Create/reset for today
     python3 - <<PYEOF
@@ -137,28 +144,39 @@ print(f"{float(d.get('daily_limit_usd', sys.argv[2])) - float(d.get('spent_usd',
 PYEOF
 }
 
-# Add one cycle to the ledger. $1 is the cycle's stream-json log, whose last line reports
-# total_cost_usd. Without a usable figure (killed or crashed cycle), count CYCLE_COST_USD.
+# Add one cycle to the ledger; fails if it cannot. $1 is the cycle's stream-json log, where
+# the last total_cost_usd is its cost. $2 is what to count when the log has no usable figure.
 record_cycle_cost() {
-    python3 - "$BUDGET_LEDGER" "$1" "$CYCLE_COST_USD" <<'PYEOF'
-import json, math, sys
+    python3 - "$BUDGET_LEDGER" "$1" "$2" <<'PYEOF'
+import json, math, os, sys
 ledger, cycle_log, fallback = sys.argv[1:]
+cost = float(fallback)
 try:
-    with open(cycle_log, encoding="utf-8", errors="replace") as f:
-        cost = json.loads(f.read().strip().splitlines()[-1])["total_cost_usd"]
-    if type(cost) not in (int, float) or not math.isfinite(cost) or cost < 0:
-        raise ValueError(cost)
-except (OSError, ValueError, LookupError, TypeError, OverflowError):
-    cost = float(fallback)
+    with open(cycle_log, "rb") as f:
+        lines = f.read().split(b"\n")
+except OSError:
+    lines = []
+for line in reversed(lines):
+    try:
+        found = json.loads(line)["total_cost_usd"]
+        if type(found) in (int, float) and math.isfinite(found) and found >= 0:
+            cost = found
+            break
+    except (ValueError, LookupError, TypeError, OverflowError):
+        continue
 try:
     with open(ledger) as f:
         d = json.load(f)
     d["spent_usd"] = round(float(d.get("spent_usd", 0)) + cost, 4)
     d["cycles"] = int(d.get("cycles", 0)) + 1
-    with open(ledger, "w") as f:
+    if not os.access(ledger, os.W_OK):
+        raise PermissionError(f"{ledger} is read-only")
+    # Rename into place, so a kill during the write cannot leave a damaged ledger.
+    with open(ledger + ".tmp", "w") as f:
         json.dump(d, f, indent=2)
+    os.replace(ledger + ".tmp", ledger)
 except Exception as e:
-    print(f"budget ledger update failed: {e}")
+    sys.exit(f"budget ledger update failed: {e}")
 PYEOF
 }
 
@@ -175,7 +193,7 @@ except Exception:
 
 # Undo a cycle's edits but keep the ledger: it is tracked, so a plain checkout would also
 # undo today's spend.
-discard_cycle() { git checkout -- . ":(exclude)${BUDGET_LEDGER}" 2>/dev/null || true; }
+discard_cycle() { git checkout -- "${OTHER_FILES[@]}" 2>/dev/null || true; }
 
 # ---------------------------------------------------------------------------
 # WARN baseline helpers
@@ -326,7 +344,13 @@ while :; do
         > "${CYCLE_LOG}.json" 2> "${CYCLE_LOG}.err"
     rc=$?
     set -e
-    record_cycle_cost "${CYCLE_LOG}.json"   # before the checks below: a discarded cycle still cost money
+    # Before the checks below, because a discarded cycle still cost money. A killed cycle
+    # reports no cost, so count all it was allowed to spend.
+    case $rc in 124|137|143) UNREPORTED_COST="$BUDGET_LEFT" ;; *) UNREPORTED_COST="$CYCLE_COST_USD" ;; esac
+    if ! record_cycle_cost "${CYCLE_LOG}.json" "$UNREPORTED_COST"; then
+        log "FATAL: could not record this cycle's cost, so the daily budget cannot be enforced. Halting."
+        exit 1
+    fi
 
     # Extract result summary from last JSON line
     CYCLE_RESULT="$(tail -n1 "${CYCLE_LOG}.json" 2>/dev/null \
