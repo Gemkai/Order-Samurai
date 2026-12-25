@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Free is now the whole Security pillar (Sword) with nothing locked, plus every guard and `samurai audit` with its spend estimate. The Bow, Brush and Arts dashboard pages are part of Pro. On Free, the Overview and Needs attention list only Security and system findings.
+- Simpler dashboard: one row per pillar on the Overview, compact metric cards, text at 12px or larger, no endless animations, and pages that fit a phone screen.
+- The hosted demo can switch between Free and Pro, and its sample dates are current.
+
+### Removed
+
+- The locked "14d / 30d / 90d" window buttons and the matching "extended telemetry time windows" line in the terms, onboarding guide and Pro feature list. No version provided those windows.
+- The usage leaderboard and the unused particle and ASCII background components.
+
+### Fixed
+
+- The in-app pricing cards and README listed Pro features that are free or do not ship. They now match the website.
+
 ## [2.4.4] - 2026-12-24
 
 ### Fixed

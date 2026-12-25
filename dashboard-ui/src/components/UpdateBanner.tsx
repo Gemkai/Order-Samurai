@@ -34,7 +34,7 @@ export function UpdateBanner({ version, isDemo }: { version?: VersionStatus; isD
     <div className="mono" role="status" style={{
       marginBottom: 16, padding: "11px 16px", borderRadius: 8,
       border: "1px solid var(--bow)", background: "rgba(250,204,21,0.07)",
-      color: "var(--bow)", fontSize: "0.72rem", display: "flex",
+      color: "var(--bow)", fontSize: "0.75rem", display: "flex",
       alignItems: "center", gap: 12, flexWrap: "wrap",
     }}>
       <span style={{ fontWeight: 700, letterSpacing: 1.5 }}>⬆ UPDATE AVAILABLE</span>
@@ -45,7 +45,7 @@ export function UpdateBanner({ version, isDemo }: { version?: VersionStatus; isD
       <code style={{ color: "rgba(255,255,255,0.9)", userSelect: "all" }}>{command}</code>
       <button type="button" onClick={onCopy} className="mono" style={{
         padding: "4px 10px", borderRadius: 6, border: "1px solid var(--bow)",
-        background: "transparent", color: "var(--bow)", cursor: "pointer", fontSize: "0.68rem",
+        background: "transparent", color: "var(--bow)", cursor: "pointer", fontSize: "0.75rem",
       }}>{copy === "copied" ? "Copied" : "Copy update command"}</button>
       {copy === "failed" && (
         <span style={{ color: "rgba(255,255,255,0.6)" }}>Copy failed; select the command above.</span>

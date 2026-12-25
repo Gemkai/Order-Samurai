@@ -29,7 +29,7 @@ Order Samurai employs a clean, transparent **2-Tier Model (Free Core vs. Pro Lif
 * **Included**:
   * **Prompt-Injection & Subprocess Guards (14 ATT&CK Kill Chains)**. If the prompt-injection guard itself errors, it fails open on Claude Code and Codex and fails closed on Cursor and Gemini CLI.
   * **Real-Time In-Memory Secret Scrubber (<2ms)**: Redacts tokens, AWS/SSH keys, and passwords before prompts hit model gateways.
-  * **Full 4-Pillar Metric Visibility**: SWORD, BOW, BRUSH, ARTS (7-day local rolling log window).
+  * **Full Security Pillar**: every SWORD metric. BOW, BRUSH and ARTS are part of Pro.
   * **Deterministic Reconciler**: `samurai doctor`, `samurai audit`, and `samurai reconcile`.
   * **Manual Patch Staging**: Generates deterministic `.patch` files in `state/pending_remediation_*.patch` for inspection and manual `git apply`.
   * **Basic Knowledge Retrieval Metrics**: Local hit counters and retrieval latency.

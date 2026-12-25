@@ -51,7 +51,7 @@ require_pro() {
   fi
   cat >&2 <<EOF
 ⚔️  $feature is an Order Samurai Pro feature.
-    Free tier includes four-pillar scoring + fail-closed CLI security hooks.
+    Free tier includes the full Security pillar, the guards and samurai audit.
     Unlock Pro:  samurai activate <license-key>
     Buy a key:   https://jemakaib1.gumroad.com/l/sqwomh  (14-day money-back guarantee)
 EOF

@@ -87,5 +87,5 @@ One address for support, bug reports and feedback: **support@agentica-llc.biz**.
 
 ## Commercial Tiering (Strictly 2 Tiers — Zero Subscriptions)
 
-1. **Free Core ($0 Forever)**: Prompt-injection guard in supported hooks (fails open on Claude Code and Codex if the guard itself errors; fails closed on Cursor and Gemini CLI), secret scrubbing, four-pillar diagnostics, 7-day log history, and **manual staged `.patch` generation**. No tool guarantees interception of every attack or protection outside registered hooks.
-2. **Pro Lifetime ($199 One-Time / Perpetual)**: **Maker-checker patch staging** for human review, Sensei multi-model rival verification, 9-point deep knowledge telemetry & prompt-cache tracking, 90-day archive, and cryptographic SHA-256 hash-chain ledger.
+1. **Free Core ($0 Forever)**: Prompt-injection guard in supported hooks (fails open on Claude Code and Codex if the guard itself errors; fails closed on Cursor and Gemini CLI), secret detection log on Claude Code, the full Security pillar, `samurai audit` with a spend estimate and your newest report, and patch review before anything is applied. No tool guarantees interception of every attack or protection outside registered hooks.
+2. **Pro Lifetime ($199 One-Time / Perpetual)**: everything in Free, plus the Bow (operations), Brush (architecture) and Arts (quality) pillars, full report, repair and Dojo history, the Ronin background daemon and the Nightly Dojo. Ronin and Dojo need Claude Code.

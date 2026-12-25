@@ -132,7 +132,7 @@ export function PillarProjects({ payload, pk, accent, selectedProject, onProject
                 ? <TierMixPie slices={mix} />
                 : <div style={{ width: 108, flexShrink: 0, fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textAlign: "center" }} className="mono">no tier data</div>}
               <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-                <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700, color: accent, wordBreak: "break-word" }}>{name}</span>
+                <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 700, color: accent, wordBreak: "break-word" }}>{name}</span>
                 <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>{info.platform} · {info.records} records</span>
                 {sel && (
                   <span className="mono" style={{ marginTop: 6, fontSize: "var(--text-caption)", color: accent, display: "flex", alignItems: "center", gap: 3 }}>

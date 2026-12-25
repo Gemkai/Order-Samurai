@@ -46,9 +46,9 @@ export function ReportsLog({ entries, activeIdx, html, isPro, onSelect }: Report
                 color: on ? accentOf(r) : "rgba(255,255,255,0.6)", fontSize: "var(--text-caption)" }}>
               <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <span>{r.title}</span>
-                <span style={{ fontSize: 10, opacity: 0.7 }}>{dateOf(r)}</span>
+                <span style={{ fontSize: 12, opacity: 0.7 }}>{dateOf(r)}</span>
               </span>
-              {isReportLocked(idx, isPro) && <span style={{ marginLeft: "auto", fontSize: 10 }}>🔒</span>}
+              {isReportLocked(idx, isPro) && <span style={{ marginLeft: "auto", fontSize: 12 }}>🔒</span>}
             </button>
           )
         })}
@@ -65,7 +65,7 @@ export function ReportsLog({ entries, activeIdx, html, isPro, onSelect }: Report
           <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", paddingTop: 96, gap: 10, background: "rgba(5,5,5,0.55)", backdropFilter: "blur(4px)" }}>
             <div style={{ fontSize: 24 }}>🔒</div>
             <div className="mono" style={{ fontSize: 12, letterSpacing: 2, color: "#facc15", fontWeight: 700 }}>PAST REPORTS · PRO</div>
-            <div className="mono" style={{ fontSize: 11, color: "rgba(255,255,255,0.6)" }}>Your latest report is included in Free. Report history ships with Pro.</div>
+            <div className="mono" style={{ fontSize: 12, color: "rgba(255,255,255,0.6)" }}>Your latest report is included in Free. Report history ships with Pro.</div>
           </div>
         )}
       </div>

@@ -22,7 +22,7 @@ export function NeedsAttention({ na, onSelect }: { na: NA | undefined; onSelect:
       <div className="mono" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 22,
         padding: "11px 16px", borderRadius: 12, border: "1px solid #4ade8033", background: "rgba(74,222,128,0.06)" }}>
         <span aria-hidden style={{ color: "#4ade80", fontWeight: 700 }}>✓</span>
-        <span style={{ fontSize: "0.72rem", color: "#4ade80", letterSpacing: 0.5 }}>All SLOs met</span>
+        <span style={{ fontSize: "0.75rem", color: "#4ade80", letterSpacing: 0.5 }}>All SLOs met</span>
         <span style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>0 metrics need attention</span>
       </div>
     )

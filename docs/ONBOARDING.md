@@ -18,14 +18,17 @@ both, plus verification and troubleshooting.
 | 14-chain ATT&CK security interception (prompt-injection, secret exfil) | ✅ | ✅ |
 | Real-time secret scrubbing | ✅ | ✅ |
 | Fail-closed reflex repair gate (the prompt-injection guard fails open on Claude Code and Codex if it errors) | ✅ | ✅ |
-| Four-pillar metrics + web dashboard | ✅ | ✅ |
+| Security pillar (Sword) in the web dashboard | ✅ | ✅ |
+| `samurai audit` with spend estimate, newest report | ✅ | ✅ |
+| Patch review before anything is applied | ✅ | ✅ |
+| **Bow, Brush and Arts pillars** | — | ✅ |
+| **Full report, repair and Dojo history** | — | ✅ |
 | Honesty invariant (MEASURED vs SIMULATED labels) | ✅ | ✅ |
 | **Nightly Dojo** — scheduled regression checks and approved backlog work | — | ✅ |
-| **Maker-checker patch staging** | — | ✅ |
-| **Extended telemetry time windows** | — | ✅ |
+| **Ronin background daemon** | — | ✅ |
 | 14-day money-back guarantee | — | ✅ |
 
-Free is not a trial — it is a complete, supported product. Pro adds scheduled checks, review tools, and extended telemetry.
+Free is not a trial — it is a complete, supported product. Pro adds the other three pillars, scheduled checks and full history.
 
 ---
 
@@ -216,8 +219,8 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` for live four-pillar metrics, radar charts, and active
-reflexes. The **Reports** tab lists reports written by `samurai audit` (full audit:
+Open `http://localhost:5173` for live Security metrics and active
+reflexes; Pro adds the Bow, Brush and Arts pillars. The **Reports** tab lists reports written by `samurai audit` (full audit:
 health checks, estimated agent spend, weekly telemetry) newest first; Free includes the
 newest report, Pro the full history. Every metric is labelled **MEASURED** or **SIMULATED** so you always know what is
 real telemetry versus a calibration placeholder.
@@ -229,7 +232,7 @@ and secrets are scrubbed in real time, logging locally to `~/.samurai/`.
 
 ## Part 2 — Pro onboarding (upgrade any time)
 
-Pro is a superset of Free — you keep everything above and add scheduled checks and extended review tools. There
+Pro is a superset of Free — you keep everything above and add the other three pillars, scheduled checks and full history. There
 is nothing to reinstall; you activate a license key on an existing Free install.
 
 ### 1. Buy a license

@@ -780,19 +780,19 @@ export function LandingPage({ onOpenDashboard }: LandingPageProps) {
               </div>
               <ul className="mt-6 space-y-3 text-xs text-slate-300">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-slate-400" /> Fail-Closed Checks in Supported Hooks
+                  <CheckCircle2 size={16} className="text-slate-400" /> Prompt-Injection Guard in Supported Hooks
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-slate-400" /> Secret Redaction in Supported Workflows
+                  <CheckCircle2 size={16} className="text-slate-400" /> Secret Detection Log on Claude Code
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-slate-400" /> 4-Pillar Diagnostics (7-Day Log Window)
+                  <CheckCircle2 size={16} className="text-slate-400" /> The Full Security Pillar
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-slate-400" /> Manual Staged Patches (.patch for git apply)
+                  <CheckCircle2 size={16} className="text-slate-400" /> samurai audit, With Spend Estimate and Newest Report
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-slate-400" /> Local by Default; Optional Review Requires Opt-In
+                  <CheckCircle2 size={16} className="text-slate-400" /> Patch Review With a Tamper-Evident Decision Log
                 </li>
               </ul>
             </div>
@@ -828,19 +828,16 @@ export function LandingPage({ onOpenDashboard }: LandingPageProps) {
                   <CheckCircle2 size={16} className="text-[#ef4444]" /> Everything in Free Core
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Maker-Checker Patch Staging for Human Approval
+                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Bow, Brush and Arts Pillars
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Multi-Model Sensei Rival Auditing
+                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Full Report, Repair and Dojo History
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-[#ef4444]" /> 9-Point Knowledge Telemetry &amp; Prompt-Cache Metrics
+                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Ronin Daemon and Nightly Dojo (Need Claude Code)
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Cryptographic SHA-256 Hash-Chain Ledger (90-Day Archive)
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Perpetual Offline License (Zero Token Tax / BYOK)
+                  <CheckCircle2 size={16} className="text-[#ef4444]" /> One Key for up to 3 Machines
                 </li>
               </ul>
             </div>

@@ -7,7 +7,7 @@ import { trendColor, trendArrow } from "@/components/helper-values"
 const TREND_MARK: Record<string, string> = { up: "▲", down: "▼", neutral: "•" }
 
 export function TrendMark({ trend }: { trend: string }) {
-  return <span style={{ color: trendColor(trend), fontSize: "0.7rem" }}>{TREND_MARK[trend] ?? TREND_MARK.neutral}</span>
+  return <span style={{ color: trendColor(trend), fontSize: "0.75rem" }}>{TREND_MARK[trend] ?? TREND_MARK.neutral}</span>
 }
 
 export function TrendBadge({ env }: { env: FlatMetric["env"] }) {
@@ -22,7 +22,7 @@ export function TrendBadge({ env }: { env: FlatMetric["env"] }) {
 }
 
 export function TrendChips({ movers }: { movers: FlatMetric[] }) {
-  if (!movers.length) return <span style={{ fontSize: "0.65rem", color: "var(--muted-foreground)" }}>no movement yet</span>
+  if (!movers.length) return <span style={{ fontSize: "0.75rem", color: "var(--muted-foreground)" }}>no movement yet</span>
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
       {movers.map((m) => {
@@ -154,17 +154,10 @@ export function PillarStatus({ rollup }: {
 
 /** Trend arrow + numeric delta for a pillar score.
  *  null  → no prior baseline, renders nothing.
- *  0     → baseline exists, score held steady, renders "—".
+ *  0     → score held steady, renders nothing.
  *  nonzero → renders colored arrow + value. */
 export function ScoreDelta({ delta, big }: { delta?: number | null; big?: boolean }) {
-  if (delta == null) return null
-  if (delta === 0) return (
-    <span className="mono" style={{
-      fontSize: big ? "1rem" : "0.68rem",
-      color: "var(--muted-foreground)",
-      marginLeft: big ? 12 : 6,
-    }}>—</span>
-  )
+  if (!delta) return null
   const up = delta > 0
   const arrow = up ? "▲" : "▼"
   const color = up ? "#4ade80" : "var(--sword)"
@@ -172,7 +165,7 @@ export function ScoreDelta({ delta, big }: { delta?: number | null; big?: boolea
   return (
     <span className="mono" style={{
       display: "inline-flex", alignItems: "center", gap: 3,
-      fontSize: big ? "1rem" : "0.68rem", color,
+      fontSize: big ? "1rem" : "0.75rem", color,
       marginLeft: big ? 12 : 6,
     }}>
       <span style={{ fontSize: big ? "0.9rem" : "var(--text-caption)" }}>{arrow}</span>
