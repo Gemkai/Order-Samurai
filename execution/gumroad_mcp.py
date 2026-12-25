@@ -11,6 +11,8 @@ import hashlib
 import urllib.request
 import urllib.parse
 import urllib.error
+from datetime import timezone
+from email.utils import parsedate_to_datetime
 
 GUMROAD_API_URL = "https://api.gumroad.com/v2/licenses/verify"
 GUMROAD_PRODUCT_ID = os.environ.get("GUMROAD_PRODUCT_ID", "AePROIWPGu9a6k-dm9W4ww==")
@@ -50,6 +52,18 @@ def _says_disabled(err) -> bool:
     except Exception:
         return False
     return "disabled" in str(body.get("message", "")).lower()
+
+
+def _server_time(response) -> "str | None":
+    """The answer's HTTP Date header as ISO-8601 UTC, or None if absent or unreadable.
+    licensing.revalidate() uses it because the local clock can be wrong."""
+    try:
+        sent = parsedate_to_datetime(response.headers["Date"])
+        if sent.tzinfo is None:  # "-0000": UTC with no stated zone
+            sent = sent.replace(tzinfo=timezone.utc)
+        return sent.astimezone(timezone.utc).isoformat()
+    except Exception:
+        return None
 
 
 def validate_license_key(license_key: str, product_id: str = None, increment_uses_count: bool = False, timeout: int = 15) -> dict:
@@ -94,6 +108,7 @@ def validate_license_key(license_key: str, product_id: str = None, increment_use
                 "uses": res_data.get("uses", 1),
                 # Start of the refund window that licensing.revalidate() enforces.
                 "purchased_at": purchase.get("sale_timestamp") or purchase.get("created_at"),
+                "server_time": _server_time(response),
             }
     except urllib.error.HTTPError as err:
         if err.code == 404:

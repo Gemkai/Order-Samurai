@@ -11,6 +11,8 @@ import json
 import urllib.request
 import urllib.parse
 import urllib.error
+from datetime import timezone
+from email.utils import parsedate_to_datetime
 
 LEMONSQUEEZY_API_URL = "https://api.lemonsqueezy.com/v1"
 
@@ -20,7 +22,19 @@ def _get_api_key():
 def _get_store_id():
     return os.environ.get("LEMONSQUEEZY_STORE_ID", "")
 
-def _validation_answer(res_data: dict, license_key: str) -> dict:
+def _server_time(response) -> "str | None":
+    """The answer's HTTP Date header as ISO-8601 UTC, or None if absent or unreadable.
+    licensing.revalidate() uses it because the local clock can be wrong."""
+    try:
+        sent = parsedate_to_datetime(response.headers["Date"])
+        if sent.tzinfo is None:  # "-0000": UTC with no stated zone
+            sent = sent.replace(tzinfo=timezone.utc)
+        return sent.astimezone(timezone.utc).isoformat()
+    except Exception:
+        return None
+
+
+def _validation_answer(res_data: dict, license_key: str, server_time: str = None) -> dict:
     """Map a /licenses/validate body. A disabled or refunded key is a revocation, so it is
     reported with the same disabled/refunded flags that licensing._apply_answer revokes on."""
     key_info = res_data.get("license_key") or {}
@@ -31,6 +45,8 @@ def _validation_answer(res_data: dict, license_key: str) -> dict:
         "customer_email": (res_data.get("meta") or {}).get("customer_email"),
         "status": status,
         "created_at": key_info.get("created_at"),
+        "purchased_at": key_info.get("created_at"),
+        "server_time": server_time,
         "refunded": status == "refunded",
         "disabled": status == "disabled",
     }
@@ -48,7 +64,8 @@ def validate_license_key(license_key: str, instance_id: str = None, timeout: int
     
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
-            return _validation_answer(json.loads(response.read().decode("utf-8")), license_key)
+            return _validation_answer(json.loads(response.read().decode("utf-8")), license_key,
+                                      _server_time(response))
     except urllib.error.HTTPError as e:
         # A 4xx can carry a definitive answer about the key (e.g. disabled). Only a body
         # that describes the key counts; anything else stays a transport failure below.
@@ -57,7 +74,7 @@ def validate_license_key(license_key: str, instance_id: str = None, timeout: int
         except Exception:
             body = None
         if isinstance(body, dict) and isinstance(body.get("license_key"), dict):
-            return _validation_answer(body, license_key)
+            return _validation_answer(body, license_key, _server_time(e))
         return {
             "valid": False,
             "error": f"Could not reach Lemon Squeezy to validate this license ({e}). "

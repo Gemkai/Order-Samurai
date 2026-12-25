@@ -15,6 +15,7 @@ import subprocess
 import sys
 import types
 from datetime import datetime, timedelta, timezone
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -98,6 +99,13 @@ class _FakeResponse:
 GOOD = {"valid": True, "status": "active", "refunded": False, "customer_email": FAKE_EMAIL}
 UNREACHABLE = {"valid": False,
                "error": "Could not reach Gumroad (timed out). Check your network connection and try again."}
+
+
+def _good(server_time=None, **extra) -> dict:
+    """A good provider answer that carries the provider's own clock (datetime or raw value)."""
+    if isinstance(server_time, datetime):
+        server_time = _iso(server_time)
+    return {**GOOD, "server_time": server_time, **extra}
 
 
 def _write_license(home: Path, **overrides) -> dict:
@@ -364,7 +372,7 @@ def test_valid_answer_inside_window_stays_active_and_unsettled(home, monkeypatch
 
 def test_valid_answer_past_window_settles(home, monkeypatch):
     _write_license(home, purchased_at=_iso(NOW - timedelta(days=22)))
-    _patch_providers(monkeypatch, gumroad_validate=_CallCounter(GOOD), gumroad_activate=_never_called)
+    _patch_providers(monkeypatch, gumroad_validate=_CallCounter(_good(NOW)), gumroad_activate=_never_called)
     res = licensing.revalidate(now=NOW)
     assert res["result"] == "settled" and res["tier"] == "pro"
     ent = _read(home)
@@ -374,13 +382,13 @@ def test_valid_answer_past_window_settles(home, monkeypatch):
 
 def test_settles_exactly_at_21_days(home, monkeypatch):
     _write_license(home, purchased_at=_iso(NOW - timedelta(days=21)))
-    _patch_providers(monkeypatch, gumroad_validate=_CallCounter(GOOD), gumroad_activate=_never_called)
+    _patch_providers(monkeypatch, gumroad_validate=_CallCounter(_good(NOW)), gumroad_activate=_never_called)
     assert licensing.revalidate(now=NOW)["result"] == "settled"
 
 
 def test_settled_entitlement_never_calls_provider_even_years_later(home, monkeypatch):
     _write_license(home, purchased_at=_iso(NOW - timedelta(days=22)))
-    _patch_providers(monkeypatch, gumroad_validate=_CallCounter(GOOD), gumroad_activate=_never_called)
+    _patch_providers(monkeypatch, gumroad_validate=_CallCounter(_good(NOW)), gumroad_activate=_never_called)
     licensing.revalidate(now=NOW)
     _no_provider(monkeypatch)
     later = NOW + timedelta(days=365 * 3)
@@ -450,7 +458,7 @@ def test_not_found_is_inconclusive_and_keeps_pro(home, monkeypatch):
 def test_legacy_license_is_due_and_purchased_at_falls_back_to_activated_at(home, monkeypatch):
     _write_license(home, purchased_at=None, last_checked_at=None, last_verified_at=None,
                    settled=None, activated_at=_iso(NOW - timedelta(days=40)))
-    counter = _CallCounter(GOOD)
+    counter = _CallCounter(_good(NOW))
     _patch_providers(monkeypatch, gumroad_validate=counter, gumroad_activate=_never_called)
     res = licensing.revalidate(now=NOW)
     assert counter.calls == 1
@@ -519,7 +527,7 @@ def _privacy_scenarios():
     return {
         "skipped": (dict(settled=True), None),
         "active": (dict(), GOOD),
-        "settled": (dict(purchased_at=_iso(NOW - timedelta(days=30))), GOOD),
+        "settled": (dict(purchased_at=_iso(NOW - timedelta(days=30))), _good(NOW)),
         "revoked": (dict(), REFUND_ANSWERS[0]),
         "unreachable": (dict(), UNREACHABLE),
         "inconclusive": (dict(), {"valid": False, "not_found": True, "error": "not recognized",
@@ -641,3 +649,225 @@ def test_cli_license_without_refresh_makes_no_provider_call(home, monkeypatch, c
     out = capsys.readouterr()
     assert "PRO" in out.out.upper()
     _assert_no_pii(out.out + out.err)
+
+
+# --------------------------------------------------------------------------- #
+# 8. The refund window runs on the provider's date and clock (issue 603)
+# --------------------------------------------------------------------------- #
+
+WINDOW = timedelta(days=21)
+
+
+def _instant(value) -> datetime:
+    """Parse a stored/returned ISO-8601 string; the exact spelling is not under test."""
+    assert isinstance(value, str), f"expected an ISO-8601 string, got {value!r}"
+    dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    assert dt.tzinfo is not None, f"timestamp has no timezone: {value!r}"
+    return dt
+
+
+def _answer_with(monkeypatch, answer: dict) -> _CallCounter:
+    counter = _CallCounter(answer)
+    _patch_providers(monkeypatch, gumroad_validate=counter, gumroad_activate=_never_called)
+    return counter
+
+
+# 8a. A fast local clock cannot settle the license, so a later refund is still seen.
+
+def test_fast_local_clock_does_not_settle_and_later_refund_is_detected(home, monkeypatch):
+    purchase = NOW - timedelta(days=30)  # local clock: day 30; provider clock: day 2
+    _write_license(home, purchased_at=_iso(purchase))
+    _answer_with(monkeypatch, _good(purchase + timedelta(days=2), purchased_at=_iso(purchase)))
+    res = licensing.revalidate(now=NOW)
+    assert res["result"] == "active" and res["tier"] == "pro"
+    assert _read(home)["settled"] is False
+
+    refund = _answer_with(monkeypatch, REFUND_ANSWERS[0])
+    res = licensing.revalidate(now=NOW + timedelta(hours=24, seconds=1))
+    assert refund.calls == 1
+    assert res["result"] == "revoked" and res["tier"] == "free"
+    assert _read(home)["valid"] is False
+
+
+# 8b. The provider's purchase date beats an edited local one.
+
+def test_provider_purchase_date_overrides_tampered_stored_date(home, monkeypatch):
+    real_purchase = NOW - timedelta(days=2)
+    _write_license(home, purchased_at=_iso(NOW - timedelta(days=400)))
+    _answer_with(monkeypatch, _good(NOW, purchased_at=_iso(real_purchase)))
+    res = licensing.revalidate(now=NOW)
+    assert res["result"] == "active" and res["tier"] == "pro"
+    ent = _read(home)
+    assert ent["settled"] is False
+    assert _instant(ent["purchased_at"]) == real_purchase
+
+
+# 8c. Without a usable provider clock the license stays unsettled and is retried.
+
+@pytest.mark.parametrize("extra", [
+    {}, {"server_time": None}, {"server_time": ""}, {"server_time": "not a date"},
+    {"server_time": 1790000000},
+], ids=["absent", "none", "empty", "garbage", "number"])
+def test_no_usable_server_time_keeps_pro_unsettled_and_retries_next_cycle(home, monkeypatch, extra):
+    purchase = NOW - timedelta(days=30)
+    _write_license(home, purchased_at=_iso(purchase))
+    counter = _answer_with(monkeypatch, {**GOOD, "purchased_at": _iso(purchase), **extra})
+    res = licensing.revalidate(now=NOW)
+    assert res["tier"] == "pro" and res["result"] != "settled"
+    ent = _read(home)
+    assert ent["settled"] is False
+    assert ent["valid"] is True and ent["status"] == "active"
+    assert ent["last_checked_at"] == _iso(NOW)
+
+    assert licensing.revalidate(now=NOW + timedelta(hours=23))["result"] == "skipped"
+    assert counter.calls == 1
+    assert licensing.revalidate(now=NOW + timedelta(hours=24, seconds=1))["tier"] == "pro"
+    assert counter.calls == 2
+
+
+# 8d. The 21-day boundary is measured on the provider's clock only.
+
+@pytest.mark.parametrize("local_offset_days", [-10, 60], ids=["local-behind", "local-ahead"])
+@pytest.mark.parametrize("server_age, expected", [
+    (WINDOW, "settled"), (WINDOW - timedelta(seconds=1), "active"),
+], ids=["at-21-days", "one-second-before"])
+def test_boundary_follows_server_time_not_local_clock(home, monkeypatch, local_offset_days,
+                                                      server_age, expected):
+    purchase = NOW - timedelta(days=local_offset_days)
+    _write_license(home, purchased_at=_iso(purchase))
+    _answer_with(monkeypatch, _good(purchase + server_age, purchased_at=_iso(purchase)))
+    res = licensing.revalidate(now=NOW)
+    assert res["result"] == expected and res["tier"] == "pro"
+    assert _read(home)["settled"] is (expected == "settled")
+
+
+# 8e. No provider purchase date: the stored one is used, against the provider's clock.
+
+@pytest.mark.parametrize("extra", [{}, {"purchased_at": None}, {"purchased_at": "not a date"}],
+                         ids=["absent", "none", "garbage"])
+@pytest.mark.parametrize("local_age_days, server_age_days, expected", [
+    (1, 22, "settled"), (30, 2, "active"),
+])
+def test_stored_purchase_date_is_fallback_with_server_time_deciding(
+        home, monkeypatch, extra, local_age_days, server_age_days, expected):
+    purchase = NOW - timedelta(days=local_age_days)
+    _write_license(home, purchased_at=_iso(purchase))
+    _answer_with(monkeypatch, _good(purchase + timedelta(days=server_age_days), **extra))
+    res = licensing.revalidate(now=NOW)
+    assert res["result"] == expected and res["tier"] == "pro"
+    ent = _read(home)
+    assert ent["settled"] is (expected == "settled")
+    assert _instant(ent["purchased_at"]) == purchase
+
+
+# 8f. No usable date anywhere: a wrong local clock must not become the window start.
+
+@pytest.mark.parametrize("bad_date", [None, "not a date"], ids=["missing", "garbage"])
+@pytest.mark.parametrize("clock_error_days", [-365, 365], ids=["local-behind", "local-ahead"])
+def test_undated_license_window_starts_at_server_time(home, monkeypatch, bad_date, clock_error_days):
+    server = NOW - timedelta(days=clock_error_days)
+    _write_license(home, purchased_at=bad_date, activated_at=bad_date)
+    _answer_with(monkeypatch, _good(server))
+    assert licensing.revalidate(now=NOW)["result"] == "active"
+    ent = _read(home)
+    assert ent["settled"] is False
+    assert _instant(ent["purchased_at"]) == server
+
+    _answer_with(monkeypatch, _good(server + WINDOW - timedelta(seconds=1)))
+    assert licensing.revalidate(now=NOW + timedelta(days=2))["result"] == "active"
+    _answer_with(monkeypatch, _good(server + WINDOW))
+    assert licensing.revalidate(now=NOW + timedelta(days=4))["result"] == "settled"
+
+
+def test_undated_license_checked_without_server_time_is_not_settled_by_local_clock(home, monkeypatch):
+    """A slow local clock on a check with no server_time must not leave behind an old window
+    start that the next, properly dated answer would settle on."""
+    _write_license(home, purchased_at=None, activated_at=None)
+    _answer_with(monkeypatch, _good(None))
+    assert licensing.revalidate(now=NOW)["result"] != "settled"
+    _answer_with(monkeypatch, _good(NOW + timedelta(days=365)))
+    res = licensing.revalidate(now=NOW + timedelta(days=2))
+    assert res["result"] == "active" and res["tier"] == "pro"
+    assert _read(home)["settled"] is False
+
+
+# 8g. Both providers report the HTTP Date header as server_time.
+
+PURCHASED = "2026-09-20T10:00:00Z"
+PROVIDER_BODIES = {
+    "gumroad": {"success": True, "uses": 1, "purchase": {
+        "email": FAKE_EMAIL, "refunded": False, "sale_timestamp": PURCHASED}},
+    "lemonsqueezy": {"valid": True, "meta": {"customer_email": FAKE_EMAIL},
+                     "license_key": {"status": "active", "created_at": PURCHASED}},
+}
+PROVIDER_MODULES = {"gumroad": gumroad_mcp, "lemonsqueezy": lemonsqueezy_mcp}
+NO_HEADERS_ATTRIBUTE = object()
+
+
+def _provider_http(monkeypatch, provider: str, date) -> None:
+    """Fake urlopen. `date` is the Date header, None for no such header, or
+    NO_HEADERS_ATTRIBUTE for a response object without `headers` at all."""
+    import urllib.request
+
+    def fake_urlopen(req, *_a, **_k):
+        response = _FakeResponse(json.dumps(PROVIDER_BODIES[provider]).encode())
+        if date is not NO_HEADERS_ATTRIBUTE:
+            response.headers = Message()
+            response.headers["Content-Type"] = "application/json"
+            if date is not None:
+                response.headers["Date"] = date
+        return response
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+
+@pytest.mark.parametrize("provider", ["gumroad", "lemonsqueezy"])
+@pytest.mark.parametrize("date", [
+    "Thu, 01 Oct 2026 12:00:00 GMT", "Thu, 01 Oct 2026 14:00:00 +0200",
+], ids=["gmt", "offset"])
+def test_provider_returns_server_time_from_date_header_in_utc(monkeypatch, provider, date):
+    _provider_http(monkeypatch, provider, date)
+    res = PROVIDER_MODULES[provider].validate_license_key(FAKE_KEY)
+    assert res["valid"] is True
+    server_time = _instant(res.get("server_time"))
+    assert server_time == NOW
+    assert server_time.utcoffset() == timedelta(0)
+
+
+@pytest.mark.parametrize("provider", ["gumroad", "lemonsqueezy"])
+@pytest.mark.parametrize("date", [
+    None, "", "not a date", "Thu, 99 Oct 2026 99:99:99 GMT", NO_HEADERS_ATTRIBUTE,
+], ids=["missing", "empty", "garbage", "out-of-range", "no-headers-attribute"])
+def test_provider_server_time_is_none_when_date_header_unusable(monkeypatch, provider, date):
+    _provider_http(monkeypatch, provider, date)
+    res = PROVIDER_MODULES[provider].validate_license_key(FAKE_KEY)
+    assert res["valid"] is True and res["status"] == "active"
+    assert "error" not in res
+    assert res.get("purchased_at") == PURCHASED
+    assert "server_time" in res and res["server_time"] is None
+
+
+def test_lemonsqueezy_validate_returns_purchased_at_from_key_created_at(monkeypatch):
+    _provider_http(monkeypatch, "lemonsqueezy", None)
+    res = lemonsqueezy_mcp.validate_license_key(FAKE_KEY)
+    assert res.get("purchased_at") == PURCHASED
+
+
+@pytest.mark.parametrize("provider", ["gumroad", "lemonsqueezy"])
+@pytest.mark.parametrize("date, expected", [
+    ("Tue, 22 Sep 2026 10:00:00 GMT", "active"),    # day 2
+    ("Sun, 11 Oct 2026 10:00:00 GMT", "settled"),   # day 21 exactly
+])
+def test_revalidate_consumes_the_http_date_of_each_provider(home, monkeypatch, provider, date,
+                                                            expected):
+    # The local clock and the stored date both point the other way.
+    skew = timedelta(days=60) if expected == "active" else timedelta(0)
+    _write_license(home, provider=provider,
+                   purchased_at=_iso(NOW - (timedelta(days=400) if expected == "active"
+                                            else timedelta(days=1))))
+    _provider_http(monkeypatch, provider, date)
+    res = licensing.revalidate(now=NOW + skew)
+    assert res["result"] == expected and res["tier"] == "pro"
+    ent = _read(home)
+    assert ent["settled"] is (expected == "settled")
+    assert _instant(ent["purchased_at"]) == _instant(PURCHASED)
