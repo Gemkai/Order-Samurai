@@ -9,7 +9,7 @@ This End User License Agreement ("Agreement") is a legal agreement between you (
 ## 1. Dual-Tier Distribution Architecture
 
 1. **Open Source Core (Apache 2.0)**: The core CLI hooks, security gates, telemetry formatters, Security pillar dashboard, and basic alert hooks are licensed open-source under the Apache License 2.0 (`LICENSE`).
-2. **Order Samurai Pro Commercial Extensions**: Nightly Dojo regression loops, the Ronin background daemon, the Bow, Brush and Arts pillar dashboards, and report history require a valid **Order Samurai Pro License**.
+2. **Order Samurai Pro Commercial Extensions**: The Bow, Brush and Arts pillar dashboards and report history require a valid **Order Samurai Pro License**.
 
 ---
 

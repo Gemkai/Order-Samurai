@@ -754,7 +754,7 @@ export function LandingPage({ onOpenDashboard }: LandingPageProps) {
         <div className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="text-3xl font-bold text-white tracking-tight">Simple, Self-Serve Pricing</h2>
           <p className="mt-3 text-slate-400 text-base">
-            Start free with Open Core on your workstation. Upgrade to Pro for deeper diagnostics, scheduled checks, and staged repair review.
+            Start free with Open Core on your workstation. Upgrade to Pro for all four pillars and the full report and repair history.
           </p>
 
           {/* Rec 7 — Pricing Flat-Rate Stance Line */}
@@ -831,10 +831,7 @@ export function LandingPage({ onOpenDashboard }: LandingPageProps) {
                   <CheckCircle2 size={16} className="text-[#ef4444]" /> Bow, Brush and Arts Pillars
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Full Report, Repair and Dojo History
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Ronin Daemon and Nightly Dojo (Need Claude Code)
+                  <CheckCircle2 size={16} className="text-[#ef4444]" /> Full Report and Repair History
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-[#ef4444]" /> One Key for up to 3 Machines

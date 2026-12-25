@@ -1072,6 +1072,16 @@
       "surface": "main(): 'guard not found' and exit 1; direct loader call: FileNotFoundError"
     },
     {
+      "file": "tests/test_activation_refresh_and_arm.py",
+      "symbol": "test_ctrl_c_during_refresh_keeps_success_and_prints_manual_step",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.Popen"
+      ],
+      "scope": "public-only"
+    },
+    {
       "file": "tests/test_agentica_core_aggregate.py",
       "symbol": "<module>",
       "imports": [],
@@ -1213,6 +1223,16 @@
       "scope": "public-only"
     },
     {
+      "file": "tests/test_daemon_removal.py",
+      "symbol": "Older.samurai_install",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
       "file": "tests/test_doctor_claude_telemetry.py",
       "symbol": "<module>",
       "imports": [],
@@ -1308,8 +1328,48 @@
       "scope": "public-only"
     },
     {
+      "file": "tests/test_installer_order_and_recorder.py",
+      "symbol": "Product.samurai",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
+      "file": "tests/test_installer_order_and_recorder.py",
+      "symbol": "Review.run",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
+      "file": "tests/test_recorder_and_audit_usage.py",
+      "symbol": "Install._run",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
       "file": "tests/test_refresh_never_creates_claude_home.py",
       "symbol": "_refresh",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
+      "file": "tests/test_sample_data_spend_and_patch_log.py",
+      "symbol": "PatchReview.review",
       "class": "test-harness-unresolved",
       "imports": [],
       "path_calls": [

@@ -1,7 +1,7 @@
 # Onboarding — Order Samurai
 
 Order Samurai has two tiers. **Free** includes the core local checks and dashboard.
-**Pro** ($199 lifetime) adds scheduled checks and extended review tools. This guide covers onboarding for
+**Pro** ($199 lifetime) adds the other three dashboard pillars and full history. This guide covers onboarding for
 both, plus verification and troubleshooting.
 
 > Analysis runs locally by default, with no product telemetry collected by Order
@@ -22,13 +22,11 @@ both, plus verification and troubleshooting.
 | `samurai audit` with spend estimate, newest report | ✅ | ✅ |
 | Patch review before anything is applied | ✅ | ✅ |
 | **Bow, Brush and Arts pillars** | — | ✅ |
-| **Full report, repair and Dojo history** | — | ✅ |
+| **Full report and repair history** | — | ✅ |
 | Honesty invariant (MEASURED vs SIMULATED labels) | ✅ | ✅ |
-| **Nightly Dojo** — scheduled regression checks and approved backlog work | — | ✅ |
-| **Ronin background daemon** | — | ✅ |
 | 14-day money-back guarantee | — | ✅ |
 
-Free is not a trial — it is a complete, supported product. Pro adds the other three pillars, scheduled checks and full history.
+Free is not a trial — it is a complete, supported product. Pro adds the other three pillars and full history.
 
 ---
 
@@ -232,7 +230,7 @@ and secrets are scrubbed in real time, logging locally to `~/.samurai/`.
 
 ## Part 2 — Pro onboarding (upgrade any time)
 
-Pro is a superset of Free — you keep everything above and add the other three pillars, scheduled checks and full history. There
+Pro is a superset of Free — you keep everything above and add the other three pillars and full history. There
 is nothing to reinstall; you activate a license key on an existing Free install.
 
 ### 1. Buy a license
@@ -283,16 +281,9 @@ You should see `Order Samurai — PRO tier` with your machine name and activatio
 
 ### 3. Use the Pro features
 
-- **Nightly Dojo** (scheduled regression checks and explicitly approved backlog work):
-  ```bash
-  ./bin/dojo_overnight.sh
-  ```
-- **24/7 ronin daemon**:
-  ```bash
-  ./bin/ronin-daemon.sh
-  ```
+- **Bow, Brush and Arts pillars** and the full report history: open the dashboard (Part 1).
 - **Repair review**: inspect staged patches and their validation evidence before explicitly
-  approving and applying a change. Scheduled checks and a Pro license do not authorize
+  approving and applying a change. A Pro license does not authorize
   unattended LLM-generated repair.
 
 ### Moving to a new machine / refunds
@@ -343,7 +334,6 @@ to Free. The single source of truth is `agentica_core/licensing.py` (Python) and
 | `samurai activate` says "license key invalid" | Copy the key again from your Gumroad receipt (the Copy button avoids stray spaces) and paste it when asked. Refunded keys are rejected. |
 | The key prompt shows nothing when I paste | Expected: input is hidden. Paste once and press Enter. |
 | Installer did not ask for a key | It only asks in a terminal. Run `samurai activate` afterwards. |
-| Dojo says *"is an Order Samurai Pro feature"* | You are on Free. Run `samurai activate` and paste your key (or buy one) to unlock. |
 | Legacy `REFLEX_AUTO_APPLY=true` setting | Remove it. Auto-apply is retired on both tiers; review staged patches before explicitly approving a repair. |
 | Want to remove everything | `samurai uninstall` (add `--keep-data` to preserve `~/.samurai`). |
 

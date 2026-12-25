@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # lib_pro_gate.sh — shared Order Samurai Pro entitlement gate for shell entrypoints.
 #
-# The Nightly Dojo and the ronin daemon are Pro features. This gate reads the SAME
+# For shell entrypoints of Pro features (none ship today). This gate reads the SAME
 # ~/.samurai/license.json that `samurai activate` writes (agentica_core/licensing.py)
 # and fails CLOSED to Free: any absence/parse-error/non-active status blocks the run.
 # Source this and call `require_pro "<feature name>"` at the top of a Pro entrypoint.

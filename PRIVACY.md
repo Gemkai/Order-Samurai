@@ -8,7 +8,11 @@ At **Order Samurai**, privacy is not a feature — it is a core architectural in
 
 ## 1. Local-First Analysis, No Telemetry to Order Samurai
 
-- **100% On-Device Storage**: All telemetry, metric snapshots, agent session logs, secret scrubbing events, and Dojo state files are stored locally in your filesystem (`~/.samurai/` or project-relative `.tmp/`).
+- **100% On-Device Storage**: All telemetry, metric snapshots, agent session logs, secret detection events, and Dojo state files are stored locally in your filesystem (`~/.samurai/`, `~/.claude/data/` or project-relative `.tmp/`).
+- **Optional Session Recorder**: Off unless you run `samurai recorder on`. When a Claude Code session ends, it updates the dashboard and adds
+  one line to `~/.claude/telemetry/telemetry.jsonl` with the time, the project folder's name, session id, model, token counts, an
+  estimated cost, the names of the tools and skills used, counts of calls, errors, prompts, subagents and words, labels worked out from these, and how often certain words (such as "again" or "not working") appeared. It reads the
+  session's transcript to count these and stores no prompts, replies or code. `samurai recorder off` stops it and keeps the file.
 - **No Remote Event Tracking**: Order Samurai does not ping remote tracking endpoints, Google Analytics, Mixpanel, or custom telemetry servers.
 - **No Code or Prompt Harvesting by Order Samurai**: Your source code, subagent prompts, internal documentation, and LLM conversations are never uploaded to any Order Samurai server. If you explicitly configure a third-party cloud LLM provider (e.g. Gemini, Anthropic, OpenRouter) with your own API key for AI-assisted review, prompts are sent directly to that provider under its own privacy terms — Order Samurai does not intermediate, log, or retain that traffic.
 
@@ -27,10 +31,20 @@ When purchasing Order Samurai Pro ($199 Lifetime License) via our Merchant of Re
 ## 3. Local Data Rights & Control
 
 Because all data remains on your local filesystem, you have total control over your governance records:
-- **Deletion**: `~/.samurai/` also holds `license.json`, your Pro entitlement record. Back it up first if you have a paid license —
-  `cp ~/.samurai/license.json ~/license.json.bak` — then run `rm -rf ~/.samurai/` to purge all local state, logs, and metric
-  history. **This is irreversible**: without a backup, a purged `license.json` requires re-running `samurai activate <key>`
-  to restore Pro access.
+- **Deletion**: run `python3 ~/.samurai/core/bin/samurai uninstall`. It removes the hooks from your coding agents, saves
+  a Pro license to `~/order-samurai-license-backup.json`, and then deletes `~/.samurai/` with all local state, logs, and
+  metric history. **This is irreversible.** The data is gone only when the command ends with "uninstalled cleanly".
+  - If it stops because of a hook in one of your agents' settings, fix that and run it again, or add `--force` to the same command.
+  - Some files stay outside `~/.samurai/`. The license backup holds your license key and purchase email in plain text, and
+    replaces any earlier backup: to use it again, copy it to `~/.samurai/license.json` after reinstalling, which does not use
+    another activation. Otherwise delete it. `secret_scrubber_realtime.jsonl` (labels and counts of detected secrets, not the
+    secrets) and `auto_eureka_skills.md` (a dashboard report) may be in `~/.claude/data/`, and the session recorder's
+    `telemetry.jsonl` in `~/.claude/telemetry/`; delete them if you do not want them.
+    Python packages the installer added for your user account also stay.
+  - Do not delete `~/.samurai/` by hand: the hooks would stay registered and point at a missing file, which can block your
+    agent's tool calls.
+  - If you run Order Samurai from a git clone, use `python3 bin/samurai uninstall` there. State files in the clone stay until
+    you delete the clone.
 - **Inspection**: All state files (`wid_payload.json`, `autonomic_events.jsonl`, `kill_chain_events.jsonl`) are open, human-readable JSON/JSONL format.
 
 ---

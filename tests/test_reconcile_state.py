@@ -1,9 +1,8 @@
-"""Tests for reconcile_state.py, the deterministic daily reconciler
-meditation_overnight.sh calls in place of the retired self-harness loop.
+"""Tests for reconcile_state.py, the deterministic daily reconciler that replaced the retired self-harness loop.
 
 First test coverage for this module — it shipped untracked/uncommitted
 (P1 #4 from a 10-agent code-review test of compound-engineering:ce-code-review),
-landed alongside meditation_overnight.sh's exit-code-capture fix (P1 #5).
+landed alongside an exit-code-capture fix in its caller (P1 #5).
 Kept intentionally modest: the module's own subprocess calls (real verifier
 scripts) are exercised with fake commands here so these tests stay fast and
 hermetic, not a re-test of those scripts' own logic (they have their own
@@ -169,8 +168,8 @@ def test_run_reconciliation_never_raises_even_if_a_stage_script_is_missing(tmp_p
     """End-to-end smoke test against a repo_root with none of the real
     verifier scripts present -- every stage-2/3 subprocess call fails to
     launch, and run_reconciliation must still return a structured result,
-    never propagate an exception (this is what meditation_overnight.sh's
-    fix now depends on to get a real, reportable exit code)."""
+    never propagate an exception (a caller needs a real, reportable exit
+    code)."""
     result = rs.run_reconciliation(repo_root=tmp_path)
     assert result["status"] in ("PASS", "WARN", "FAIL")
     assert isinstance(result["stages"], list)

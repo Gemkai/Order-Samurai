@@ -894,7 +894,7 @@ function Overview({ payload, onSelect, reflexProps, onUnlock }: { payload: WIDPa
         </div>
       ) : (
         <p className="pro-line">
-          Repair and Dojo history is part of Pro.{" "}
+          Repair history is part of Pro.{" "}
           <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer" onClick={onUnlock}>Get Pro for $199, one time</a>
         </p>
       )}

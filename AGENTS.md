@@ -25,9 +25,7 @@ The install's tier is a runtime fact of this machine, not a build variant:
   validates a key online (Gumroad), re-checks it at most daily until the first successful
   check after the 21-day refund window, then the entitlement settles and works offline
   perpetually; `samurai deactivate` reverts to Free.
-- On Free: `bin/dojo_overnight.sh` and `bin/ronin-daemon.sh` exit with code 2 and an
-  upgrade notice (shared gate: `bin/lib_pro_gate.sh`), and reflex remediation always
-  stages patches for human review in `state/pending_remediation_*.patch`, regardless of
+- On Free, reflex remediation always stages patches for human review in `state/pending_remediation_*.patch`, regardless of
   env vars.
 - On both tiers: patches require explicit human review and approval before application.
   Broad autonomous repair and `REFLEX_AUTO_APPLY` are retired; a Pro license does not

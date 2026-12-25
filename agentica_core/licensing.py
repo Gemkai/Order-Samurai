@@ -441,8 +441,6 @@ def _write_entitlement(entitlement: dict[str, Any]) -> None:
 
 # CLI-facing constant so callers can name the feature set consistently.
 PRO_FEATURES = (
-    "Nightly Dojo automated regression runs",
-    "Ronin background daemon",
     "Bow, Brush and Arts pillars",
-    "Full report, repair and Dojo history",
+    "Full report and repair history",
 )

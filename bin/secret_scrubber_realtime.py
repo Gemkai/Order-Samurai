@@ -37,12 +37,21 @@ ALLOWLIST_PATH = CLAUDE_ROOT / "config" / "exfil_allowlist.json"
 # Exfiltration patterns
 EXFILTRATION_PATTERNS = [
     {
-        "name": "internal_ip",
-        "pattern": re.compile(r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b")
+        "name": "db_connection_string",
+        "pattern": re.compile(r"\b(?:postgres|mysql|mongodb)://[a-zA-Z0-9_\-\.\+]+:[^@\s]{1,4096}@[a-zA-Z0-9_\-\.:/]+\b")
     },
     {
+        # The forms the pattern above misses: postgresql://, and a driver suffix (mongodb+srv://,
+        # postgresql+psycopg2://). The bound keeps hostile input from taking quadratic time.
         "name": "db_connection_string",
-        "pattern": re.compile(r"\b(?:postgres|mysql|mongodb)://[a-zA-Z0-9_\-\.\+]+:[^@\s]+@[a-zA-Z0-9_\-\.:/]+\b")
+        "pattern": re.compile(
+            r"\b(?:postgresql|(?:postgres(?:ql)?|mysql|mongodb)\+[a-zA-Z0-9_]+)://"
+            r"[a-zA-Z0-9_\-\.\+]+:[^@\s]{1,4096}@[a-zA-Z0-9_\-\.:/]+\b")
+    },
+    {
+        # After the links: redacting the address first would break up a link and leave its password.
+        "name": "internal_ip",
+        "pattern": re.compile(r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b")
     },
     {
         "name": "internal_path",
@@ -150,34 +159,26 @@ def _redact_in_place(path: Path, patterns: list[tuple[str, re.Pattern]]) -> int:
 
     return bytes_redacted
 
-def atomic_jsonl_append(file_path: Path, entry: dict):
-    file_path.parent.mkdir(parents=True, exist_ok=True)
-    lines = []
-    if file_path.exists():
-        try:
-            with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-                for line in f:
-                    if line.strip():
-                        lines.append(line)
-        except Exception:
-            pass
-    lines.append(json.dumps(entry) + "\n")
-    tmp_path = file_path.with_suffix(".jsonl.tmp")
+def _append_jsonl(file_path: Path, entry: dict):
+    """One write in append mode: hooks that overlap cannot drop each other's rows."""
     try:
-        with open(tmp_path, "w", encoding="utf-8") as f:
-            f.writelines(lines)
-        if file_path.exists():
-            try:
-                file_path.unlink()
-            except Exception:
-                pass
-        tmp_path.replace(file_path)
-    except Exception:
-        if tmp_path.exists():
-            try:
-                tmp_path.unlink()
-            except Exception:
-                pass
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        row = (json.dumps(entry) + "\n").encode("utf-8")
+        if _ends_mid_line(file_path):
+            row = b"\n" + row
+        with open(file_path, "ab", buffering=0) as f:
+            f.write(row)
+    except OSError:
+        pass
+
+
+def _ends_mid_line(file_path: Path) -> bool:
+    try:
+        with open(file_path, "rb") as f:
+            f.seek(-1, os.SEEK_END)
+            return f.read(1) != b"\n"
+    except OSError:  # missing, empty or unreadable
+        return False
 
 def _log_pre_event(tool_name: str, findings: list[str], action: str) -> None:
     DATA.mkdir(parents=True, exist_ok=True)
@@ -218,7 +219,7 @@ def _emit_chain14_pre(tool_name: str, labels: str, action: str) -> None:
         from jsonl_append import append_jsonl  # type: ignore
         append_jsonl(event_log, event_entry)
     except Exception:
-        atomic_jsonl_append(event_log, event_entry)
+        _append_jsonl(event_log, event_entry)
 
 
 def _run_pre() -> None:
@@ -384,7 +385,7 @@ def main() -> None:
             "confidence": 1.0
         }
         
-        atomic_jsonl_append(event_log, event_entry)
+        _append_jsonl(event_log, event_entry)
 
     sys.stderr.write(
         f"[secret_scrubber_realtime] detected {len(findings)} matches in {source_name} "
