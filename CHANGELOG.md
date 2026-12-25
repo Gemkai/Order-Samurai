@@ -13,7 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The refund re-check now ends on the payment provider's sale date and clock. Before, a wrong clock on the computer, or an edited purchase date, could end it early and hide a later refund. A network failure still never removes Pro.
 - The installers register the guards before they download the report packages, so a slow or failed download no longer delays protection. A full disk while they keep your dashboard data no longer stops the install.
 - `review_pending_patch.py` refuses to apply or reject a patch when it cannot record the decision, before changing anything.
 - Secret detection also recognises `postgresql://`, `mongodb+srv://` and driver-suffixed database links, stays fast on very large output, and no longer loses log rows when two hooks run at once.
@@ -29,6 +28,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - The Ronin background daemon and the Nightly Dojo, two Pro features that let an AI agent edit code with nobody watching. Installing this version stops a running daemon and deletes the scripts. `ronin arm` says it is gone, and a schedule you made yourself for `dojo_overnight.sh` or `ronin-daemon.sh` should be deleted.
+
+## [2.5.2] - 2026-12-25
+
+### Changed
+
+- Same product code as 2.5.1, rebuilt so the website and GitHub downloads match. 2.5.1 was never on the website.
+
+## [2.5.1] - 2026-12-25
+
+### Fixed
+
+- The refund re-check now ends on the payment provider's sale date and clock. Before, a wrong clock on the computer, or an edited purchase date, could end it early and hide a later refund. A network failure still never removes Pro.
 
 ## [2.5.0] - 2026-12-25
 

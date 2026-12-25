@@ -54,7 +54,7 @@ The 6-hourly verification loop.
   and posts verdicts to the reflex engine (gate 7b: a REFUTED verdict silences a reflex for 24h).
 
 ### Keiko — retired
-The overnight batch of meditation cycles, its budget and its background daemon were removed after v2.5.1.
+The overnight batch of meditation cycles, its budget and its background daemon were removed after v2.5.2.
 
 > **Do not repoint "meditation" at agent-improvement.** Every existing artifact (meditation-api,
 > `MEDITATION_STATE.json`, `meditation_cycle.md`) already means *system remediation*, and keiko is
