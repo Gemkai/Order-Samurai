@@ -1,24 +1,23 @@
 import { useEffect, useState } from "react"
 import { motion, AnimatePresence } from "motion/react"
-import { X, Terminal, Info, Zap } from "lucide-react"
+import { X, Terminal, Info, Zap, ChevronRight } from "lucide-react"
 import { PILLARS, type PillarKey, type WIDPayload, type Reflex, type VersionStatus } from "@/types"
 import logoImg from "@/assets/logo.png"
 import {
   loadPayload, liveSimCounts, METRIC_DOCS, metricLabel, type FlatMetric,
 } from "@/lib/data"
 import {
-  num, topMovers, platformMetricVal, reflexMetric, resolveHero, scoreMap, type ScoreScope,
-  isProEntitled,
+  num, platformMetricVal, reflexMetric, resolveHero, scoreMap,
+  isProEntitled, isPillarUnlocked, isReflexUnlocked, visibleAttention,
 } from "@/lib/metrics"
 import {
-  ScoreNumber, ScoreDelta, PillarStatus, TierMixMini, TrendMark, TrendChips, Sparkline,
+  ScoreNumber, ScoreDelta, PillarStatus, TrendMark, Sparkline,
 } from "@/components/helpers"
 import { tierColor } from "@/components/helper-values"
 import { ReflexPanel, type ReflexProps } from "@/components/ReflexList"
 import { RemediationPanel } from "@/components/RemediationPanel"
 import { PillarPage } from "@/components/PillarPage"
 import { useDojo, type DojoProps } from "@/hooks/useDojo"
-import { DojoPanel } from "@/components/DojoPanel"
 import { UpdateBanner } from "@/components/UpdateBanner"
 import { fetchVersionStatus, resolveVersionStatus } from "@/lib/version"
 import { IconTorii, IconShuriken, IconKatana, IconFan, IconArmor, IconYinYang } from "@/components/SamuraiIcons"
@@ -37,6 +36,9 @@ function NavIcon({ k, size, color }: { k: GlyphKey; size: number; color?: string
   if (k === "reports")  return <IconYinYang {...props} />
   return null
 }
+
+/** Security first: it is the pillar every tier has. */
+const ORDERED_PILLARS = [...PILLARS].sort((a, b) => Number(b.key === "sword") - Number(a.key === "sword"))
 
 type View = "overview" | PillarKey | "reports"
 
@@ -80,11 +82,11 @@ export const HARNESS_CONFIG: { key: string; label: string; unit: string; color: 
 const DEMO_REPORTS = [
   {
     file: "w43.md",
-    week: "2026-W43 (Current Week)",
+    week: "2026-W52 (Current Week)",
     isCurrent: true,
     platform: "claude-code",
-    title: "Samurai Audit — 2026-W43 (sample)",
-    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W43 · WEEK OF OCT 19 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
+    title: "Samurai Audit — 2026-W52 (sample)",
+    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W52 · WEEK OF DEC 21 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
       <h2 style="margin:8px 0 16px;font-size:1.4rem;color:#4ade80;">Order Samurai -- first blood report</h2>
       <pre style="font-family:var(--font-mono);font-size:12px;line-height:1.7;color:rgba(255,255,255,0.85);white-space:pre-wrap;">  sessions scanned:         41 (sample)
   kill-chain findings:      SIMULATED — not wired in the first-blood cutline
@@ -112,21 +114,21 @@ const DEMO_REPORTS = [
   },
   {
     file: "w42.md",
-    week: "2026-W42 (Past Week)",
+    week: "2026-W51 (Past Week)",
     isCurrent: false,
     platform: "claude-code",
-    title: "Samurai Audit — 2026-W42 (sample)",
-    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W42 · WEEK OF OCT 12 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
+    title: "Samurai Audit — 2026-W51 (sample)",
+    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W51 · WEEK OF DEC 14 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
       <p style="font-size:0.85rem;color:rgba(255,255,255,0.7);">Earlier sample report in the same format. Past weeks ship with Pro.</p>
     `
   },
   {
     file: "w41.md",
-    week: "2026-W41 (Past Week)",
+    week: "2026-W50 (Past Week)",
     isCurrent: false,
     platform: "codex-cli",
-    title: "Samurai Audit — 2026-W41 (sample)",
-    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W41 · WEEK OF OCT 5 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
+    title: "Samurai Audit — 2026-W50 (sample)",
+    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W50 · WEEK OF DEC 7 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
       <p style="font-size:0.85rem;color:rgba(255,255,255,0.7);">Earlier sample report in the same format. Past weeks ship with Pro.</p>
     `
   }
@@ -181,7 +183,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20,
         paddingBottom: 16, borderBottom: "1px solid rgba(255,255,255,0.055)" }}>
         <span style={{ fontSize: "1.6rem" }}>📜</span>
-        <h2 style={{ fontSize: "1.4rem", margin: 0, letterSpacing: 2, textTransform: "uppercase" }}>Reports & Governance</h2>
+        <h2 style={{ fontSize: "1.4rem", margin: 0, letterSpacing: 2, textTransform: "uppercase" }}>Reports</h2>
         <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
           <button onClick={() => setSubTab("logs")} className="mono"
             style={{ padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontSize: "var(--text-caption)", letterSpacing: 1, textTransform: "uppercase",
@@ -217,7 +219,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
                         borderLeft: `3px solid ${on ? (ACCENT[r.platform] ?? "var(--arts)") : "transparent"}`,
                         color: on ? (ACCENT[r.platform] ?? "var(--arts)") : "rgba(255,255,255,0.6)", fontSize: "var(--text-caption)" }}>
                       <span>{r.week}</span>
-                      {!r.isCurrent && <span style={{ marginLeft: "auto", fontSize: 10 }}>🔒</span>}
+                      {!r.isCurrent && !isPro && <span style={{ marginLeft: "auto", fontSize: 12 }}>🔒</span>}
                     </button>
                   )
                 })}
@@ -227,14 +229,14 @@ function Reports({ payload }: { payload: WIDPayload }) {
                 <div className="glass report-md" style={{
                   borderRadius: 18, padding: "24px 30px",
                   borderLeft: `3px solid ${ACCENT[currentRep.platform] ?? "var(--arts)"}`,
-                  ...(currentRep.isCurrent ? {} : { filter: "blur(6px)", opacity: 0.4, pointerEvents: "none", userSelect: "none" })
+                  ...((currentRep.isCurrent || isPro) ? {} : { filter: "blur(6px)", opacity: 0.4, pointerEvents: "none", userSelect: "none" })
                 }} dangerouslySetInnerHTML={{ __html: currentRep.html }} />
 
-                {!currentRep.isCurrent && (
+                {!currentRep.isCurrent && !isPro && (
                   <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(5,5,5,0.55)", backdropFilter: "blur(4px)" }}>
                     <div style={{ fontSize: 24 }}>🔒</div>
                     <div className="mono" style={{ fontSize: 12, letterSpacing: 2, color: "#facc15", fontWeight: 700 }}>PAST WEEKLY AUDIT REPORTS · PRO</div>
-                    <div className="mono" style={{ fontSize: 11, color: "rgba(255,255,255,0.6)" }}>Current week report is included in Free. Historical archives ship with Pro.</div>
+                    <div className="mono" style={{ fontSize: 12, color: "rgba(255,255,255,0.6)" }}>Current week report is included in Free. Historical archives ship with Pro.</div>
                   </div>
                 )}
               </div>
@@ -246,7 +248,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
           {/* Header Explanation — mirrors insights._health() + insights.annotate() */}
           <div className="glass" style={{ borderRadius: 18, padding: 24, borderLeft: "3px solid var(--arts)", background: "rgba(255,255,255,0.01)" }}>
             <h3 className="mono" style={{ margin: "0 0 10px", fontSize: "0.85rem", letterSpacing: 1.5, textTransform: "uppercase", color: "var(--foreground)" }}>How Scoring Works — Thresholds → Health → Pillar Status</h3>
-            <p className="mono" style={{ margin: 0, fontSize: "0.68rem", lineHeight: 1.7, color: "var(--muted-foreground)" }}>
+            <p className="mono" style={{ margin: 0, fontSize: "0.75rem", lineHeight: 1.7, color: "var(--muted-foreground)" }}>
               <strong style={{ color: "var(--foreground)" }}>1 · Tiers.</strong>{" "}
               Each graded metric has a <strong style={{ color: "var(--foreground)" }}>warn</strong> and <strong style={{ color: "var(--foreground)" }}>fail</strong> threshold.
               Crossing warn raises a <span style={{ color: "var(--bow)" }}>HIGH</span> reflex; crossing fail escalates to <span style={{ color: "var(--sword)" }}>CRITICAL</span> and queues the metric's remediation skill.
@@ -268,7 +270,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
             </p>
             <div style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
               <div style={{ padding: "8px 12px", background: "rgba(0,0,0,0.3)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
-                <code className="mono" style={{ fontSize: "0.68rem", color: "var(--brush)" }}>
+                <code className="mono" style={{ fontSize: "0.75rem", color: "var(--brush)" }}>
                   Pillar Status = worst(metric tiers) · passing/graded
                 </code>
               </div>
@@ -297,7 +299,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
                 {rubricData.bow.map((m) => (
                   <div key={m.name} style={{ display: "flex", flexDirection: "column", gap: 3, borderBottom: "1px solid rgba(255,255,255,0.03)", paddingBottom: 6 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span className="mono" style={{ fontSize: "0.7rem", fontWeight: 600 }}>{m.name}</span>
+                      <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 600 }}>{m.name}</span>
                       <span className="mono" style={{ fontSize: "var(--text-caption)", color: weightColor(m.weight), background: "rgba(0,0,0,0.25)", padding: "1px 5px", borderRadius: 4, whiteSpace: "nowrap" }}>
                         {m.dir === "lower" ? "↓" : "↑"} warn:{fmtT(m, m.warn)} · fail:{fmtT(m, m.fail)} · w{m.weight.toFixed(0)}
                       </span>
@@ -318,7 +320,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
                 {rubricData.sword.map((m) => (
                   <div key={m.name} style={{ display: "flex", flexDirection: "column", gap: 3, borderBottom: "1px solid rgba(255,255,255,0.03)", paddingBottom: 6 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span className="mono" style={{ fontSize: "0.7rem", fontWeight: 600 }}>{m.name}</span>
+                      <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 600 }}>{m.name}</span>
                       <span className="mono" style={{ fontSize: "var(--text-caption)", color: weightColor(m.weight), background: "rgba(0,0,0,0.25)", padding: "1px 5px", borderRadius: 4, whiteSpace: "nowrap" }}>
                         {m.dir === "lower" ? "↓" : "↑"} warn:{fmtT(m, m.warn)} · fail:{fmtT(m, m.fail)} · w{m.weight.toFixed(0)}
                       </span>
@@ -339,7 +341,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
                 {rubricData.brush.map((m) => (
                   <div key={m.name} style={{ display: "flex", flexDirection: "column", gap: 3, borderBottom: "1px solid rgba(255,255,255,0.03)", paddingBottom: 6 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span className="mono" style={{ fontSize: "0.7rem", fontWeight: 600 }}>{m.name}</span>
+                      <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 600 }}>{m.name}</span>
                       <span className="mono" style={{ fontSize: "var(--text-caption)", color: weightColor(m.weight), background: "rgba(0,0,0,0.25)", padding: "1px 5px", borderRadius: 4, whiteSpace: "nowrap" }}>
                         {m.dir === "lower" ? "↓" : "↑"} warn:{fmtT(m, m.warn)} · fail:{fmtT(m, m.fail)} · w{m.weight.toFixed(0)}
                       </span>
@@ -360,7 +362,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
                 {rubricData.arts.map((m) => (
                   <div key={m.name} style={{ display: "flex", flexDirection: "column", gap: 3, borderBottom: "1px solid rgba(255,255,255,0.03)", paddingBottom: 6 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span className="mono" style={{ fontSize: "0.7rem", fontWeight: 600 }}>{m.name}</span>
+                      <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 600 }}>{m.name}</span>
                       <span className="mono" style={{ fontSize: "var(--text-caption)", color: weightColor(m.weight), background: "rgba(0,0,0,0.25)", padding: "1px 5px", borderRadius: 4, whiteSpace: "nowrap" }}>
                         {m.dir === "lower" ? "↓" : "↑"} warn:{fmtT(m, m.warn)} · fail:{fmtT(m, m.fail)} · w{m.weight.toFixed(0)}
                       </span>
@@ -375,7 +377,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
           {/* Composite & Derived Metrics — the headline numbers and where they come from */}
           <div className="glass" style={{ borderRadius: 18, padding: 24, borderLeft: "3px solid var(--brush)", background: "rgba(255,255,255,0.01)" }}>
             <h3 className="mono" style={{ margin: "0 0 10px", fontSize: "0.85rem", letterSpacing: 1.5, textTransform: "uppercase", color: "var(--foreground)" }}>Composite & Headline Metrics</h3>
-            <p className="mono" style={{ margin: "0 0 14px", fontSize: "0.68rem", lineHeight: 1.7, color: "var(--muted-foreground)" }}>
+            <p className="mono" style={{ margin: "0 0 14px", fontSize: "0.75rem", lineHeight: 1.7, color: "var(--muted-foreground)" }}>
               The hero numbers on the Overview cards (Est. Agent Time Saved, Kill Chains Disrupted, …) are
               <strong style={{ color: "var(--foreground)" }}> computed independently by scouts — they do NOT feed the pillar status</strong>.
               Pillar status is only the worst-tier rollup of the graded metrics above (no blended score exists). Composites below are themselves
@@ -393,7 +395,7 @@ function Reports({ payload }: { payload: WIDPayload }) {
                 { n: "Metric Coverage (informational)", f: "Graded-and-live metrics ÷ total gradeable, per pillar. Low coverage = the pillar status rests on thin data." },
               ].map((c) => (
                 <div key={c.n} style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(0,0,0,0.2)", border: "1px solid rgba(255,255,255,0.05)" }}>
-                  <div className="mono" style={{ fontSize: "0.66rem", fontWeight: 700, marginBottom: 4, color: "var(--brush)" }}>{c.n}</div>
+                  <div className="mono" style={{ fontSize: "0.75rem", fontWeight: 700, marginBottom: 4, color: "var(--brush)" }}>{c.n}</div>
                   <div style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", lineHeight: 1.5 }}>{c.f}</div>
                 </div>
               ))}
@@ -478,7 +480,7 @@ function MetricModal({ metric, color, contributions, scopeLabel, onClose, dojoPr
           </div>
           <div style={{ fontSize: "1.05rem", fontWeight: 600, marginBottom: doc ? 6 : 10 }}>{metricLabel(metric.key)}</div>
           {doc?.what && (
-            <p style={{ fontSize: "0.7rem", color: "var(--muted-foreground)", lineHeight: 1.5, margin: "0 0 10px" }}>{doc.what}</p>
+            <p style={{ fontSize: "0.75rem", color: "var(--muted-foreground)", lineHeight: 1.5, margin: "0 0 10px" }}>{doc.what}</p>
           )}
           <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
             <span className="mono" style={{ fontSize: "2rem", fontWeight: 700, color }}>{env.is_simulated ? "—" : env.val}</span>
@@ -517,14 +519,14 @@ function MetricModal({ metric, color, contributions, scopeLabel, onClose, dojoPr
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                 <Terminal size={14} style={{ color: accent }} />
-                <span style={{ fontSize: "0.65rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, color: accent }}>
+                <span style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, color: accent }}>
                   {urgent ? "Needs attention. Run this skill." : "Suggested skill"}
                 </span>
                 {env.mitigation_skill && (
                   <span className="mono" style={{ marginLeft: "auto", fontSize: "var(--text-caption)", background: urgent ? "rgba(239,68,68,0.12)" : "rgba(255,255,255,0.06)", color: accent, padding: "2px 7px", borderRadius: 4 }}>{env.mitigation_skill}</span>
                 )}
               </div>
-              <p style={{ fontSize: "0.66rem", color: "var(--muted-foreground)", lineHeight: 1.5, margin: "0 0 8px" }}>
+              <p style={{ fontSize: "0.75rem", color: "var(--muted-foreground)", lineHeight: 1.5, margin: "0 0 8px" }}>
                 {urgent && <span style={{ color: "var(--sword)" }}>Past safe range. </span>}
                 {doc?.fix ?? (urgent ? "Copy the command and run the skill." : "Run this skill to dig into or improve this metric.")}
               </p>
@@ -535,12 +537,12 @@ function MetricModal({ metric, color, contributions, scopeLabel, onClose, dojoPr
                 const execError    = isActiveExec && dojoProps?.execStatus === 'error'
                 return (
                   <div style={{ background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 10 }}>
-                    <code className="mono" style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.85)", flex: 1, wordBreak: "break-all" }}>{env.mitigation_command}</code>
+                    <code className="mono" style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.85)", flex: 1, wordBreak: "break-all" }}>{env.mitigation_command}</code>
                     <button
                       disabled={execRunning || !dojoProps}
                       onClick={() => { if (!execRunning) dojoProps?.exec(env.mitigation_command!) }}
                       className="mono"
-                      style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "7px 10px", cursor: execRunning || !dojoProps ? "not-allowed" : "pointer", color: execDone ? "#4ade80" : execError ? "#ef4444" : "var(--muted-foreground)", flexShrink: 0, fontSize: "0.65rem", opacity: !dojoProps ? 0.4 : 1 }}
+                      style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "7px 10px", cursor: execRunning || !dojoProps ? "not-allowed" : "pointer", color: execDone ? "#4ade80" : execError ? "#ef4444" : "var(--muted-foreground)", flexShrink: 0, fontSize: "0.75rem", opacity: !dojoProps ? 0.4 : 1 }}
                     >
                       {execRunning ? "⏳" : execDone ? "✓" : execError ? "✗" : "⚡ Run"}
                     </button>
@@ -552,7 +554,7 @@ function MetricModal({ metric, color, contributions, scopeLabel, onClose, dojoPr
         })()}
 
         <button onClick={onClose} className="mono"
-          style={{ marginTop: 18, width: "100%", fontSize: "0.65rem", letterSpacing: 1, textTransform: "uppercase",
+          style={{ marginTop: 18, width: "100%", fontSize: "0.75rem", letterSpacing: 1, textTransform: "uppercase",
             color, background: `${color}0a`, border: `1px solid ${color}30`, borderRadius: 10, padding: "9px 0", cursor: "pointer" }}>
           Close
         </button>
@@ -576,7 +578,8 @@ export default function App() {
     }
     return "dashboard"
   })
-  const [payload, setPayload] = useState<WIDPayload | null>(null)
+  const [loaded, setPayload] = useState<WIDPayload | null>(null)
+  const [demoPro, setDemoPro] = useState(false)
   const [liveVersion, setLiveVersion] = useState<VersionStatus>()
   const [loadedAt, setLoadedAt] = useState<number | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -589,6 +592,9 @@ export default function App() {
     window.location.hash.toLowerCase().includes("demo") ||
     window.location.pathname.toLowerCase().includes("demo")
   )
+
+  // The hosted demo previews either tier; an install always follows its own license.
+  const payload = loaded && isDemo ? { ...loaded, license: { tier: demoPro ? "pro" as const : "free" as const } } : loaded
 
   useEffect(() => {
     if (isDemo) return
@@ -650,8 +656,10 @@ export default function App() {
     return Math.round((loadedAt - t.getTime()) / 60_000)
   })()
 
-  const { live, sim } = liveSimCounts(payload.pillars)
-  const reflexCrit = (payload.reflexes ?? []).filter((r) => r.tier === "CRITICAL" && !dismissed.has(r.id)).length
+  const { live, sim } = liveSimCounts(Object.fromEntries(
+    Object.entries(payload.pillars).filter(([pk]) => isPillarUnlocked(payload, pk as PillarKey)),
+  ) as WIDPayload["pillars"])
+  const reflexCrit = (payload.reflexes ?? []).filter((r) => r.tier === "CRITICAL" && isReflexUnlocked(payload, r.id) && !dismissed.has(r.id)).length
 
   let modalContributions: { project: string; value: number }[] = []
   let modalScopeLabel = "By project"
@@ -676,8 +684,8 @@ export default function App() {
   }
 
   const navItems: { key: View; label: string; glyph: string; accent: string }[] = [
-    { key: "overview", label: "Bushido Overview", glyph: "☯", accent: "var(--overview)" },
-    ...PILLARS.map((p) => ({ key: p.key as View, label: p.label, glyph: p.glyph, accent: p.accent })),
+    { key: "overview", label: "Overview", glyph: "☯", accent: "var(--overview)" },
+    ...ORDERED_PILLARS.map((p) => ({ key: p.key as View, label: p.label, glyph: p.glyph, accent: p.accent })),
     { key: "reports", label: "Reports", glyph: "📜", accent: "var(--arts)" },
   ]
 
@@ -685,33 +693,27 @@ export default function App() {
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh", background: "var(--background)", color: "var(--foreground)" }}>
       {/* FREE DEMO Banner — only rendered in hosted demo mode */}
       {isDemo && (
-        <div style={{
-          display: "flex", alignItems: "center", gap: 16, padding: "10px 24px",
-          background: "rgba(239,68,68,0.08)", borderBottom: "1px solid rgba(239,68,68,0.3)",
-          fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: 1, zIndex: 10
-        }}>
-          <span style={{ color: "#ef4444", fontWeight: 700 }}>INTERACTIVE DEMO</span>
-          <span style={{ color: "rgba(255,255,255,0.5)" }}>Synthetic sample data — no live agent fleet connected</span>
-          <div style={{ marginLeft: "auto", display: "flex", gap: 20 }}>
-            <a href="../" style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none", fontFamily: "inherit" }}>
-              ← Back to site
-            </a>
-            <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer" style={{ color: "#facc15", textDecoration: "none", fontWeight: 600, fontFamily: "inherit" }}>
-              Unlock Pro Lifetime — $199 →
-            </a>
+        <div className="demo-bar">
+          <strong>Demo</strong>
+          <span>Synthetic sample data. Nothing here was measured.</span>
+          <div role="group" aria-label="Version shown">
+            <button type="button" aria-pressed={!demoPro} onClick={() => setDemoPro(false)}>Free</button>
+            <button type="button" aria-pressed={demoPro} onClick={() => setDemoPro(true)}>Pro</button>
           </div>
+          <a href="../">Back to site</a>
+          <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer">Get Pro for $199</a>
         </div>
       )}
 
       <div style={{ display: "flex", flex: 1, minHeight: 0 }}>
-        <aside className={`glass nav-slide sidebar-glow-${view}`} style={{ width: 230, padding: "1.5rem 1rem", display: "flex", flexDirection: "column", gap: 8, borderRadius: 0, position: "relative", overflow: "hidden",
+        <aside className={`glass`} style={{ width: 230, padding: "1.5rem 1rem", display: "flex", flexDirection: "column", gap: 8, borderRadius: 0, position: "relative", overflow: "hidden",
             borderTop: `2px solid ${navItems.find(n => n.key === view)?.accent ?? "var(--sword)"}`,
             transition: "border-top-color 0.4s ease, box-shadow 0.4s ease" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20, position: "relative", zIndex: 1,
+        <div className="side-brand" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20, position: "relative", zIndex: 1,
           paddingBottom: 14, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
           <img src={logoImg} alt="Order Samurai Logo" style={{ height: 52, width: "auto", objectFit: "contain", borderRadius: 6, background: "#000" }} />
           <span className="mono" style={{ fontSize: "0.85rem", letterSpacing: 2, color: "var(--sword)", fontWeight: 700,
-            textShadow: "0 0 22px var(--sword)55" }}>ORDER&nbsp;SAMURAI</span>
+            }}>ORDER&nbsp;SAMURAI</span>
         </div>
         {navItems.map((p) => {
           const on = p.key === view
@@ -726,10 +728,11 @@ export default function App() {
                 boxShadow: on ? `0 0 18px ${p.accent}30, inset 0 0 14px ${p.accent}0c` : "none",
               }}>
               <NavIcon k={p.key as GlyphKey} size={18} /> {p.label}
+              {p.key !== "overview" && p.key !== "reports" && !isPillarUnlocked(payload, p.key) && <span className="pro-tag">Pro</span>}
             </button>
           )
         })}
-        <div style={{ marginTop: "auto", fontSize: "0.65rem", color: "var(--muted-foreground)", lineHeight: 1.6,
+        <div style={{ marginTop: "auto", fontSize: "0.75rem", color: "var(--muted-foreground)", lineHeight: 1.6,
           borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 14 }}>
           {reflexCrit > 0 && (
             <button onClick={() => setView("overview")} className="mono"
@@ -738,10 +741,7 @@ export default function App() {
             </button>
           )}
           {isDemo ? (
-            <>
-              <div className="mono" style={{ color: "var(--bow)" }}>{live} SAMPLE</div>
-              <div className="mono">{sim} SIMULATED</div>
-            </>
+            <div>{live} sample metrics</div>
           ) : (payload.window?.records ?? 0) === 0 ? (
             <>
               <div className="mono" style={{ color: "var(--muted-foreground)" }}>0 LIVE</div>
@@ -753,18 +753,18 @@ export default function App() {
               <div className="mono">{sim} SIMULATED</div>
             </>
           )}
-          <div className="mono" style={{ marginTop: 6, color: dojoProps.connected ? "rgba(34,197,94,0.8)" : "rgba(255,255,255,0.2)" }}>
+          {!isDemo && <div className="mono" style={{ marginTop: 6, color: dojoProps.connected ? "rgba(34,197,94,0.8)" : "rgba(255,255,255,0.2)" }}>
             {dojoProps.connected
-              ? <><span className="status-dot-live">●</span>{" DOJO ONLINE"}</>
+              ? <><span>●</span>{" DOJO ONLINE"}</>
               : "○ DOJO OFFLINE"}
-          </div>
-          <a href="mailto:support@agentica-llc.biz" className="mono" style={{ display: "block", marginTop: 8, fontSize: "0.6rem", color: "rgba(255,255,255,0.4)", textDecoration: "none" }}>
+          </div>}
+          <a href="mailto:support@agentica-llc.biz" className="mono" style={{ display: "block", marginTop: 8, fontSize: "0.75rem", color: "rgba(255,255,255,0.4)", textDecoration: "none" }}>
             🐛 Bug Report: support@agentica-llc.biz
           </a>
         </div>
       </aside>
 
-      <main className="scroll-fade-bottom" style={{ flex: 1, padding: "2rem 2.5rem", overflow: "auto", minWidth: 0 }}>
+      <main  style={{ flex: 1, padding: "2rem 2.5rem", overflow: "auto", minWidth: 0 }}>
         {/* Stale-data banner — refresh runs every ~15 min, so >2h means the refresh
             pipeline is down. A corner badge alone was missable: the 2026-06-14 outage
             left the dashboard silently showing 4-day-old data. This makes it unmissable.
@@ -773,7 +773,7 @@ export default function App() {
           <div className="mono" role="alert" style={{
             marginBottom: 16, padding: "11px 16px", borderRadius: 8,
             border: "1px solid var(--sword)", background: "rgba(239,68,68,0.09)",
-            color: "var(--sword)", fontSize: "0.72rem", display: "flex",
+            color: "var(--sword)", fontSize: "0.75rem", display: "flex",
             alignItems: "center", gap: 12, flexWrap: "wrap",
           }}>
             <span style={{ fontWeight: 700, letterSpacing: 1.5 }}>⚠ STALE DATA</span>
@@ -792,7 +792,7 @@ export default function App() {
             transition: "text-shadow 0.4s ease" }}>ORDER SAMURAI · GOVERNANCE</h1>
           {view !== "overview" && view !== "reports" && (
             <span className="mono" style={{
-              fontSize: "0.65rem", letterSpacing: 2, padding: "2px 8px", borderRadius: 5,
+              fontSize: "0.75rem", letterSpacing: 2, padding: "2px 8px", borderRadius: 5,
               color: navItems.find(n => n.key === view)?.accent,
               border: `1px solid ${navItems.find(n => n.key === view)?.accent ?? "transparent"}40`,
               background: `${navItems.find(n => n.key === view)?.accent ?? "transparent"}0a`,
@@ -800,7 +800,7 @@ export default function App() {
               {navItems.find(n => n.key === view)?.label.toUpperCase()}
             </span>
           )}
-          <span className="mono" style={{ fontSize: "0.7rem", display: "inline-flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <span className="mono" style={{ fontSize: "0.75rem", display: "inline-flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             {HARNESS_CONFIG.map((h, idx) => {
               const count = payload.record_counts?.[h.key] ?? 0
               const isLast = idx === HARNESS_CONFIG.length - 1
@@ -815,15 +815,7 @@ export default function App() {
               )
             })}
           </span>
-          <div className="mono" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6, fontSize: "var(--text-caption)" }}>
-            <span style={{ color: "var(--muted-foreground)", marginRight: 2 }}>WINDOW:</span>
-            <span style={{ padding: "2px 8px", borderRadius: 4, background: "rgba(74,222,128,0.12)", border: "1px solid rgba(74,222,128,0.35)", color: "#4ade80", fontWeight: 700 }}>7d (FREE)</span>
-            {(["14d", "30d", "90d"] as const).map((w) => (
-              <span key={w} title="14d-90d history available in Pro Lifetime ($199)" style={{ padding: "2px 6px", borderRadius: 4, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.35)", cursor: "not-allowed" }}>
-                {w} 🔒
-              </span>
-            ))}
-          </div>
+          <span className="mono" style={{ marginLeft: "auto", fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>Last 7 days</span>
         </header>
 
         <AnimatePresence>
@@ -834,10 +826,10 @@ export default function App() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
           >
-            {view === "overview" && <Overview payload={payload} onSelect={setView} reflexProps={reflexProps} dojoProps={dojoProps} onUnlock={() => { if (!isDemo) setMode("landing") }} isDemo={isDemo} />}
+            {view === "overview" && <Overview payload={payload} onSelect={setView} reflexProps={reflexProps} onUnlock={() => { if (!isDemo) setMode("landing") }} />}
             {view === "reports" && <Reports payload={payload} />}
             {view !== "overview" && view !== "reports" && (
-              <PillarPage payload={payload} pk={view} reflexProps={reflexProps} onSelectMetric={setSelected} dojoProps={dojoProps} />
+              <PillarPage payload={payload} pk={view} reflexProps={reflexProps} onSelectMetric={setSelected} dojoProps={isDemo ? undefined : dojoProps} />
             )}
           </motion.div>
         </AnimatePresence>
@@ -854,218 +846,57 @@ export default function App() {
   )
 }
 
-// ── Top usage panel (skills / connections / agents) ───────────────────────────
-function TopUsagePanel({ usage, isDemo = false }: { usage: WIDPayload["top_usage"]; isDemo?: boolean }) {
-  if (!usage) return null
-  type Item = { name: string; count: number }
-  const sections: { title: string; emoji: string; items: Item[] }[] = [
-    { title: "Top Skills", emoji: "⚔️", items: usage.skills },
-    { title: "Top Connections", emoji: "🔌", items: usage.connections },
-    { title: "Top Agents", emoji: "🤖", items: usage.agents },
-  ]
-  return (
-    <div style={{ marginTop: 40 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16,
-        paddingBottom: 12, borderBottom: "1px solid rgba(255,255,255,0.055)" }}>
-        <span style={{ fontSize: "1.3rem" }}>📊</span>
-        <h2 style={{ fontSize: "1.1rem", margin: 0, letterSpacing: 2, textTransform: "uppercase" }}>Usage Leaderboard</h2>
-        <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>{isDemo ? "sample data · synthetic names and counts" : "top 5 · all-time telemetry"}</span>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
-        {sections.map(({ title, emoji, items }) => (
-          <div key={title} className="glass" style={{ borderRadius: 16, padding: "18px 20px" }}>
-            <div className="mono" style={{ fontSize: "var(--text-caption)", letterSpacing: 1.5, textTransform: "uppercase",
-              color: "var(--muted-foreground)", marginBottom: 14 }}>
-              {emoji} {title}
-            </div>
-            {items.length === 0 ? (
-              <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>no data yet</div>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {items.map((item, i) => {
-                  const max = items[0]?.count ?? 1
-                  const pct = Math.round((item.count / max) * 100)
-                  const rankColor = i === 0 ? "var(--bow)" : i === 1 ? "var(--brush)" : "var(--muted-foreground)"
-                  return (
-                    <div key={item.name} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span className="mono" style={{ fontSize: "var(--text-caption)", color: rankColor, minWidth: 14, fontWeight: 700 }}>#{i + 1}</span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--foreground)",
-                          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginBottom: 3 }}>
-                          {item.name}
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <div style={{ flex: 1, height: 3, background: "rgba(255,255,255,0.08)", borderRadius: 2 }}>
-                            <div style={{ width: `${pct}%`, height: "100%", background: rankColor, borderRadius: 2, opacity: 0.8, boxShadow: `0 0 10px color-mix(in srgb, ${rankColor} 73%, transparent)` }} />
-                          </div>
-                          <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", minWidth: 24, textAlign: "right" }}>
-                            {item.count}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 // ── Overview page ─────────────────────────────────────────────────────────────
-function Overview({ payload, onSelect, reflexProps, dojoProps, onUnlock, isDemo }: { payload: WIDPayload; onSelect: (v: View) => void; reflexProps: ReflexProps; dojoProps: DojoProps; onUnlock: () => void; isDemo: boolean }) {
-  const scope: ScoreScope = "window"
+function Overview({ payload, onSelect, reflexProps, onUnlock }: { payload: WIDPayload; onSelect: (v: View) => void; reflexProps: ReflexProps; onUnlock: () => void }) {
   const isPro = isProEntitled(payload)
-
-  const scores = scoreMap(payload, scope)
-  // Worst pillar by tier rollup (CRITICAL > HIGH > PASS), ties broken by fewest passing.
-  const tierRank = { CRITICAL: 0, HIGH: 1, PASS: 2 } as const
-  const worstKey = [...PILLARS].sort((a, b) => {
-    const ra = scores[a.key].rollup, rb = scores[b.key].rollup
-    const ta = ra ? tierRank[ra.worst] : 2, tb = rb ? tierRank[rb.worst] : 2
-    if (ta !== tb) return ta - tb
-    return (ra ? ra.passing / Math.max(ra.graded, 1) : 1) - (rb ? rb.passing / Math.max(rb.graded, 1) : 1)
-  })[0].key
-  const isActuallyDegraded = scores[worstKey].rollup?.worst === "CRITICAL"
+  const scores = scoreMap(payload, "window")
 
   return (
     <section className="page-enter">
-      {/* Needs-attention triage is folded into the Reflexes panel header (count + all-clear);
-          the per-metric chips were dropped — each breaching metric is already a reflex card. */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24,
-        paddingBottom: 16, borderBottom: "1px solid rgba(255,255,255,0.055)" }}>
-        <span style={{ fontSize: "1.8rem" }}>☯</span>
-        <h2 style={{ fontSize: "1.25rem", margin: 0, letterSpacing: 2.5, textTransform: "uppercase", whiteSpace: "nowrap" }}>Bushido Overview</h2>
-        <span className="mono" style={{ marginLeft: "auto", fontSize: "var(--text-caption)", letterSpacing: 1.5,
-          color: "var(--muted-foreground)", padding: "3px 9px", borderRadius: 6,
-          border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)",
-          whiteSpace: "nowrap", flexShrink: 0 }}>
-          {PILLARS.length} PILLARS
-        </span>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 18 }}>
-        {PILLARS.map((p, i) => {
-          const sc = scoreMap(payload, scope)[p.key]
+      <h2 style={{ fontSize: "1.25rem", margin: "0 0 16px" }}>Overview</h2>
+      <div style={{ display: "grid", gap: 10 }}>
+        {ORDERED_PILLARS.map((p) => {
           const hero = resolveHero(payload.pillars[p.key], p)
-          const tierMix = payload.tier_mix?.[p.key]
-          const movers = topMovers(payload.pillars, p.key)
-          const isWorstCard = p.key === worstKey && isActuallyDegraded
+          const open = isPillarUnlocked(payload, p.key)
           return (
-            <motion.div
-              key={p.key}
-              className={`glass-${p.key}`}
-              data-tip={`Open ${hero.label} dashboard — ${hero.desc}`}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileHover={{ scale: 1.015, boxShadow: `0 8px 40px ${p.accent}22` }}
-              transition={{ duration: 0.24, delay: i * 0.09, ease: "easeOut" }}
-              onClick={() => onSelect(p.key)}
-              style={{
-                borderRadius: 24, padding: "26px 28px", cursor: "pointer", borderTop: `2px solid ${p.accent}99`,
-                ...(isWorstCard ? {
-                  animation: "card-alert-pulse 1.4s ease-out 0.8s 1 forwards",
-                  "--pulse-color": p.accent + "66",
-                } as React.CSSProperties : {}),
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-                <NavIcon k={p.key as GlyphKey} size={28} color={p.accent} />
-                <div>
-                  <div className="mono tip-wide" data-tip={hero.desc} style={{ fontSize: "var(--text-caption)", color: "rgba(255,255,255,0.3)", letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 3, cursor: "help" }}>{hero.label} Overview</div>
-                  <div className="mono" style={{ fontSize: "0.65rem", fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: p.accent }}>Way of the {p.label}</div>
-                </div>
-                <span style={{ marginLeft: "auto", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-                  <span style={{ display: "inline-flex", alignItems: "center" }}>
-                    <ScoreNumber score={hero.val} color={p.accent} calibrated={hero.calibrated} />
-                    <ScoreDelta delta={hero.delta} />
-                  </span>
-                  <span className="mono tip-wide" data-tip={hero.desc}
-                    onClick={e => e.stopPropagation()}
-                    style={{ fontSize: "var(--text-caption)", letterSpacing: 1.2, textTransform: "uppercase",
-                      color: "rgba(255,255,255,0.45)", cursor: "help",
-                      borderBottom: "1px dotted rgba(255,255,255,0.25)", paddingBottom: 1 }}>
-                    {hero.label}{hero.fallbackActive && " · interim"}
-                  </span>
-                  {hero.detail && !hero.fallbackActive && (
-                    <span className="mono" style={{ fontSize: "var(--text-caption)", letterSpacing: 0.6,
-                      color: "rgba(255,255,255,0.35)", textAlign: "right" }}>
-                      {hero.detail}
-                    </span>
-                  )}
-                  <PillarStatus rollup={sc.rollup} />
+            <button key={p.key} type="button" className={`glass-${p.key} pillar-row`} data-pillar-row={p.key}
+              aria-label={`Open ${p.label}, ${p.category}${open ? "" : ", part of Pro"}`} onClick={() => onSelect(p.key)}>
+              <span className="pillar-row-name">
+                <NavIcon k={p.key as GlyphKey} size={24} color={p.accent} />
+                <span>
+                  <strong style={{ color: p.accent }}>{p.label}</strong>
+                  <small>{p.category}</small>
                 </span>
-              </div>
-
-              <p style={{
-                fontSize: "0.82rem", color: "rgba(255,255,255,0.75)", lineHeight: 1.65,
-                margin: "0 0 14px", padding: "12px 14px",
-                background: "rgba(0,0,0,0.22)", borderRadius: 12,
-                borderLeft: `3px solid ${p.accent}`,
-              }}>
-                {(() => {
-                  const raw = payload.summaries[p.key] ?? ""
-                  const text = raw.replace(/^This pillar scores[\d\s.]+ out of \d+\.\s*/i, "")
-                  const dotSpaceIdx = text.indexOf(". ")
-                  const firstSentence = dotSpaceIdx !== -1 ? text.slice(0, dotSpaceIdx + 2) : text
-                  const rest = dotSpaceIdx !== -1 ? text.slice(dotSpaceIdx + 2) : ""
-                  return (
-                    <>
-                      <strong style={{ color: "rgba(255,255,255,0.95)", display: "block", marginBottom: 6, fontWeight: 600 }}>{firstSentence}</strong>
-                      {rest && <span style={{ color: "rgba(255,255,255,0.62)" }}>{rest}</span>}
-                    </>
-                  )
-                })()}
-              </p>
-
-              <DojoPanel pillar={p.key} dojoProps={dojoProps} isDemo={isDemo} />
-
-              {tierMix?.slices && (
-                <div style={{ marginBottom: 12 }}><TierMixMini mix={tierMix} accent={p.accent} /></div>
-              )}
-
-              <TrendChips movers={movers} />
-
-              <div style={{
-                marginTop: 12, display: "inline-flex", alignItems: "center", gap: 4,
-                fontSize: "var(--text-caption)", color: p.accent,
-                textTransform: "uppercase", letterSpacing: 1,
-                padding: "3px 10px", borderRadius: 6,
-                border: `1px solid ${p.accent}30`,
-                background: `${p.accent}08`,
-              }}>
-                inspect →
-              </div>
-            </motion.div>
+              </span>
+              {open ? <>
+                <span className="pillar-row-hero" title={hero.desc}>
+                  <ScoreNumber score={hero.val} color={p.accent} calibrated={hero.calibrated} />
+                  <ScoreDelta delta={hero.delta} />
+                  <small>{hero.label}{hero.fallbackActive && " (interim)"}</small>
+                </span>
+                <PillarStatus rollup={scores[p.key].rollup} />
+              </> : <>
+                <span className="pillar-row-hero"><small>{hero.label} and more</small></span>
+                <span className="pro-tag">Pro</span>
+              </>}
+              <ChevronRight size={18} aria-hidden style={{ color: "var(--muted-foreground)" }} />
+            </button>
           )
         })}
       </div>
-
-      <div style={{ marginTop: 40 }}>
-        <ReflexPanel reflexes={payload.reflexes} na={payload.needs_attention} {...reflexProps} />
+      <div style={{ marginTop: 24 }}>
+        <ReflexPanel reflexes={(payload.reflexes ?? []).filter((r) => isReflexUnlocked(payload, r.id))} na={visibleAttention(payload)} {...reflexProps} />
       </div>
-
-      <TopUsagePanel usage={payload.top_usage} isDemo={isDemo} />
 
       {isPro ? (
         <div style={{ marginTop: 40 }}>
           <RemediationPanel eff={payload.remediation_efficacy} />
         </div>
       ) : (
-        <div style={{ position: "relative", borderRadius: 16, overflow: "hidden", marginTop: 40, border: "1px solid rgba(250,204,21,0.25)" }}>
-          <div style={{ filter: "blur(6px)", opacity: 0.5, pointerEvents: "none", userSelect: "none" }}>
-            <RemediationPanel eff={payload.remediation_efficacy} />
-          </div>
-          <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(5,5,5,0.45)", backdropFilter: "blur(4px)" }}>
-            <div style={{ fontSize: 22 }}>🔒</div>
-            <div className="mono" style={{ fontSize: 11, letterSpacing: 2, color: "#facc15" }}>REPAIR & DOJO HISTORY · PRO</div>
-            <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer" onClick={onUnlock} style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#050505", background: "#facc15", padding: "7px 16px", borderRadius: 6, fontWeight: 700, textDecoration: "none", cursor: "pointer" }}>
-              UNLOCK PRO LIFETIME — $199
-            </a>
-          </div>
-        </div>
+        <p className="pro-line">
+          Repair and Dojo history is part of Pro.{" "}
+          <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer" onClick={onUnlock}>Get Pro for $199, one time</a>
+        </p>
       )}
 
     </section>

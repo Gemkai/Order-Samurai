@@ -178,7 +178,7 @@
   --popover: #0b0b0d;
   --popover-foreground: #f5f5f5;
   --muted: rgba(255, 255, 255, 0.04);
-  --muted-foreground: rgba(255, 255, 255, 0.45);
+  --muted-foreground: rgba(255, 255, 255, 0.62);
   --border: rgba(255, 255, 255, 0.06);
   --input: rgba(255, 255, 255, 0.08);
   --ring: #ef4444;
@@ -205,29 +205,36 @@
   --card-border: rgba(255, 255, 255, 0.06);
 }
 
-.glass { background: var(--card-bg); border: 1px solid var(--card-border); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); }
-
-/* Per-pillar colored glass panels (mirrors Jarvis glass-panel-emerald/amber/purple) */
-.glass-bow {
-  background: linear-gradient(135deg, rgba(90, 70, 5, 0.55) 0%, rgba(55, 42, 3, 0.55) 100%);
-  backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
-  border: 1px solid rgba(250, 204, 21, 0.22);
-}
-.glass-sword {
-  background: linear-gradient(135deg, rgba(80, 10, 10, 0.55) 0%, rgba(50, 6, 6, 0.55) 100%);
-  backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
-  border: 1px solid rgba(239, 68, 68, 0.22);
-}
-.glass-brush {
-  background: linear-gradient(135deg, rgba(75, 10, 48, 0.55) 0%, rgba(50, 6, 32, 0.55) 100%);
-  backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
-  border: 1px solid rgba(244, 114, 182, 0.22);
-}
-.glass-arts {
-  background: linear-gradient(135deg, rgba(38, 38, 38, 0.55) 0%, rgba(22, 22, 22, 0.55) 100%);
-  backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
-  border: 1px solid rgba(245, 245, 245, 0.14);
-}
+/* Panels are flat tints: nothing scrolls behind them, so a blur would cost paint and show nothing. */
+.glass { background: var(--card-bg); border: 1px solid var(--card-border); }
+.glass-bow   { background: rgba(90, 70, 5, 0.22);  border: 1px solid rgba(250, 204, 21, 0.18); }
+.glass-sword { background: rgba(80, 10, 10, 0.26); border: 1px solid rgba(239, 68, 68, 0.22); }
+.glass-brush { background: rgba(75, 10, 48, 0.24); border: 1px solid rgba(244, 114, 182, 0.18); }
+.glass-arts  { background: rgba(38, 38, 38, 0.42); border: 1px solid rgba(245, 245, 245, 0.14); }
+/* Overview: one row per pillar */
+.pillar-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(220px, 2fr) auto auto; align-items: center; gap: 10px 20px;
+  width: 100%; padding: 14px 18px; border-radius: 14px; text-align: left; color: inherit; cursor: pointer; }
+.pillar-row:hover { border-color: rgba(255, 255, 255, 0.4); }
+.pillar-row:focus-visible { outline: 2px solid var(--overview); outline-offset: 2px; }
+.pillar-row small { font-size: var(--text-label); color: var(--muted-foreground); }
+.pillar-row-name { display: flex; align-items: center; gap: 12px; }
+.pillar-row-name strong, .pillar-row-name small { display: block; }
+.pillar-row-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.pro-line { margin: 24px 0; padding: 14px 18px; border: 1px solid var(--card-border); border-radius: 14px; font-size: var(--text-body); color: rgba(255, 255, 255, 0.78); }
+.pro-line a { display: inline-block; padding: 10px 0; color: var(--bow); text-decoration: underline; text-underline-offset: 3px; }
+.pro-tag { margin-left: auto; padding: 2px 8px; border: 1px solid var(--bow); border-radius: 6px; color: var(--bow); font-size: var(--text-caption); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.pro-pillar { padding: 28px; border-radius: 14px; max-width: 760px; }
+.pro-pillar h2 { margin: 0 0 8px; font-size: 1.4rem; }
+.pro-pillar p { margin: 0 0 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.8); }
+.pro-pillar ul { columns: 2; margin: 0 0 20px; padding-left: 18px; list-style: disc; line-height: 1.8; font-size: var(--text-body); color: rgba(255, 255, 255, 0.8); }
+.pro-pillar a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 14px; padding: 0 18px; border-radius: 10px; background: var(--bow); color: #050505; font-weight: 600; }
+.pro-pillar p:last-child { margin: 0; }
+/* Hosted demo bar */
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 24px; border-bottom: 1px solid var(--card-border); font-size: 0.875rem; color: rgba(255, 255, 255, 0.75); }
+.demo-bar [role="group"] { display: flex; margin-right: auto; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; overflow: hidden; }
+.demo-bar button { min-height: 36px; padding: 0 16px; cursor: pointer; }
+.demo-bar button[aria-pressed="true"] { background: #f5f5f5; color: #050505; font-weight: 600; }
+.demo-bar a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 /* Subtle metric card tint (lighter, for individual cards) */
 .glass-bow-card   { background: rgba(90, 70, 5, 0.12);  border: 1px solid rgba(250, 204, 21, 0.12); border-radius: 14px; }
 .glass-sword-card { background: rgba(80, 10, 10, 0.12); border: 1px solid rgba(239, 68, 68, 0.12);  border-radius: 14px; }
@@ -236,55 +243,22 @@
 .glass-bow-card, .glass-sword-card, .glass-brush-card, .glass-arts-card {
   transition: box-shadow 0.18s ease, opacity 0.22s ease;
 }
-/* Pillar-tinted hover glow — accent RGBs mirror the .metric-graded pulse block below */
-.glass-bow-card:hover   { box-shadow: 0 0 18px 2px rgba(250, 204, 21, 0.28); }
-.glass-sword-card:hover { box-shadow: 0 0 18px 2px rgba(239,  68,  68, 0.28); }
-.glass-brush-card:hover { box-shadow: 0 0 18px 2px rgba(244, 114, 182, 0.28); }
-.glass-arts-card:hover  { box-shadow: 0 0 18px 2px rgba(245, 245, 245, 0.20); }
-
-@keyframes ascii-art-enter {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes card-alert-pulse {
-  0%   { box-shadow: 0 0 0 0 var(--pulse-color, rgba(255,255,255,0.3)); }
-  35%  { box-shadow: 0 0 0 14px var(--pulse-color, rgba(255,255,255,0.3)); }
-  70%  { box-shadow: 0 0 0 8px var(--pulse-color, rgba(255,255,255,0.1)); }
-  100% { box-shadow: 0 0 0 0 var(--pulse-color, rgba(255,255,255,0)); }
-}
-
-/* Heartbeat pulse for graded metrics — single beat, short pause */
-@keyframes metric-heartbeat {
-  0%   { box-shadow: 0 0 0px 0px var(--pulse); }
-  20%  { box-shadow: 0 0 9px 2px var(--pulse); }
-  45%  { box-shadow: 0 0 0px 0px var(--pulse); }
-  100% { box-shadow: 0 0 0px 0px var(--pulse); }
-}
-.metric-graded {
-  animation: metric-heartbeat 2s ease-in-out infinite;
-}
-/* Pillar-specific pulse colors — resolved here as real values, not CSS var refs */
-.glass-bow-card.metric-graded   { --pulse: rgba(250, 204, 21, 0.6); }
-.glass-sword-card.metric-graded { --pulse: rgba(239,  68,  68, 0.6); }
-.glass-brush-card.metric-graded { --pulse: rgba(244, 114, 182, 0.6); }
-.glass-arts-card.metric-graded  { --pulse: rgba(245, 245, 245, 0.45); }
 .viz-portal { width: 140px; height: 80px; display: flex; align-items: center; justify-content: center; position: relative; }
 .filter-glow { filter: drop-shadow(0 0 10px currentColor); }
 .mono { font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace; }
 .accent-sword { color: var(--sword); } .accent-bow { color: var(--bow); }
 .accent-brush { color: var(--brush); } .accent-arts { color: var(--arts); }
 
-@keyframes hudInit { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
-@keyframes slideDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
-.page-enter { animation: hudInit 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-.nav-slide { animation: slideDown 0.4s ease; }
+/* Entrances move and never fade: content is visible on the first frame. */
+@keyframes page-rise { from { transform: translateY(6px); } to { transform: none; } }
+.page-enter { animation: page-rise 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
 /* Weekly report markdown */
 .report-md h1 { font-size: 1.15rem; margin: 0 0 4px; }
 .report-md h2 { font-size: 0.95rem; margin: 20px 0 8px; letter-spacing: 1px; }
 .report-md p { font-size: 0.8rem; color: rgba(255,255,255,0.7); line-height: 1.5; margin: 6px 0; }
-.report-md blockquote { border-left: 3px solid var(--bow); margin: 10px 0; padding: 6px 12px; background: rgba(0,0,0,0.25); border-radius: 8px; font-size: 0.72rem; color: rgba(255,255,255,0.6); }
-.report-md table { border-collapse: collapse; width: 100%; margin: 8px 0 4px; font-size: 0.74rem; }
+.report-md blockquote { border-left: 3px solid var(--bow); margin: 10px 0; padding: 6px 12px; background: rgba(0,0,0,0.25); border-radius: 8px; font-size: 0.75rem; color: rgba(255,255,255,0.6); }
+.report-md table { border-collapse: collapse; width: 100%; margin: 8px 0 4px; font-size: 0.8rem; }
 .report-md th, .report-md td { border: 1px solid var(--card-border); padding: 5px 10px; text-align: left; }
 .report-md th { color: var(--bow); font-weight: 700; background: rgba(255,255,255,0.03); }
 .report-md td { color: rgba(255,255,255,0.8); font-family: "JetBrains Mono Variable", monospace; }
@@ -292,78 +266,19 @@
 
 /* ── Typographic scale — 6 stops ── */
 :root, .dark {
-  --text-caption: 0.65rem;
-  --text-label:   0.72rem;
-  --text-body:    0.82rem;
+  --text-caption: 0.75rem;
+  --text-label:   0.8rem;
+  --text-body:    0.875rem;
   --text-base:    1rem;
   --text-subhead: 1.25rem;
   --text-hero:    1.6rem;
 }
 
-/* ── Background depth: scanlines + sword-glow + 60px crosshatch grid ── */
-body {
-  background-color: var(--background);
-  background-image:
-    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.006) 3px, rgba(255,255,255,0.006) 4px),
-    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(239,68,68,0.055) 0%, transparent 60%),
-    linear-gradient(rgba(255,255,255,0.013) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.013) 1px, transparent 1px);
-  background-size: auto, 100% 100%, 60px 60px, 60px 60px;
-}
+body { background-color: var(--background); }
 
 /* ── Sidebar nav inactive hover ── */
 .nav-btn-inactive:hover {
   background: rgba(255,255,255,0.028) !important;
-}
-
-/* ── Sidebar ambient glow — inset wash that bleeds from the top accent border downward ── */
-.sidebar-glow-overview { box-shadow: inset 0 4px 40px rgba(56,189,248,0.10); }
-.sidebar-glow-reports  { box-shadow: inset 0 4px 40px rgba(245,245,245,0.05); }
-.sidebar-glow-bow    { box-shadow: inset 0 4px 40px rgba(250,204,21,0.10); }
-.sidebar-glow-sword  { box-shadow: inset 0 4px 40px rgba(239,68,68,0.10); }
-.sidebar-glow-brush  { box-shadow: inset 0 4px 40px rgba(244,114,182,0.10); }
-.sidebar-glow-arts   { box-shadow: inset 0 4px 40px rgba(245,245,245,0.05); }
-
-/* ── Pulsing status dot ── */
-@keyframes dotPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-.status-dot-live { animation: dotPulse 2.4s ease-in-out infinite; }
-
-/* ── Sidebar seasonal particle fall ──
-   --p-opacity caps steady-state opacity (max 0.55); --p-spin sets total rotation
-   so snow drifts (~80deg) while leaves/petals tumble (~360-420deg). */
-@keyframes sidebarParticleFall {
-  0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
-  6%   { opacity: var(--p-opacity, 0.5); }
-  30%  { transform: translateY(30vh) translateX(var(--p-sway, 10px)) rotate(calc(var(--p-spin, 360deg) * 0.3)); }
-  65%  { transform: translateY(65vh) translateX(calc(var(--p-sway, 10px) * -0.6)) rotate(calc(var(--p-spin, 360deg) * 0.66)); }
-  88%  { opacity: var(--p-opacity, 0.5); }
-  100% { transform: translateY(112vh) translateX(0) rotate(var(--p-spin, 360deg)); opacity: 0; }
-}
-.sidebar-particle {
-  position: absolute;
-  pointer-events: none;
-  user-select: none;
-  animation: sidebarParticleFall linear infinite;
-  will-change: transform;
-  line-height: 1;
-  font-variant-emoji: text;
-}
-
-/* ── Sidebar rain particle (overview) — no rotation, vertical stretch for streak ── */
-@keyframes sidebarRainFall {
-  0%   { transform: translateY(0) translateX(0) rotate(14deg) scaleY(1); opacity: 0; }
-  4%   { transform: translateY(2vh) translateX(0) rotate(14deg) scaleY(3.5); opacity: var(--p-opacity, 0.4); }
-  92%  { opacity: var(--p-opacity, 0.4); }
-  100% { transform: translateY(112vh) translateX(var(--p-sway, 2px)) rotate(14deg) scaleY(3.5); opacity: 0; }
-}
-.sidebar-particle-rain {
-  position: absolute;
-  pointer-events: none;
-  user-select: none;
-  animation: sidebarRainFall linear infinite;
-  will-change: transform;
-  line-height: 1;
-  font-variant-emoji: text;
 }
 
 /* ── Universal hover tooltip — add data-tip="…" to any interactive element ── */
@@ -402,22 +317,6 @@ body {
 /* Suppress a parent tooltip while a nested tip element is hovered */
 [data-tip]:has([data-tip]:hover)::after { opacity: 0; }
 
-/* ── Scroll affordance: bottom fade on main content ── */
-.scroll-fade-bottom {
-  position: relative;
-}
-.scroll-fade-bottom::after {
-  content: "";
-  position: fixed;
-  bottom: 0;
-  left: 230px;
-  right: 0;
-  height: 64px;
-  background: linear-gradient(to bottom, transparent, #050505 90%);
-  pointer-events: none;
-  z-index: 10;
-}
-
 /* ── Mobile responsiveness overrides ── */
 @media (max-width: 768px) {
   div:has(> aside) {
@@ -445,19 +344,27 @@ body {
   aside button {
     white-space: nowrap !important;
     padding: 0.5rem 0.85rem !important;
-    font-size: 0.75rem !important;
+    min-height: 44px;
+    font-size: 0.8rem !important;
     flex-shrink: 0 !important;
   }
 
-  main, .scroll-fade-bottom {
+  main {
     padding: 1rem !important;
     max-width: 100vw !important;
     overflow-x: hidden !important;
   }
 
-  .scroll-fade-bottom::after {
-    left: 0 !important;
-  }
+  .side-brand { margin: 0 !important; padding: 0 !important; border: 0 !important; flex-shrink: 0; }
+  .side-brand img { height: 40px !important; }
+  .side-brand span { display: none; }
+  aside > div:last-child { display: none; }
+  .pro-pillar ul { columns: 1; }
+  .demo-bar { padding: 6px 16px; }
+  .demo-bar button { min-height: 44px; }
+  .pillar-row { grid-template-columns: 1fr auto; padding: 12px 14px; }
+  .pillar-row-hero { grid-column: 1 / -1; grid-row: 2; }
+  .pillar-row > svg { display: none; }
 
   [data-tip]::after {
     display: none !important;

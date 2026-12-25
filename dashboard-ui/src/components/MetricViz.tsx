@@ -46,7 +46,7 @@ function Gauge({ value, color, size, suffix = "%" }: { value: number; color: str
             style={{ filter: `drop-shadow(0 0 5px ${color}88)` }} />
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <span className="mono" style={{ fontSize: "0.7rem", fontWeight: 700, color }}>{v.toFixed(0)}{suffix}</span>
+          <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 700, color }}>{v.toFixed(0)}{suffix}</span>
         </div>
       </div>
     </div>

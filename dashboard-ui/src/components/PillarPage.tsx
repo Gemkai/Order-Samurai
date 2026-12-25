@@ -3,11 +3,10 @@ import { motion } from "motion/react"
 import { MetricViz } from "@/components/MetricViz"
 import { PILLARS, type PillarKey, type WIDPayload } from "@/types"
 import { flatten, metricLabel, type FlatMetric } from "@/lib/data"
-import { num, assignViz, resolveHero, ringMax, scoreMap, isProEntitled } from "@/lib/metrics"
+import { num, assignViz, resolveHero, ringMax, scoreMap, isPillarUnlocked } from "@/lib/metrics"
 import { ScoreNumber, PillarStatus, TierMixMini, TrendBadge, StatusBadge } from "@/components/helpers"
 import { ThresholdSparkline } from "@/components/ThresholdSparkline"
 import { metricStatus } from "@/lib/slo"
-import { tierColor } from "@/components/helper-values"
 import { ReflexPanel, type ReflexProps } from "@/components/ReflexList"
 import { ArchitecturePanel } from "@/components/ArchitecturePanel"
 import { PillarProjects } from "@/components/ProjectRadars"
@@ -15,30 +14,36 @@ import { DojoPanel } from "@/components/DojoPanel"
 import type { DojoProps } from "@/hooks/useDojo"
 import { IconShuriken, IconKatana, IconFan, IconArmor } from "@/components/SamuraiIcons"
 
-const FREE_UNLOCKED_METRICS: Record<string, Set<string>> = {
-  sword: new Set([
-    "kill_chains_disrupted", "rule_violations", "open_cves",
-    "boundary_violations", "secrets_detected", "guardrail_blocks", "kill_chains_detected"
-  ]),
-  bow: new Set([
-    "estimated_agent_time_saved", "error_rate", "complexity_weighted_throughput",
-    "session_count", "avg_session_turns", "agent_autonomy_ratio", "governance_pass_rate", "mcp_smoke_fails"
-  ]),
-  brush: new Set([
-    "estimated_cost_savings", "total_cost", "token_spend",
-    "local_routing_share", "revision_ratio", "subagent_efficiency_index"
-  ]),
-  arts: new Set([
-    "human_hours_saved", "slop_density", "rework_loops",
-    "simplify_runs", "doc_parity_issues", "craft_improvements", "wiki_health_score"
-  ]),
+/** What a Free user sees on a Pro pillar: its name, its metrics by name, and the way to unlock it. No values. */
+function ProPillar({ payload, pk }: { payload: WIDPayload; pk: PillarKey }) {
+  const meta = PILLARS.find((p) => p.key === pk)!
+  const names = flatten(payload.pillars, pk).map((m) => metricLabel(m.key))
+  return (
+    <section className="page-enter">
+      <div className={`glass-${pk} pro-pillar`}>
+        <h2 style={{ color: meta.accent }}>{meta.label} is part of Pro</h2>
+        <p>{meta.category} metrics for this machine. Free includes the full Security pillar, every guard and <code>samurai audit</code>.</p>
+        <ul>{names.map((n) => <li key={n}>{n}</li>)}</ul>
+        <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer">Get Pro for $199, one time</a>
+        <p>Already have a key? Run <code>samurai activate</code>.</p>
+      </div>
+    </section>
+  )
 }
 
-export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps }: {
+type PillarPageProps = {
   payload: WIDPayload; pk: PillarKey; reflexProps: ReflexProps
   onSelectMetric: (s: { metric: FlatMetric; color: string }) => void
   dojoProps?: DojoProps
-}) {
+}
+
+export function PillarPage(props: PillarPageProps) {
+  return isPillarUnlocked(props.payload, props.pk)
+    ? <UnlockedPillarPage {...props} />
+    : <ProPillar payload={props.payload} pk={props.pk} />
+}
+
+function UnlockedPillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps }: PillarPageProps) {
   const [selectedTier, setSelectedTier] = useState<string | null>(null)
   const [selectedProject, setSelectedProject] = useState<string | null>(null)
 
@@ -46,7 +51,6 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
   const meta = PILLARS.find((p) => p.key === pk)!
 
   // Swap both pillars + score when tier selected; fall back to combined view
-  const isPro = isProEntitled(payload)
   const tierPillars = selectedTier ? payload.by_tier?.[selectedTier] : undefined
   const activePillars = tierPillars ?? payload.pillars
 
@@ -86,8 +90,7 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
     <section key={pk} className="page-enter">
       <div
         className={`glass-${pk}`}
-        style={{ borderRadius: 28, padding: "28px 32px", marginBottom: 28,
-          borderTop: `3px solid ${meta.accent}`, overflow: "hidden" }}
+        style={{ borderRadius: 14, padding: "22px 24px", marginBottom: 24, overflow: "hidden" }}
       >
         <div style={{ display: "flex", gap: 32, alignItems: "stretch", flexWrap: "wrap" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 18, paddingRight: 24, borderRight: "1px solid rgba(255,255,255,0.07)",
@@ -121,14 +124,13 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
             )}
           </div>
 
-          <div style={{ flex: "1 1 420px", minWidth: 320 }}>
+          <div style={{ flex: "1 1 420px", minWidth: "min(100%, 320px)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
               {pk === "bow"   ? <IconShuriken size={44} style={{ color: meta.accent, flexShrink: 0 }} /> :
                pk === "sword" ? <IconKatana   size={44} style={{ color: meta.accent, flexShrink: 0 }} /> :
                pk === "brush" ? <IconFan      size={44} style={{ color: meta.accent, flexShrink: 0 }} /> :
                                 <IconArmor    size={44} style={{ color: meta.accent, flexShrink: 0 }} />}
               <div>
-                <div className="mono tip-wide" data-tip={hero.desc} style={{ fontSize: "0.65rem", fontWeight: 700, letterSpacing: 2.5, textTransform: "uppercase", color: meta.accent, marginBottom: 4, cursor: "help" }}>{hero.label} Overview</div>
                 <h2 style={{ fontSize: "1.4rem", margin: 0, color: meta.accent, textTransform: "uppercase", letterSpacing: 2, textShadow: `0 0 40px ${meta.accent}44` }}>Way of the {meta.label}</h2>
               </div>
             </div>
@@ -167,14 +169,14 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
       {selectedTier && (
         <div className="mono" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16,
           padding: "7px 14px", borderRadius: 10, background: "rgba(255,255,255,0.04)",
-          border: `1px solid ${meta.accent}44`, fontSize: "0.65rem" }}>
+          border: `1px solid ${meta.accent}44`, fontSize: "0.75rem" }}>
           <span style={{ color: meta.accent }}>⬡ TIER FILTER: {selectedTier}</span>
           <span style={{ color: "var(--muted-foreground)" }}>— metrics show only sessions using this model tier. Scout/security metrics are unaffected (point-in-time).</span>
           <button
             data-tip="Clear tier filter — show all model tiers"
             onClick={() => setSelectedTier(null)}
             style={{ marginLeft: "auto", background: "none", border: "none", cursor: "pointer",
-              color: "var(--muted-foreground)", fontSize: "0.65rem", padding: "2px 6px" }}>
+              color: "var(--muted-foreground)", fontSize: "0.75rem", padding: "2px 6px" }}>
             ✕ clear
           </button>
         </div>
@@ -183,7 +185,7 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
       {selectedProject && (
         <div className="mono" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16,
           padding: "7px 14px", borderRadius: 10, background: "rgba(255,255,255,0.04)",
-          border: `1px solid ${meta.accent}44`, fontSize: "0.65rem" }}>
+          border: `1px solid ${meta.accent}44`, fontSize: "0.75rem" }}>
           <span style={{ color: meta.accent }}>◉ PROJECT FILTER: {selectedProject}</span>
           <span style={{ color: "var(--muted-foreground)" }}>
             — metrics show values for this project only.{" "}
@@ -194,13 +196,13 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
             data-tip="Clear project filter — show all projects combined"
             onClick={() => setSelectedProject(null)}
             style={{ marginLeft: "auto", background: "none", border: "none", cursor: "pointer",
-              color: "var(--muted-foreground)", fontSize: "0.65rem", padding: "2px 6px" }}>
+              color: "var(--muted-foreground)", fontSize: "0.75rem", padding: "2px 6px" }}>
             ✕ clear
           </button>
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(460px, 1fr))", gap: 22, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))", gap: 22, alignItems: "start" }}>
       {subCategories.map((sec) => {
         // Under a project filter, is_simulated means "not tracked for this project —
         // greyed out" (see the metrics override above), so keep everything visible there.
@@ -208,15 +210,15 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
         return (
         <div key={sec.group}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700, letterSpacing: 1.8, textTransform: "uppercase", color: meta.accent }}>
+            <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: 1.8, textTransform: "uppercase", color: meta.accent }}>
               <span style={{ fontSize: "var(--text-caption)", opacity: 0.5, marginRight: 5, verticalAlign: "middle" }}>◆</span>{sec.group}
             </span>
             <span style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${meta.accent}28, rgba(255,255,255,0.04))` }} />
             <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>
-              {sec.items.length} metrics
+              {shown.length} {shown.length === 1 ? "metric" : "metrics"}
             </span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))", gap: 14 }}>
             {shown.map((m, j) => {
               const kind = vizByMetric.get(`${m.group}::${m.key}`) ?? "line"
               const graded = !!m.env.is_graded
@@ -224,30 +226,20 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
               const execRunning = isActiveExec && dojoProps?.execStatus === 'running'
               const execDone    = isActiveExec && dojoProps?.execStatus === 'done'
               const execError   = isActiveExec && dojoProps?.execStatus === 'error'
-              const isProLocked = !isPro && !FREE_UNLOCKED_METRICS[pk]?.has(m.key.toLowerCase())
               return (
                 <div key={`${m.group}::${m.key}`} style={{ position: "relative", borderRadius: 14, overflow: "hidden" }}>
                   <motion.div
-                    className={`glass-${pk}-card${graded ? " metric-graded" : ""}`}
-                    data-tip={isProLocked ? "Unlock Pro Lifetime ($199) for deep forensic metrics" : `Inspect telemetry detail for ${metricLabel(m.key)}`}
+                    className={`glass-${pk}-card${graded ? " graded" : ""}`}
+                    data-tip={`Inspect telemetry detail for ${metricLabel(m.key)}`}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: m.env.is_simulated ? 0.45 : 1, y: 0 }}
                     transition={{ duration: 0.22, delay: j * 0.035, ease: "easeOut" }}
                     whileHover={{ scale: 1.025, opacity: 1, boxShadow: `0 6px 28px ${meta.accent}1e`, transition: { duration: 0.15, delay: 0 } }}
-                    onClick={() => {
-                      if (isProLocked) {
-                        if (typeof window !== "undefined") {
-                          window.open("https://jemakaib1.gumroad.com/l/sqwomh", "_blank")
-                        }
-                      } else {
-                        onSelectMetric({ metric: m, color: meta.accent })
-                      }
-                    }}
+                    onClick={() => onSelectMetric({ metric: m, color: meta.accent })}
                     style={{
                       padding: "14px 16px", cursor: "pointer",
                       borderLeft: m.env.flagged ? `2px solid ${meta.accent}` : "2px solid transparent",
                       transition: "border-left-color 0.2s ease",
-                      ...(isProLocked ? { filter: "blur(4px)", opacity: 0.5, userSelect: "none" } : {}),
                     }}
                   >
                   <div style={{ fontSize: "0.85rem", marginBottom: 6, textTransform: "capitalize", letterSpacing: 0.3 }}>{metricLabel(m.key)}</div>
@@ -261,16 +253,12 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
                       {m.env.is_simulated ? "—" : m.env.val}{!m.env.is_simulated && m.env.is_percent ? "%" : ""}
                     </span>
                     {/* SLO status badge — the status-first surface (Phase 1). Shown for graded
-                        metrics (OK/WARN/FAIL) and informational ones (NO TARGET); hidden when
+                        metrics (OK/WARN/FAIL); hidden for informational ones and when
                         the metric is simulated (the "—" value already reads as no-data). */}
                     {!m.env.is_simulated && (() => {
                       const st = metricStatus(m.env)
-                      return st === "NODATA" ? null : <StatusBadge status={st} />
+                      return st === "NODATA" || st === "INFO" ? null : <StatusBadge status={st} />
                     })()}
-                    <span className="mono" style={{ marginLeft: "auto", fontSize: "var(--text-caption)", fontWeight: 700,
-                      color: tierColor(m.env.tier), letterSpacing: 0.5,
-                      background: `${tierColor(m.env.tier)}14`, border: `1px solid ${tierColor(m.env.tier)}38`,
-                      borderRadius: 4, padding: "2px 5px" }}>{m.env.tier}</span>
                   </div>
 
                   {!m.env.is_simulated && (m.env.calibrated === false || m.env.data_gap) && (
@@ -292,9 +280,9 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
                     </div>
                   )}
 
-                  <div style={{ marginTop: 4, marginBottom: 6 }}><TrendBadge env={m.env} /></div>
+                  {Number.parseFloat(m.env.delta || "0") !== 0 && <div style={{ marginTop: 4, marginBottom: 6 }}><TrendBadge env={m.env} /></div>}
 
-                  {!m.env.is_simulated && (
+                  {!m.env.is_simulated && (m.env.history?.length ?? 0) >= 2 && (
                     <div style={{ marginTop: 4, color: meta.accent }}>
                       {/* Graded metrics get the 30-day trend with warn/fail lines drawn in
                           (distance-to-breach visible); informational metrics keep the
@@ -343,17 +331,6 @@ export function PillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps
                     </div>
                   )}
                 </motion.div>
-                {isProLocked && (
-                  <div style={{
-                    position: "absolute", inset: 0, display: "flex", flexDirection: "column",
-                    alignItems: "center", justifyContent: "center", gap: 4,
-                    background: "rgba(5,5,5,0.45)", backdropFilter: "blur(2px)",
-                    borderRadius: 14, zIndex: 5, pointerEvents: "none"
-                  }}>
-                    <div style={{ fontSize: 16 }}>🔒</div>
-                    <span className="mono" style={{ fontSize: 9, letterSpacing: 1.5, color: "#facc15", fontWeight: 700 }}>PRO UNLOCK</span>
-                  </div>
-                )}
               </div>
             )
             })}

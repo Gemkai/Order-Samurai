@@ -25,7 +25,7 @@ function CategoryCell({ c }: { c: ArchitectureCategory }) {
       style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 10,
         background: "rgba(0,0,0,0.22)", border: `1px solid ${st.color}26`, cursor: "default" }}>
       <span aria-hidden style={{ color: st.color, fontSize: "0.85rem", fontWeight: 700, width: 14, textAlign: "center", flexShrink: 0 }}>{st.glyph}</span>
-      <span className="mono" style={{ fontSize: "0.66rem", fontWeight: 600, flex: 1, minWidth: 0,
+      <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 600, flex: 1, minWidth: 0,
         overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.label}</span>
       <span className="mono" style={{ fontSize: "var(--text-caption)", color: st.color, letterSpacing: 0.5,
         textTransform: "uppercase", whiteSpace: "nowrap" }}>{st.label.split(" ")[0]}</span>
@@ -41,7 +41,7 @@ export function ArchitecturePanel({ arch }: { arch: ArchitectureBreakdown | null
   if (!arch) {
     return (
       <div className="glass" style={{ borderRadius: 18, padding: "18px 22px", borderLeft: "3px solid var(--brush)" }}>
-        <div className="mono" style={{ fontSize: "0.72rem", letterSpacing: 1.5, textTransform: "uppercase", color: "var(--brush)", marginBottom: 6 }}>Architecture Scorecard</div>
+        <div className="mono" style={{ fontSize: "0.75rem", letterSpacing: 1.5, textTransform: "uppercase", color: "var(--brush)", marginBottom: 6 }}>Architecture Scorecard</div>
         <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>— no scorecard data (run the architecture scorer)</div>
       </div>
     )
@@ -55,7 +55,7 @@ export function ArchitecturePanel({ arch }: { arch: ArchitectureBreakdown | null
   return (
     <div className="glass" style={{ borderRadius: 18, padding: "18px 22px", borderLeft: "3px solid var(--brush)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
-        <div className="mono" style={{ fontSize: "0.72rem", letterSpacing: 1.5, textTransform: "uppercase", color: "var(--brush)" }}>Architecture Scorecard</div>
+        <div className="mono" style={{ fontSize: "0.75rem", letterSpacing: 1.5, textTransform: "uppercase", color: "var(--brush)" }}>Architecture Scorecard</div>
         <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>{summary || "no categories"}</span>
         {/* Score demoted to a collapsed figure — click to expand floors/enforcement. */}
         <button onClick={() => setOpen((v) => !v)} className="mono"
@@ -80,7 +80,7 @@ export function ArchitecturePanel({ arch }: { arch: ArchitectureBreakdown | null
         <div style={{ marginTop: 14, padding: "12px 14px", borderRadius: 12, background: "rgba(0,0,0,0.25)",
           border: "1px solid rgba(255,255,255,0.06)", display: "flex", flexWrap: "wrap", gap: 18, alignItems: "baseline" }}>
           <span className="mono" style={{ fontSize: "1.6rem", fontWeight: 700, color: "var(--brush)" }}>
-            {arch.score ?? "—"}<span style={{ fontSize: "0.7rem", color: "var(--muted-foreground)" }}>/{arch.target_score ?? 100}</span>
+            {arch.score ?? "—"}<span style={{ fontSize: "0.75rem", color: "var(--muted-foreground)" }}>/{arch.target_score ?? 100}</span>
           </span>
           <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", lineHeight: 1.7 }}>
             <div>merge floor {arch.merge_floor ?? "—"} · {arch.meets_merge_floor ? "met" : "not met"}</div>

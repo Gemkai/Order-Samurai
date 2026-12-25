@@ -166,7 +166,7 @@ export function RemediationPanel({ eff }: { eff: WIDPayload["remediation_efficac
 
       {/* ── Summary stats + event log ── */}
       {eff.applied === 0 && attempted === 0 ? (
-        <div className="glass" style={{ borderRadius: 16, padding: 18, fontSize: "0.7rem", color: "var(--muted-foreground)" }}>
+        <div className="glass" style={{ borderRadius: 16, padding: 18, fontSize: "0.75rem", color: "var(--muted-foreground)" }}>
           No repair attempts in this window — not evaluated.
         </div>
       ) : (

@@ -155,3 +155,22 @@ export const scoreMap = (p: WIDPayload, scope: ScoreScope) =>
 
 /** True only when the aggregator reported a Pro entitlement; anything else stays locked. */
 export const isProEntitled = (payload: WIDPayload): boolean => payload.license?.tier === "pro"
+
+/** Free is the whole Security pillar. The other pillars are Pro. */
+export const FREE_PILLARS: ReadonlySet<PillarKey> = new Set<PillarKey>(["sword"])
+export const isPillarUnlocked = (payload: WIDPayload, pk: PillarKey): boolean =>
+  FREE_PILLARS.has(pk) || isProEntitled(payload)
+
+/** A reflex belongs to a pillar only when its id is metric:<pillar>:<name>; system reflexes stay visible to all. */
+export const isReflexUnlocked = (payload: WIDPayload, reflexId: string): boolean => {
+  const pk = /^metric:(bow|sword|brush|arts):/.exec(reflexId)?.[1] as PillarKey | undefined
+  return !pk || isPillarUnlocked(payload, pk)
+}
+
+/** Needs-attention counts only the pillars this tier can open. */
+export const visibleAttention = (payload: WIDPayload): WIDPayload["needs_attention"] => {
+  const na = payload.needs_attention
+  if (!na) return na
+  const items = na.items.filter((i) => isPillarUnlocked(payload, i.pillar as PillarKey))
+  return { ...na, items, count: isProEntitled(payload) ? na.count : items.length }
+}

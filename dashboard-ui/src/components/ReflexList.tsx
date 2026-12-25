@@ -4,15 +4,6 @@ import type { Reflex, NeedsAttention } from "@/types"
 import { REFLEX_TIER } from "@/components/reflex-values"
 import type { DojoProps } from "@/hooks/useDojo"
 
-// Pulse shadow colors per reflex tier — matches the REFLEX_TIER hex colors at ~65% alpha
-const TIER_PULSE: Record<string, string> = {
-  CRITICAL: 'rgba(239, 68, 68, 0.65)',
-  HIGH:     'rgba(251, 146, 60, 0.65)',
-  MEDIUM:   'rgba(250, 204, 21, 0.55)',
-  LOW:      'rgba(255, 255, 255, 0.25)',
-  INFO:     'rgba(255, 255, 255, 0.2)',
-}
-
 export type ReflexProps = {
   isDemo?: boolean
   dismissed: Set<string>
@@ -84,7 +75,6 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
         )
       })}
       <div onClick={() => onSelect(r)}
-        className={isRoninHandling ? 'metric-graded' : undefined}
         style={{
           position: "relative", zIndex: 1, cursor: "pointer",
           background: t.bg,
@@ -92,7 +82,6 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           borderRadius: 12, padding: "10px 12px",
           boxShadow: behind ? "0 4px 14px rgba(0,0,0,0.5)" : undefined,
           minHeight: 132, display: "flex", flexDirection: "column",
-          ...(isRoninHandling ? { '--pulse': TIER_PULSE[r.tier] ?? 'rgba(255,255,255,0.3)' } as CSSProperties : {}),
         }}>
         {/* flexWrap: chip overflow (tier+group+ronin+stuck+approval+stack+status+dismiss)
             must wrap to a second line, not overflow the card (2026-07-19 layout sweep). */}
@@ -154,7 +143,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           </button>
         </div>
         <div style={{
-          fontSize: "0.72rem", color: "rgba(255,255,255,0.85)", lineHeight: 1.4,
+          fontSize: "0.75rem", color: "rgba(255,255,255,0.85)", lineHeight: 1.4,
           display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
         }}>{r.message}</div>
         {r.trigger && <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>trigger: {r.trigger}</div>}
@@ -253,7 +242,7 @@ export function ReflexPanel({ reflexes, dismissed, onDismiss, onSelect, dojoProp
   // (e.g. mid-regeneration payload) must not break child identity.
   const uniq = [...new Map((reflexes ?? []).map((r) => [r.id, r])).values()]
   const live = uniq.filter((r) => !dismissed.has(r.id))
-  // Render even with zero reflexes when triage data is present, so the "All SLOs met" success
+  // Render even with zero reflexes when triage data is present, so the "All targets met" success
   // state (folded in from the former NeedsAttention section) still shows. Only bail when there
   // is genuinely nothing to say (no reflexes AND no triage data = loading).
   if (!live.length && !na) return null
@@ -269,22 +258,22 @@ export function ReflexPanel({ reflexes, dismissed, onDismiss, onSelect, dojoProp
   const accent = crit ? "#ef4444" : allClear ? "#4ade80" : "var(--bow)"
 
   return (
-    <div className="glass page-enter" style={{ borderRadius: 20, padding: "20px 22px", marginBottom: 26, borderTop: `2px solid ${accent}` }}>
+    <div className="glass" style={{ borderRadius: 14, padding: "18px 20px", marginBottom: 24 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: live.length ? 14 : 0, flexWrap: "wrap" }}>
         <Zap size={18} style={{ color: accent }} />
-        <h2 style={{ fontSize: "1.05rem", margin: 0, letterSpacing: 2, textTransform: "uppercase" }}>Reflexes</h2>
+        <h2 style={{ fontSize: "1.05rem", margin: 0, letterSpacing: 2, textTransform: "uppercase" }}>Needs attention</h2>
         {/* SLO triage, folded in from the former NeedsAttention strip: count when breaching,
             explicit success state when clear. The per-metric chips are gone — each breaching
             metric is already a reflex card below. */}
         {na != null && (na.count === 0 ? (
           <span className="mono" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--text-caption)", color: "#4ade80", background: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 6, padding: "2px 8px" }}>
-            <span aria-hidden style={{ fontWeight: 700 }}>✓</span> All SLOs met
+            <span aria-hidden style={{ fontWeight: 700 }}>✓</span> All targets met
           </span>
         ) : (
-          <span className="mono" style={{ fontSize: "var(--text-caption)", fontWeight: 700, color: "var(--sword)", letterSpacing: 0.5 }}>{na.count} need attention</span>
+          <span className="mono" style={{ fontSize: "var(--text-caption)", fontWeight: 700, color: "var(--sword)", letterSpacing: 0.5 }}>{na.count} open</span>
         ))}
         {live.length > 0 && (
-          <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>{live.length} active · {crit} critical · σ from mean</span>
+          <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>{live.length} active · {crit} critical</span>
         )}
         {lastAutoRemediationPillar && (
           <span className="mono" style={{ marginLeft: "auto", fontSize: "var(--text-caption)", color: "#4ade80", background: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 4, padding: "1px 6px" }}>
