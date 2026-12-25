@@ -151,6 +151,38 @@ def _key_from_sources(positional):
     return (sys.stdin.readline() or "").strip()
 
 
+DASHBOARD_REFRESH_TIMEOUT_S = 120  # same limit as bin/install.sh
+
+
+def _refresh_dashboard():
+    """Rebuild the dashboard data after a licence change: the pillars unlock from the tier
+    stored there. Never fails the caller. Developer checkouts keep their tracked demo
+    data, as in bin/install.sh."""
+    paths = get_paths()
+    root = paths["root"]
+    if not (root / "refresh_dashboard.py").is_file():
+        return
+    if (root / ".git").exists():
+        print("  The dashboard was not refreshed: a git checkout keeps its sample data. "
+              f"For your own: cd {shlex.quote(str(root))} && python3 refresh_dashboard.py")
+        return
+    quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL,
+             "env": {k: v for k, v in os.environ.items() if k != "SAMURAI_LICENSE_KEY"}}
+    python = str(paths["home"] / "venv" / "bin" / "python")
+    try:
+        try:
+            subprocess.run([python, "-c", ""], check=True, timeout=10, **quiet)
+        except (OSError, subprocess.SubprocessError):
+            python = sys.executable
+        print("  Updating the dashboard...", flush=True)
+        subprocess.run([python, "refresh_dashboard.py"], cwd=root, check=True,
+                       timeout=DASHBOARD_REFRESH_TIMEOUT_S, **quiet)
+    except (OSError, subprocess.SubprocessError, KeyboardInterrupt):
+        # bin/install.sh also adds the packages the refresh needs, the likeliest cause.
+        print("  [!] The dashboard was not refreshed (refresh_dashboard.py did not finish). "
+              f"Run: bash {shlex.quote(str(root / 'bin' / 'install.sh'))}")
+
+
 def cmd_activate(args):
     key = _key_from_sources(getattr(args, "license_key", None))
     if not key:
@@ -162,6 +194,7 @@ def cmd_activate(args):
     msg = result.get("message", "").replace(key, _mask(key))
     if result.get("ok"):
         print(f"⚔️  {msg} (key {_mask(key)})")
+        _refresh_dashboard()
         return 0
     print(f"❌ {msg}")
     return 1
@@ -179,6 +212,7 @@ def _offer_pro_activation(args):
     if not env_key:
         if licensing.is_pro():
             print("⚔️  Order Samurai Pro is already active on this machine.")
+            _refresh_dashboard()
             return
         if getattr(args, "no_activate", False) or os.environ.get("SAMURAI_NO_PROMPT") == "1":
             return
@@ -198,6 +232,7 @@ def _offer_pro_activation(args):
         msg = str(result.get("message", "")).replace(key, _mask(key))
         if result.get("ok"):
             print(f"⚔️  Order Samurai Pro activated (key {_mask(key)}).")
+            _refresh_dashboard()
             return
         print(f"❌ {msg}")
         retryable = msg.startswith("license key invalid") and not env_key
@@ -218,7 +253,10 @@ def cmd_deactivate(args):
     licensing = _licensing_module()
     result = licensing.deactivate()
     print(("⚔️  " if result.get("ok") else "❌ ") + result.get("message", ""))
-    return 0 if result.get("ok") else 1
+    if not result.get("ok"):
+        return 1
+    _refresh_dashboard()
+    return 0
 
 
 def cmd_license(args):

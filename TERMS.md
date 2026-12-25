@@ -41,7 +41,7 @@ Except as expressly permitted by applicable law, you shall not:
 
 ## 4. Security & Performance Disclaimer ("AS IS")
 
-Order Samurai provides local security hooks, credential scrubbing, and LLM spend caps designed to prevent runaway agent actions and prompt injections.
+Order Samurai provides local security hooks: prompt-injection pattern blocking and, on Claude Code, credential detection that logs but does not redact. It does not cap your agents' spending. Pro's daily budget setting limits only the Ronin daemon, and the Nightly Dojo when you set it there.
 
 > **IMPORTANT DISCLAIMER**: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
 >

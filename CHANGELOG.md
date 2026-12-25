@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Activating or deactivating Pro now refreshes the dashboard, so the Pro pages unlock (or lock) right away. If the refresh fails, the command says so and prints the step to run.
+- The GitHub installer no longer shows the sample dashboard as your own data. It now installs the report dependencies like the website installer, and an update keeps your existing dashboard data.
+- `ronin arm` reports an error when the daemon stops during startup, instead of "Daemon armed".
+- Ronin's daily budget counts the cost Claude Code reports for each cycle, including failed and discarded ones, and limits each cycle to what is left. It used to count a flat $0.08.
+- Applying or rejecting a pending patch now settles its approval and records it in the review log. In installed copies neither happened.
+
+### Changed
+
+- The privacy, security and terms documents now describe what is installed: how to delete your data safely, that secret detection logs but does not redact, and that there is no spend cap on your agents.
+
 ## [2.5.0] - 2026-12-25
 
 ### Changed

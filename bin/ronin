@@ -121,16 +121,35 @@ cmd_arm() {
   # 6. Launch with nohup, redirect output to log
   mkdir -p "$ARTIFACTS_DIR" "$STATE_DIR"
   local nohup_log="$ARTIFACTS_DIR/ronin_daemon_nohup.log"
+  local log_start=0
+  [[ -f "$nohup_log" ]] && log_start="$(wc -c < "$nohup_log")"
   nohup bash "$DAEMON_SCRIPT" >> "$nohup_log" 2>&1 &
   local new_pid=$!
 
-  # 7. Save PID
+  # 7. Save PID, then wait for the daemon to pass its startup checks. It logs its WARN
+  #    baseline once they pass; the validator behind that can take minutes, so stop waiting
+  #    after 20 s and say so.
   echo "$new_pid" > "$PID_FILE"
+  local ready=0 waited
+  for waited in {1..20}; do
+    sleep 1
+    if ! _pid_running "$new_pid"; then
+      rm -f "$PID_FILE"
+      local reason
+      reason="$(tail -c "+$((log_start + 1))" "$nohup_log" 2>/dev/null | tail -n 3)"
+      _err "the daemon stopped right after starting (log: $nohup_log):
+${reason:-no output}"
+    fi
+    # Checked one pass after the line appears: the budget and backlog gates come right after it.
+    [[ "$ready" == 1 ]] && break
+    if tail -c "+$((log_start + 1))" "$nohup_log" | grep -q "Initial WARN baseline"; then ready=1; fi
+  done
 
   local daily_limit
   daily_limit="$(_json_get "$LEDGER_FILE" daily_limit_usd "5.00")"
 
   _info "Daemon armed (PID $new_pid)."
+  [[ "$ready" == 1 ]] || _info "Its startup checks are still running. Confirm with: bash bin/ronin status"
   _info "Daily budget: \$${daily_limit}"
   _info "Log: $nohup_log"
   _info "Disarm: bash bin/ronin disarm"

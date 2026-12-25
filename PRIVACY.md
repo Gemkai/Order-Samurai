@@ -27,10 +27,17 @@ When purchasing Order Samurai Pro ($199 Lifetime License) via our Merchant of Re
 ## 3. Local Data Rights & Control
 
 Because all data remains on your local filesystem, you have total control over your governance records:
-- **Deletion**: `~/.samurai/` also holds `license.json`, your Pro entitlement record. Back it up first if you have a paid license —
-  `cp ~/.samurai/license.json ~/license.json.bak` — then run `rm -rf ~/.samurai/` to purge all local state, logs, and metric
-  history. **This is irreversible**: without a backup, a purged `license.json` requires re-running `samurai activate <key>`
-  to restore Pro access.
+- **Deletion**: run `python3 ~/.samurai/core/bin/samurai uninstall`. It removes the hooks from your coding agents, saves
+  a Pro license to `~/order-samurai-license-backup.json`, and then deletes `~/.samurai/` with all local state, logs, and
+  metric history. **This is irreversible.** The data is gone only when the command ends with "uninstalled cleanly".
+  - If it stops because of a hook in one of your agents' settings, fix that and run it again, or add `--force` to the same command.
+  - Two files stay outside `~/.samurai/`. The license backup holds your license key and purchase email in plain text: to use
+    it again, copy it to `~/.samurai/license.json` after reinstalling, which does not use another activation. Otherwise delete
+    it. `~/.claude/data/auto_eureka_skills.md`, if present, is a report the dashboard wrote; delete it if you do not want it.
+  - Do not delete `~/.samurai/` by hand: the hooks would stay registered and point at a missing file, which can block your
+    agent's tool calls.
+  - If you run Order Samurai from a git clone, use `python3 bin/samurai uninstall` there. State files in the clone stay until
+    you delete the clone.
 - **Inspection**: All state files (`wid_payload.json`, `autonomic_events.jsonl`, `kill_chain_events.jsonl`) are open, human-readable JSON/JSONL format.
 
 ---

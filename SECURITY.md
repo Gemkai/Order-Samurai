@@ -22,5 +22,5 @@ If you discover a potential security flaw, prompt-injection bypass, secret scrub
 
 - **Data Boundary**: Local by default, with zero product telemetry collected by Order Samurai. All metric aggregation, secret scrubbing, and kill-chain analysis happen on your local filesystem (`~/.samurai/`).
 - **Gate failure behaviour**: The reflex repair gate blocks on failure (`BUSHIDO_FAIL_OPEN=false`). The prompt-injection guard is a separate hook and differs by harness: if the guard itself errors or receives a malformed payload, the call goes through on Claude Code and Codex (fails open) and is blocked on Cursor and Gemini CLI (fails closed).
-- **Secret Scrubbing**: Real-time PostToolUse and PreToolUse hooks inspect stdout, file edits, and agent outputs to prevent credential/IP leakages (ATT&CK Chain 14).
-- **Prompt Injection Defense**: Dual-layer pattern matching + local model scoring intercepts indirect prompt injections (ATT&CK Chain 13).
+- **Secret Detection**: On Claude Code, a PostToolUse hook scans Bash and Read output for credentials and logs each detection (kill-chain 14). It does not redact what the agent receives, and it is not installed for Codex, Cursor or Gemini CLI.
+- **Prompt Injection Defense**: A pre-tool hook blocks tool calls whose input matches known prompt-injection patterns (kill-chain 13). Softer matches are logged; an optional local-model second look runs on localhost only and fails open. It does not block destructive shell commands.
