@@ -16,6 +16,9 @@ never consumes a seat (Gumroad increment_uses_count=false) and uses a short time
 - A network failure or an inconclusive answer never revokes: offline users keep Pro and
   the check is retried after the interval. This is deliberately fail-OPEN on the network
   so the offline-perpetual promise holds; it is fail-CLOSED on a provider's revocation.
+- The provider's HTTP Date and sale date decide when the window ends, not the local clock.
+  An answer without a Date settles nothing. Only if the provider sends no sale date does
+  the stored one (purchased_at, else activated_at) start the window.
 - The first good answer at or after the window end marks the entitlement ``settled``;
   a settled entitlement never touches the network again unless forced
   (`samurai license --refresh`).
@@ -196,12 +199,22 @@ def _apply_answer(ent: dict[str, Any], val: dict[str, Any], now: datetime) -> di
             last_checked_at=stamp, revoked_at=stamp))
         return {"tier": "free", "result": "revoked"}
     if val.get("valid"):
-        purchased = _parse_ts(ent.get("purchased_at")) or _parse_ts(ent.get("activated_at"))
+        # The provider's sale date and clock decide. The local clock and the stored date can
+        # be wrong or edited, and settling early would hide a later refund for good.
+        provider_now = _parse_ts(val.get("server_time"))
         fields = {"last_checked_at": stamp, "last_verified_at": stamp}
-        if purchased is None:  # no usable date: the window starts now
-            fields["purchased_at"] = stamp
-            purchased = now
-        settled = now >= purchased + timedelta(days=REFUND_WINDOW_DAYS)
+        purchased = _parse_ts(val.get("purchased_at"))
+        if purchased is not None:
+            fields["purchased_at"] = val["purchased_at"]
+        else:
+            purchased = _parse_ts(ent.get("purchased_at")) or _parse_ts(ent.get("activated_at"))
+        if provider_now is None:  # cannot tell: leave settled as it was, ask again next cycle
+            settled = ent.get("settled") is True
+        else:
+            if purchased is None:  # no usable date: the window starts now
+                fields["purchased_at"] = val["server_time"]
+                purchased = provider_now
+            settled = provider_now - purchased >= timedelta(days=REFUND_WINDOW_DAYS)
         fields["settled"] = settled
         _commit(ident, lambda cur: cur.update(fields))
         return {"tier": "pro", "result": "settled" if settled else "active"}
