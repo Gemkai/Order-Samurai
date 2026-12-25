@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-25
+
 ### Fixed
 
 - The refund re-check now ends on the payment provider's sale date and clock. Before, a wrong clock on the computer, or an edited purchase date, could end it early and hide a later refund. A network failure still never removes Pro.
