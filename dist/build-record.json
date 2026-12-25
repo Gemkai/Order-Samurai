@@ -1,7 +1,7 @@
 {
-  "version": "2.5.0",
-  "source_commit": "2d51681e5e905721e5fcc99310ad05966c11b8ed",
-  "source_tree": "e0b76ade8d672bf3382f5b0021fb0b214302fec3",
-  "zip_sha256": "197384caf9ea7b184af878b13de186caa711ab2b51f540df98b851bc63cf5e28",
-  "landing_base": "d83049928e79dddb6edd373426d631489310d016"
+  "version": "2.5.1",
+  "source_commit": "87693de558a232f5ab85a4b75375b7178dee35b4",
+  "source_tree": "57d740b00a5c3a85796229f0618c6f78741d7c4b",
+  "zip_sha256": "e28f4f5444dbb31df29ff82e86b3e55e7c1d74a734ac5e75219f8c1a911bc345",
+  "landing_base": "e9f7e1794c0e26c34ebba2073fb134b28025769e"
 }
