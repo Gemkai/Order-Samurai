@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The refund re-check now ends on the payment provider's sale date and clock. Before, a wrong clock on the computer, or an edited purchase date, could end it early and hide a later refund. A network failure still never removes Pro.
 - The installers register the guards before they download the report packages, so a slow or failed download no longer delays protection. A full disk while they keep your dashboard data no longer stops the install.
 - `ronin disarm` now stops a running cycle, including anything it started, and records its cost. It used to leave the agent running and its cost uncounted.
 - When Ronin refuses to start because files have changed, the stash command it suggests no longer resets the day's spend.

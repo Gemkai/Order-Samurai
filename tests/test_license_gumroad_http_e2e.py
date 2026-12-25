@@ -11,6 +11,7 @@ import sys
 import urllib.error
 import urllib.parse
 from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 import pytest
@@ -87,7 +88,10 @@ class _HTTP:
             pytest.fail("Unexpected Gumroad HTTP request")
         if isinstance(body, Exception):
             raise body
-        return io.BytesIO(json.dumps(body).encode("utf-8"))
+        response = io.BytesIO(json.dumps(body).encode("utf-8"))
+        # A real reply carries a Date header; here the provider's clock agrees with ours.
+        response.headers = {"Date": format_datetime(licensing._now(), usegmt=True)}
+        return response
 
 
 @pytest.fixture
