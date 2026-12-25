@@ -38,7 +38,7 @@ ALLOWLIST_PATH = CLAUDE_ROOT / "config" / "exfil_allowlist.json"
 EXFILTRATION_PATTERNS = [
     {
         "name": "db_connection_string",
-        "pattern": re.compile(r"\b(?:postgres|mysql|mongodb)://[a-zA-Z0-9_\-\.\+]+:[^@\s]+@[a-zA-Z0-9_\-\.:/]+\b")
+        "pattern": re.compile(r"\b(?:postgres|mysql|mongodb)://[a-zA-Z0-9_\-\.\+]+:[^@\s]{1,4096}@[a-zA-Z0-9_\-\.:/]+\b")
     },
     {
         # The forms the pattern above misses: postgresql://, and a driver suffix (mongodb+srv://,

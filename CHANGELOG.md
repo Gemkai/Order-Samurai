@@ -15,19 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The refund re-check now ends on the payment provider's sale date and clock. Before, a wrong clock on the computer, or an edited purchase date, could end it early and hide a later refund. A network failure still never removes Pro.
 - The installers register the guards before they download the report packages, so a slow or failed download no longer delays protection. A full disk while they keep your dashboard data no longer stops the install.
-- `ronin disarm` now stops a running cycle, including anything it started, and records its cost. It used to leave the agent running and its cost uncounted.
-- When Ronin refuses to start because files have changed, the stash command it suggests no longer resets the day's spend.
 - `review_pending_patch.py` refuses to apply or reject a patch when it cannot record the decision, before changing anything.
-- Secret detection finds passwords in `postgresql://`, `mongodb+srv://` and driver-suffixed database links, redacts the password when the link's host is a private address, and no longer loses log rows when two hooks run at once.
+- Secret detection also recognises `postgresql://`, `mongodb+srv://` and driver-suffixed database links, stays fast on very large output, and no longer loses log rows when two hooks run at once.
+- The spend estimate in `samurai audit` was several times too high. It counted some usage more than once and used old prices. It now counts each request once, uses the list prices of 2026-12-25 for each model, and includes prompt-cache writes. Expect a lower number.
 - Activating or deactivating Pro now refreshes the dashboard, so the Pro pages unlock (or lock) right away. If the refresh fails, the command says so and prints the step to run.
 - The GitHub installer no longer shows the sample dashboard as your own data. It now installs the report dependencies like the website installer, and an update keeps your existing dashboard data.
-- `ronin arm` reports an error when the daemon stops during startup, instead of "Daemon armed".
-- Ronin's daily budget counts the cost Claude Code reports for each cycle, including failed and discarded ones, and limits each cycle to what is left. A cycle that is stopped early usually reports no cost, so its full limit is counted, and Ronin then stops for the day. It used to count a flat $0.08. Ronin also stops if it cannot record the cost.
 - `review_pending_patch.py --apply` works from a git clone without extra settings, and applying or rejecting a patch is recorded in the review log. Neither worked in the shipped layout.
 
 ### Changed
 
 - The privacy, security and terms documents now describe what is installed: how to delete your data safely, that secret detection logs but does not redact, and that there is no spend cap on your agents.
+
+### Removed
+
+- The Ronin background daemon and the Nightly Dojo, two Pro features that let an AI agent edit code with nobody watching. Installing this version stops a running daemon and deletes the scripts. `ronin arm` says it is gone, and a schedule you made yourself for `dojo_overnight.sh` or `ronin-daemon.sh` should be deleted.
 
 ## [2.5.0] - 2026-12-25
 

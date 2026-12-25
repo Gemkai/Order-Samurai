@@ -11,7 +11,7 @@ Welcome to **Order Samurai** ("Service", "Software", "We", "Us"). By installing,
 Order Samurai operates under a dual-tier distribution model:
 
 1. **Open Source Core (OSS Core)**: Licensed under the Apache License 2.0. Includes the scoring engines, the Security pillar dashboard, CLI security hooks (PreToolUse / PostToolUse), and basic alerting capabilities.
-2. **Order Samurai Pro (Commercial Tier)**: Commercial software licensed per user on a lifetime basis ($199 one-time purchase). Includes Nightly Dojo automated regression runs, the Ronin background daemon, the Bow, Brush and Arts pillar dashboards, full report history, and offline perpetual license key activation.
+2. **Order Samurai Pro (Commercial Tier)**: Commercial software licensed per user on a lifetime basis ($199 one-time purchase). Includes the Bow, Brush and Arts pillar dashboards, full report history, and offline perpetual license key activation.
 
 ---
 
@@ -41,7 +41,7 @@ Except as expressly permitted by applicable law, you shall not:
 
 ## 4. Security & Performance Disclaimer ("AS IS")
 
-Order Samurai provides local security hooks: prompt-injection pattern blocking and, on Claude Code, credential detection that logs but does not redact. It does not cap your agents' spending. Pro's daily budget setting limits only the Ronin daemon, and the Nightly Dojo when you set it there.
+Order Samurai provides local security hooks: prompt-injection pattern blocking and, on Claude Code, credential detection that logs but does not redact. It does not cap your agents' spending.
 
 > **IMPORTANT DISCLAIMER**: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
 >

@@ -1,10 +1,9 @@
-"""Acceptance tests: dashboard refresh after a licence change, and an honest `ronin arm`.
+"""Acceptance tests: dashboard refresh after a licence change.
 
-A. `samurai activate` / `install` / `deactivate` run refresh_dashboard.py from the install
-   root after the licence changed, without ever changing the command's exit code.
-B. `ronin arm` says "Daemon armed" only when the daemon is still running.
+`samurai activate` / `install` / `deactivate` run refresh_dashboard.py from the install
+root after the licence changed, without ever changing the command's exit code.
 
-Both CLIs run as real processes from a throwaway copy of the product, with a temporary
+The CLI runs as a real process from a throwaway copy of the product, with a temporary
 HOME. The licensing module and refresh_dashboard.py in that copy are stubs, `curl` and
 `claude` on PATH are stubs that fail, so nothing reaches the network or the real HOME.
 """
@@ -88,7 +87,6 @@ class Product:
         self.root, self.home = tmp / name, tmp / "home"
         self.samurai_home = self.home / ".samurai"
         self.payload = self.root / "dashboard-ui" / "public" / "wid_payload.json"
-        self.pid_file = self.root / "state" / "daemon.pid"
         shutil.copytree(BIN, self.root / "bin", ignore=shutil.ignore_patterns("__pycache__"))
         (self.home / ".claude").mkdir(parents=True)  # one detectable harness for `install`
         self.payload.parent.mkdir(parents=True)
@@ -126,12 +124,6 @@ class Product:
         (self.samurai_home / "license.json").write_text(
             json.dumps({"tier": "pro", "valid": True, "status": "active"}))
 
-    def arm(self, daemon=None):
-        """Run `ronin arm`; `daemon` replaces the body of the copied daemon script."""
-        self.make_pro()
-        if daemon is not None:
-            _script(self.root / "bin" / "ronin-daemon.sh", daemon)
-        return self._run(["bash", self.root / "bin" / "ronin", "arm"], self.root)
 
     @property
     def runs(self):
@@ -340,121 +332,3 @@ def test_developer_checkout_says_dashboard_was_not_refreshed(product, kind):
     assert res.returncode == 0, res.out
     assert product.runs == []
     _assert_one_manual_refresh_line(res)
-
-
-# --------------------------------------------------------------------------- #
-# B. ronin arm
-# --------------------------------------------------------------------------- #
-
-def _assert_arm_failed(product, res, last_log_line):
-    assert "Daemon armed" not in res.out, res.out
-    assert res.returncode != 0, res.out
-    assert last_log_line in res.out
-    assert not product.pid_file.exists(), "stale state/daemon.pid left behind"
-
-
-def test_arm_reports_failure_when_install_is_not_a_git_repo(product):
-    """The shipped daemon script: it stops itself at its own git check."""
-    prompt = product.root / "prompts" / "meditation_cycle.md"
-    prompt.parent.mkdir()
-    prompt.write_text("unused\n")
-    _assert_arm_failed(product, product.arm(), "not a git repo")
-
-
-@pytest.mark.parametrize("code", [0, 1])
-def test_arm_reports_failure_when_daemon_exits_immediately(product, code):
-    res = product.arm(f"echo starting\necho stub-daemon-gave-up\nexit {code}")
-    _assert_arm_failed(product, res, "stub-daemon-gave-up")
-
-
-def test_arm_reports_pid_of_a_daemon_that_stays_up(product):
-    own_pid = product.root / "stub.pid"
-    try:
-        res = product.arm(f'echo $$ > "{own_pid}"\nexec sleep 120')
-        assert res.returncode == 0, res.out
-        shown = re.search(r"Daemon armed \(PID (\d+)\)", res.out)
-        assert shown, res.out
-        deadline = time.monotonic() + 10
-        while not (own_pid.exists() and own_pid.read_text().strip()) and time.monotonic() < deadline:
-            time.sleep(0.05)
-        assert shown[1] == own_pid.read_text().strip() == product.pid_file.read_text().strip()
-        os.kill(int(shown[1]), 0)  # raises if it is not running
-    finally:
-        if own_pid.exists() and own_pid.read_text().strip():
-            try:
-                os.kill(int(own_pid.read_text()), signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-
-
-BASELINE = 'echo "2026-01-01 00:00:00 | Initial WARN baseline: 3"\n'
-# What the daemon logs once every startup check has passed.
-READY = BASELINE + 'echo "2026-01-01 00:00:00 | ── cycle 1 ── (spent \\$0 / \\$5.00)"\n'
-
-
-def _loop(seconds):
-    return f"i=0; while [ $i -lt {seconds} ]; do sleep 1; i=$((i+1)); done\n"
-
-
-@pytest.fixture
-def arm(product):
-    """Arm with a stub daemon; returns (result, seconds taken). Stops the stub afterwards."""
-    own_pid = product.root / "stub.pid"
-
-    def run(body):
-        start = time.monotonic()
-        res = product.arm(f'echo $$ > "{own_pid}"\n{body}')
-        return res, time.monotonic() - start
-
-    yield run
-    pid = own_pid.read_text().strip() if own_pid.exists() else ""
-    if pid:
-        # The PID may have been reused after the stub exited: check that it is still ours.
-        ps = subprocess.run(["ps", "-ww", "-o", "command=", "-p", pid], capture_output=True, text=True)
-        if str(product.root) in ps.stdout:
-            os.kill(int(pid), signal.SIGKILL)
-
-
-def _assert_armed(product, res):
-    assert res.returncode == 0, res.out
-    shown = re.search(r"Daemon armed \(PID (\d+)\)", res.out)
-    assert shown, res.out
-    assert shown[1] == product.pid_file.read_text().strip()
-    os.kill(int(shown[1]), 0)  # raises if it is not running
-
-
-@pytest.mark.parametrize("earlier_run", [False, True], ids=["fresh-log", "log-of-earlier-run"])
-def test_arm_reports_failure_when_daemon_dies_late_in_startup(product, arm, earlier_run):
-    """The log is appended to, so a ready line from an earlier run must not count."""
-    if earlier_run:
-        log = product.root / "artifacts" / "ronin_daemon_nohup.log"
-        log.parent.mkdir()
-        log.write_text("2025-12-31 00:00:00 | Initial WARN baseline: 9\n")
-    res, _ = arm(_loop(8) + "echo validator-gave-no-verdict\nexit 1")
-    _assert_arm_failed(product, res, "validator-gave-no-verdict")
-
-
-def test_arm_is_prompt_once_startup_checks_pass(product, arm):
-    res, seconds = arm(READY + _loop(120))
-    _assert_armed(product, res)
-    assert seconds < 5, f"arm took {seconds:.1f}s after an immediate ready line"
-
-
-def test_arm_reports_failure_when_daemon_exits_right_after_ready(product, arm):
-    res, _ = arm(READY + "echo stopped-after-ready\nexit 0")
-    _assert_arm_failed(product, res, "stopped-after-ready")
-
-
-def test_arm_says_when_startup_checks_are_still_running(product, arm):
-    res, seconds = arm("echo starting\n" + _loop(120))
-    _assert_armed(product, res)
-    assert seconds < 30, f"arm took {seconds:.1f}s"
-    assert any(re.search(r"startup checks\b.*\bstill running|still running\b.*\bstartup checks", x, re.I)
-               for x in res.out.splitlines()), res.out
-
-
-def test_arm_failure_shows_the_last_few_log_lines(product, arm):
-    res, _ = arm(BASELINE + 'echo "Backlog empty, awaiting human: bin/ronin promote"\n'
-                 'echo "RONIN DAEMON end: 0 cycles run"\nexit 0')
-    _assert_arm_failed(product, res, "RONIN DAEMON end")
-    assert "awaiting human: bin/ronin promote" in res.out

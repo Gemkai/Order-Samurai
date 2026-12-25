@@ -13,6 +13,7 @@ import stat
 import time
 import shlex
 import shutil
+import signal
 import fcntl
 import datetime
 import tempfile
@@ -761,18 +762,37 @@ def _recorder_record(entry):
     return next((r for r in (entry or {}).get("groups", []) if r["event"] == RECORDER_EVENT), None)
 
 
+def _recorder_hook(hooks, known, entry):
+    """True when a session recorder hook is in the config, recorded in the manifest or not. One
+    the user removed by hand counts as off, never as an error."""
+    ours = [*known.get(RECORDER_EVENT, []), (_recorder_record(entry) or {}).get("definition")]
+    return any(g in ours for g in hooks.get(RECORDER_EVENT, []))
+
+
+def _recorder_edited(hooks, known, entry):
+    """True when a hook the user changed still runs the recorder."""
+    ours = [*known.get(RECORDER_EVENT, []), (_recorder_record(entry) or {}).get("definition")]
+    scripts = _script_paths([d for d in ours if d])
+    return any(g not in ours and _runs_any(g, scripts)
+               for _event, groups in _hook_events(hooks) for g in groups)
+
+
 def _plan_install(harness, data, entry, paths, manifest, config, recorder=False):
     """[(event, index or None to append, new definition, previous list)] for one config.
     index None means append; a known group in place is replaced at its index. The session
     recorder is planned when asked for, or when it is already on."""
     hooks = data.get("hooks", {})
     known = _known_definitions(harness, _owned_roots(paths, manifest))
-    recorder = (recorder or _recorder_record(entry) is not None
-                or any(g in known.get(RECORDER_EVENT, []) for g in hooks.get(RECORDER_EVENT, [])))
+    if recorder and harness == "claude" and _recorder_edited(hooks, known, entry):
+        raise Refusal(f"refusing: a changed copy of the session recorder's hook in {config} is still on; "
+                      f"remove it by hand, then re-run")
+    recorder = recorder or _recorder_hook(hooks, known, entry)
     plan = []
     for event, definition in hook_definitions(harness, paths["root"], recorder):
         groups = hooks.get(event, [])
         record = next((r for r in (entry or {}).get("groups", []) if r["event"] == event), None)
+        if event == RECORDER_EVENT and not _recorder_hook(hooks, known, entry):
+            record = None  # turned on again after its hook was removed by hand
         if record is not None:
             index = _locate(groups, record, config)
             previous = list(record.get("previous", []))
@@ -1030,6 +1050,7 @@ def cmd_install(args):
         print(f"❌ {e}", file=sys.stderr)
         return 2
     print(f"⚔️  Installing Order Samurai v{SAMURAI_VERSION}...")
+    _retire_daemon(Path(paths["root"]))
 
     try:
         with _state_lock(paths):
@@ -1083,35 +1104,47 @@ def cmd_install(args):
 # --- Session recorder (optional) ---------------------------------------------------
 
 def _recorder_state(paths):
-    if _recorder_record(_load_manifest(paths)["harnesses"].get("claude")):
-        return "on"
+    manifest = _load_manifest(paths)
+    entry = manifest["harnesses"].get("claude")
+    with contextlib.suppress(OSError, ValueError, UnsafeFile):
+        config = Path(entry["config_path"]) if entry else _config_path("claude", paths)
+        known = _known_definitions("claude", _owned_roots(paths, manifest))
+        hooks = _hooks_doc(config).get("hooks", {})
+        if _recorder_edited(hooks, known, entry):
+            return f"on, with a hook that was changed in {config}. Turn it off by removing that hook by hand"
+        if _recorder_hook(hooks, known, entry):
+            return "on"
     return f"off (optional; fills more dashboard metrics). Turn it on: {_self_cmd()} recorder on"
 
 
 def _recorder_off(paths, manifest):
-    """Remove only the recorder's hook. A hook that is already gone is just forgotten."""
+    """Remove only the recorder's hook, recorded in the manifest or not. One already gone is
+    just forgotten."""
     entry = manifest["harnesses"].get("claude")
+    config = Path(entry["config_path"]) if entry else _config_path("claude", paths)
+    ours = list(_known_definitions("claude", _owned_roots(paths, manifest)).get(RECORDER_EVENT, []))
     record = _recorder_record(entry)
-    if record is None:
-        return
-    config = Path(entry["config_path"])
+    if record:
+        ours += [record["definition"], *record.get("previous", [])]
 
     def mutate(current):
         _validate_hooks_doc(current, config)
         groups = current.get("hooks", {}).get(RECORDER_EVENT, [])
-        try:
-            del groups[_locate(groups, record, config)]
-        except MissingHook:
-            if any(_runs_any(g, _script_paths([record["definition"]])) for g in groups):
-                raise Refusal(f"refusing: the session recorder's hook in {config} was edited; "
-                              f"remove it by hand, then re-run") from None
-        if not groups:
-            current.get("hooks", {}).pop(RECORDER_EVENT, None)
+        kept = [g for g in groups if g not in ours]
+        if any(_runs_any(g, _script_paths(ours)) for g in kept):
+            raise Refusal(f"refusing: the session recorder's hook in {config} was edited; "
+                          f"remove it by hand, then re-run")
+        if kept:
+            current["hooks"][RECORDER_EVENT] = kept
+        elif groups:
+            del current["hooks"][RECORDER_EVENT]
         return current
 
-    _update_json_file(config, mutate, backup=(paths["backups"], CONFIG_BACKUP_LABELS["claude"]))
-    entry["groups"] = [r for r in entry["groups"] if r is not record]
-    _save_manifest(paths, manifest)
+    if _hooks_doc(config).get("hooks", {}).get(RECORDER_EVENT):
+        _update_json_file(config, mutate, backup=(paths["backups"], CONFIG_BACKUP_LABELS["claude"]))
+    if record:
+        entry["groups"] = [r for r in entry["groups"] if r is not record]
+        _save_manifest(paths, manifest)
 
 
 def cmd_recorder(args):
@@ -1136,14 +1169,103 @@ def cmd_recorder(args):
     except (Refusal, TimeoutError, ValueError, UnsafeFile, ConcurrentModification, OSError) as e:
         print(f"❌ {e}", file=sys.stderr)
         return 1
-    print(f"""Session recorder is on for Claude Code. When a session ends it adds one line to
-{RECORDER_LOG} on this machine, with:
-  - the project folder's name, session id, model, token counts and an estimated cost
-  - the names of the tools and skills used, and how many calls and errors there were
+    print(f"""Session recorder is on for Claude Code. When a session ends it updates the dashboard and
+adds one line to {RECORDER_LOG} on this machine, with:
+  - the time, project folder's name, session id, model, token counts and an estimated cost
+  - the names of the tools and skills used, and counts of calls, errors, prompts, subagents and words
+  - labels worked out from these, such as the model's tier
   - how often certain words appeared, such as "again" or "not working"
 It stores no prompts, replies or code, and sends nothing anywhere.
 Restart Claude Code to start recording. Turn it off: {_self_cmd()} recorder off""")
     return 0
+
+
+RETIRED_FILES = (  # shipped up to v2.5.2; unzipping a new version leaves them in place
+    "bin/ronin-daemon.sh", "bin/dojo_overnight.sh", "bin/meditation_overnight.sh",
+    "bin/register_meditation_overnight.sh", "bin/register_sensei_task.ps1", "bin/keiko_improvement.py",
+    "bin/reap_stale_doing.py", "bin/skill_improvement_scan.py", "bin/stamp_dojo_timestamps.py",
+    "prompts/dojo_cycle.md")
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def _process_folder(pid: int) -> Path:
+    """The folder a process runs in, or / when unknown."""
+    with contextlib.suppress(OSError):
+        return Path(os.readlink(f"/proc/{pid}/cwd"))
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        lsof = shutil.which("lsof") or "/usr/sbin/lsof"  # not on every PATH
+        out = subprocess.run([lsof, "-a", "-p", str(pid), "-d", "cwd", "-Fn"], capture_output=True, text=True,
+                             timeout=10).stdout
+        for line in out.splitlines():
+            if line.startswith("n/"):
+                return Path(line[1:])
+    return Path("/")
+
+
+def _stop_daemon(root: Path) -> bool:
+    """Stop the background daemon of an earlier version, with what it started. True when one ran.
+    Also called by `bin/ronin disarm`. Never raises for an expected failure."""
+    try:
+        ps = subprocess.run(["ps", "-axww", "-o", "pid=,ppid=,command="], capture_output=True, text=True,
+                            timeout=10, check=True).stdout
+        rows = [line.split(None, 2) for line in ps.splitlines()]
+        # Found by what runs, not by state/daemon.pid: that PID may belong to another program by
+        # now, and a daemon started by hand never wrote one.
+        script = (root / "bin/ronin-daemon.sh").resolve()
+        family = []
+        for r in rows:
+            ran = re.match(r"(?:\S*/)?(?:ba|z)?sh ([^-].*?ronin-daemon\.sh)(?: |$)", r[-1])
+            if ran and (_process_folder(int(r[0])) / ran[1]).resolve() == script:
+                family.append(int(r[0]))
+        running = list(family)
+        if family:
+            children = {}
+            for r in rows:
+                children.setdefault(int(r[1]), []).append(int(r[0]))
+            for member in family:
+                family.extend(c for c in children.get(member, []) if c not in family)
+            for member in family:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(member, signal.SIGTERM)
+            deadline = time.monotonic() + 5
+            while family and time.monotonic() < deadline:
+                time.sleep(0.1)
+                family = [m for m in family if _alive(m)]
+            for member in family:  # an agent may ignore the polite request
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(member, signal.SIGKILL)
+        (root / "state/daemon.pid").unlink(missing_ok=True)
+        return bool(running)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        print(f"  [!] Could not check for the old Ronin daemon ({e}). If it runs, stop it by hand.")
+        return False
+
+
+def _in_checkout(root: Path) -> bool:
+    """True when git tracks the product's own files here, not when a parent merely has a repo."""
+    try:
+        return subprocess.run(["git", "-C", str(root), "ls-files", "--error-unmatch", "bin/samurai"],
+                              capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return any((folder / ".git").exists() for folder in (root, *root.parents))
+
+
+def _retire_daemon(root: Path) -> None:
+    """Stop an earlier version's daemon and delete the scripts that ran it. Never fails the install."""
+    if _stop_daemon(root):
+        print("  Stopped the Ronin background daemon, which this version no longer includes.")
+    if _in_checkout(root):  # there, git removes them
+        return
+    for name in RETIRED_FILES:
+        with contextlib.suppress(OSError):
+            (root / name).unlink()
 
 
 def _dispatcher_covers_hooks(claude_settings: Path) -> bool:
@@ -1340,6 +1462,11 @@ def _registration_problem(harness, entry, paths):
         groups = hooks.get(record["event"], [])
         try:
             _locate(groups, {**record, "previous": []}, config)
+        except MissingHook:
+            if record["event"] == RECORDER_EVENT:  # optional: removed by hand means off
+                continue
+            return (f"registration mismatch: the {record['event']} hook in {config} differs from what "
+                    f"'samurai install' recorded (not executed); run 'samurai install' or restore it")
         except Refusal:
             return (f"registration mismatch: the {record['event']} hook in {config} differs from what "
                     f"'samurai install' recorded (not executed); run 'samurai install' or restore it")
@@ -1613,7 +1740,16 @@ def _uninstall_harness(harness, entry, paths, manifest, force):
     config = Path(entry["config_path"])
     hooks = _hooks_doc(config).get("hooks", {})
     remove = []
-    for record in entry.get("groups", []):
+    owned = list(entry.get("groups", []))
+    known = []
+    if harness == "claude":
+        known = _known_definitions(harness, _owned_roots(paths, manifest)).get(RECORDER_EVENT, [])
+    if known and not _recorder_record(entry):
+        # The recorder's hook can outlive its record (a restored config backup).
+        found = next((g for g in hooks.get(RECORDER_EVENT, []) if g in known), None)
+        if found:
+            owned.append({"event": RECORDER_EVENT, "definition": found, "previous": []})
+    for record in owned:
         groups = hooks.get(record["event"], [])
         try:
             _locate(groups, record, config)
@@ -1621,7 +1757,8 @@ def _uninstall_harness(harness, entry, paths, manifest, force):
         except MissingHook:
             # --force (or a removal this command already started) may forget a group
             # that is gone. The check below refuses if an edited copy still runs it.
-            if not (force or entry.get("state") == "removing"):
+            # The optional recorder removed by hand just means it is off.
+            if not (force or entry.get("state") == "removing" or record["event"] == RECORDER_EVENT):
                 raise
     shifted = {}
 
@@ -1644,7 +1781,7 @@ def _uninstall_harness(harness, entry, paths, manifest, force):
     # Refuse before recording any state change: after removal, nothing in this config may
     # still run a Samurai script (an edited copy would). Deleting ~/.samurai would leave
     # it pointing at scripts that are gone, and a missing script blocks every tool call.
-    scripts = _script_paths([d for r in entry.get("groups", []) for d in (r["definition"], *r.get("previous", []))])
+    scripts = _script_paths([*known, *(d for r in owned for d in (r["definition"], *r.get("previous", [])))])
     remaining = mutate(copy.deepcopy(_hooks_doc(config))) if remove else _hooks_doc(config)
     for event, groups in _hook_events(remaining.get("hooks", {})):
         if any(_runs_any(g, scripts) for g in groups):

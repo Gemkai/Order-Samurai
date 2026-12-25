@@ -171,9 +171,12 @@ def _review_log_writable() -> bool:
     """Checked before anything changes: a reviewed patch moves to the archive, so a decision
     that could not be recorded could not be repeated either."""
     log = STATE_DIR / "review_ledger.jsonl"
-    ok = log.is_file() and os.access(log, os.W_OK) if os.path.lexists(log) else os.access(STATE_DIR, os.W_OK)
+    # The folders too: the patch moves from one to the other, and the log's lock file is there.
+    folders = [STATE_DIR, *(d for d in (ARCHIVE_APPLIED.parent, ARCHIVE_APPLIED, ARCHIVE_REJECTED) if d.exists())]
+    ok = all(os.access(d, os.W_OK) for d in folders) and (
+        not os.path.lexists(log) or (log.is_file() and os.access(log, os.W_OK)))
     if not ok:
-        print(f"review_pending_patch: cannot write the review log {log}; nothing was changed", file=sys.stderr)
+        print(f"review_pending_patch: cannot write the review log {log} or the patch archive beside it; nothing was changed", file=sys.stderr)
     return ok
 
 

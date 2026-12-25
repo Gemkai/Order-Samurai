@@ -1223,6 +1223,16 @@
       "scope": "public-only"
     },
     {
+      "file": "tests/test_daemon_removal.py",
+      "symbol": "Older.samurai_install",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
       "file": "tests/test_doctor_claude_telemetry.py",
       "symbol": "<module>",
       "imports": [],
@@ -1330,6 +1340,16 @@
     {
       "file": "tests/test_installer_order_and_recorder.py",
       "symbol": "Review.run",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only"
+    },
+    {
+      "file": "tests/test_recorder_and_audit_usage.py",
+      "symbol": "Install._run",
       "class": "test-harness-unresolved",
       "imports": [],
       "path_calls": [

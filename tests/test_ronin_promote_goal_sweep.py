@@ -34,7 +34,6 @@ import pytest
 
 BIN = Path(__file__).resolve().parents[1] / "bin"
 RONIN = BIN / "ronin"
-DAEMON = BIN / "ronin-daemon.sh"
 
 # The status a promoted item carries. This string is the contract between
 # `ronin promote` and the /nightjob sweep's Phase 1 item 3 ("items whose status marks
@@ -58,7 +57,7 @@ def _make_repo(tmp_path: Path, items: list[dict]) -> Path:
     (repo / "bin").mkdir(parents=True)
     (repo / "state").mkdir()
     (repo / "artifacts").mkdir()
-    for src in (RONIN, DAEMON):
+    for src in (RONIN,):
         dst = repo / "bin" / src.name
         dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
         dst.chmod(0o755)
