@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-25
+
+### Changed
+
+- Same product code as 2.5.1, rebuilt so the website and GitHub downloads match. 2.5.1 was never on the website.
+
 ## [2.5.1] - 2026-12-25
 
 ### Fixed
