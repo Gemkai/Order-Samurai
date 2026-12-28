@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-28
+
 ### Added
 
 - `samurai recorder on` turns on an optional session recorder for Claude Code, which fills more of the dashboard's metrics. It is off by default. When a session ends it stores totals on your machine (tokens, tool names, an estimated cost), never your prompts or replies. `samurai recorder off` turns it off again.
