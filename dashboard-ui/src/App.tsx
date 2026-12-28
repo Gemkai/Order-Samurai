@@ -22,6 +22,8 @@ import { UpdateBanner } from "@/components/UpdateBanner"
 import { fetchVersionStatus, resolveVersionStatus } from "@/lib/version"
 import { IconTorii, IconShuriken, IconKatana, IconFan, IconArmor, IconYinYang } from "@/components/SamuraiIcons"
 import { ReportsLog } from "@/components/ReportsLog"
+import { ProBanner } from "@/components/ProBanner"
+import { WeeklyAudit } from "@/components/WeeklyAudit"
 import { isReportLocked, loadReportHtml, loadReportIndex, type ReportEntry } from "@/lib/reports"
 
 type GlyphKey = "overview" | "bow" | "sword" | "brush" | "arts" | "reports"
@@ -77,63 +79,7 @@ export const HARNESS_CONFIG: { key: string; label: string; unit: string; color: 
   { key: "codex", label: "Codex CLI", unit: "tasks", color: "var(--arts)" },
 ]
 
-/** Hosted-demo only (?demo): sample reports for the marketing site. Installs read real ones. */
-const DEMO_REPORTS = [
-  {
-    file: "w43.md",
-    week: "2026-W52 (Current Week)",
-    isCurrent: true,
-    platform: "claude-code",
-    title: "Samurai Audit — 2026-W52 (sample)",
-    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W52 · WEEK OF DEC 21 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
-      <h2 style="margin:8px 0 16px;font-size:1.4rem;color:#4ade80;">Order Samurai -- first blood report</h2>
-      <pre style="font-family:var(--font-mono);font-size:12px;line-height:1.7;color:rgba(255,255,255,0.85);white-space:pre-wrap;">  sessions scanned:         41 (sample)
-  kill-chain findings:      SIMULATED — not wired in the first-blood cutline
-  Claude Code (sample):
-    sessions scanned: 29
-    tool calls: 1312
-    tokens input: 2104331
-    tokens cached: 18840290
-    tokens output: 396118
-    token usage recorded in 29 of 29 sessions
-  Codex (sample):
-    sessions scanned: 12
-    tool calls: 487
-    tokens input: 903442
-    tokens cached: 5120077
-    tokens output: 141260
-    token usage recorded in 12 of 12 sessions
-    Estimated cost: unavailable for Codex (logs record tokens, not prices)
-  total cost (est.):        $41.30  (Claude Code sessions only)
-  spend spikes (>= $5.0):
-    - sample-project / 3f9a21c0: $6.84
-  note: Claude Code total_cost is ESTIMATED from public per-token list pricing, not your actual invoice.</pre>
-      <p style="font-size:0.8rem;color:rgba(255,255,255,0.55);line-height:1.6;">Illustrative format only: every figure above is a synthetic sample, none was measured. Your own report is written by <code>samurai audit</code> and depends on your setup and logs. Codex sessions show token totals but never a dollar figure, and are excluded from the totals above.</p>
-    `
-  },
-  {
-    file: "w42.md",
-    week: "2026-W51 (Past Week)",
-    isCurrent: false,
-    platform: "claude-code",
-    title: "Samurai Audit — 2026-W51 (sample)",
-    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W51 · WEEK OF DEC 14 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
-      <p style="font-size:0.85rem;color:rgba(255,255,255,0.7);">Earlier sample report in the same format. Past weeks ship with Pro.</p>
-    `
-  },
-  {
-    file: "w41.md",
-    week: "2026-W50 (Past Week)",
-    isCurrent: false,
-    platform: "codex-cli",
-    title: "Samurai Audit — 2026-W50 (sample)",
-    html: `<div style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.6);">SAMURAI AUDIT · 2026-W50 · WEEK OF DEC 7 · <span style="color:#facc15;">SAMPLE DATA, SYNTHETIC VALUES</span></div>
-      <p style="font-size:0.85rem;color:rgba(255,255,255,0.7);">Earlier sample report in the same format. Past weeks ship with Pro.</p>
-    `
-  }
-]
-
-/** Real reports: public/reports/index.json, written by `samurai audit` and weekly_report.py. */
+/** The report files in public/reports/index.json, written by `samurai audit` and weekly_report.py. The hosted demo ships sample files in the same place. */
 function LiveReports({ isPro }: { isPro: boolean }) {
   const [entries, setEntries] = useState<ReportEntry[] | null>(null)
   const [activeIdx, setActiveIdx] = useState(0)
@@ -156,12 +102,12 @@ function LiveReports({ isPro }: { isPro: boolean }) {
   return <ReportsLog entries={entries} activeIdx={activeIdx} html={file ? html : ""} isPro={isPro} onSelect={setActiveIdx} />
 }
 
-function Reports({ payload }: { payload: WIDPayload }) {
-  const [subTab, setSubTab] = useState<"logs" | "rubric">("logs")
-  const [activeIdx, setActiveIdx] = useState(0)
+const REPORT_TABS = [["audit", "Weekly Audit"], ["logs", "Report Log"], ["rubric", "Scoring Rubric"]] as const
+
+function Reports({ payload, isDemo }: { payload: WIDPayload; isDemo: boolean }) {
+  const [subTab, setSubTab] = useState<(typeof REPORT_TABS)[number][0]>("audit")
   const isPro = isProEntitled(payload)
 
-  const ACCENT: Record<string, string> = { "claude-code": "var(--brush)", antigravity: "var(--bow)", "codex-cli": "var(--arts)" }
   const rubricData = rubricFromPayload(payload.pillars)
 
   const fmtT = (r: RubricRow, v: number) => {
@@ -175,73 +121,30 @@ function Reports({ payload }: { payload: WIDPayload }) {
     return "var(--muted-foreground)"
   }
 
-  const currentRep = DEMO_REPORTS[activeIdx] ?? DEMO_REPORTS[0]
-
   return (
     <section className="page-enter">
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20,
         paddingBottom: 16, borderBottom: "1px solid rgba(255,255,255,0.055)" }}>
         <span style={{ fontSize: "1.6rem" }}>📜</span>
         <h2 style={{ fontSize: "1.4rem", margin: 0, letterSpacing: 2, textTransform: "uppercase" }}>Reports</h2>
-        <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-          <button onClick={() => setSubTab("logs")} className="mono"
-            style={{ padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontSize: "var(--text-caption)", letterSpacing: 1, textTransform: "uppercase",
-              background: subTab === "logs" ? "rgba(255,255,255,0.05)" : "transparent",
-              border: `1px solid ${subTab === "logs" ? "var(--arts)" : "rgba(255,255,255,0.06)"}`,
-              color: subTab === "logs" ? "var(--arts)" : "rgba(255,255,255,0.45)", transition: "0.2s" }}>
-            Weekly Logs
-          </button>
-          <button onClick={() => setSubTab("rubric")} className="mono"
-            style={{ padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontSize: "var(--text-caption)", letterSpacing: 1, textTransform: "uppercase",
-              background: subTab === "rubric" ? "rgba(255,255,255,0.05)" : "transparent",
-              border: `1px solid ${subTab === "rubric" ? "var(--arts)" : "rgba(255,255,255,0.06)"}`,
-              color: subTab === "rubric" ? "var(--arts)" : "rgba(255,255,255,0.45)", transition: "0.2s" }}>
-            Scoring Rubric
-          </button>
+        <div role="group" aria-label="Report views" style={{ marginLeft: "auto", display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {REPORT_TABS.map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={subTab === key} onClick={() => setSubTab(key)} className="mono"
+              style={{ minHeight: 44, padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontSize: "var(--text-caption)", letterSpacing: 1, textTransform: "uppercase",
+                background: subTab === key ? "rgba(255,255,255,0.05)" : "transparent",
+                border: `1px solid ${subTab === key ? "var(--arts)" : "rgba(255,255,255,0.06)"}`,
+                color: subTab === key ? "var(--arts)" : "rgba(255,255,255,0.62)", transition: "0.2s" }}>
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {subTab === "logs" ? (
-        (() => {
-          const isDemo = typeof window !== "undefined" && (window.location.search.includes("demo") || window.location.hash.includes("demo") || window.location.pathname.includes("demo"))
-          if (!isDemo) return <LiveReports isPro={isPro} />
-          return (
-            <div style={{ display: "flex", gap: 20, alignItems: "flex-start", flexWrap: "wrap" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 220 }}>
-                {DEMO_REPORTS.map((r, idx) => {
-                  const on = activeIdx === idx
-                  return (
-                    <button key={r.file} onClick={() => setActiveIdx(idx)} className="mono"
-                      style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 8, cursor: "pointer", textAlign: "left", width: "100%",
-                        background: on ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.01)",
-                        border: `1px solid ${on ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.04)"}`,
-                        borderLeft: `3px solid ${on ? (ACCENT[r.platform] ?? "var(--arts)") : "transparent"}`,
-                        color: on ? (ACCENT[r.platform] ?? "var(--arts)") : "rgba(255,255,255,0.6)", fontSize: "var(--text-caption)" }}>
-                      <span>{r.week}</span>
-                      {!r.isCurrent && !isPro && <span style={{ marginLeft: "auto", fontSize: 12 }}>🔒</span>}
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div style={{ flex: 1, minWidth: 360, position: "relative", borderRadius: 18, overflow: "hidden" }}>
-                <div className="glass report-md" style={{
-                  borderRadius: 18, padding: "24px 30px",
-                  borderLeft: `3px solid ${ACCENT[currentRep.platform] ?? "var(--arts)"}`,
-                  ...((currentRep.isCurrent || isPro) ? {} : { filter: "blur(6px)", opacity: 0.4, pointerEvents: "none", userSelect: "none" })
-                }} dangerouslySetInnerHTML={{ __html: currentRep.html }} />
-
-                {!currentRep.isCurrent && !isPro && (
-                  <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(5,5,5,0.55)", backdropFilter: "blur(4px)" }}>
-                    <div style={{ fontSize: 24 }}>🔒</div>
-                    <div className="mono" style={{ fontSize: 12, letterSpacing: 2, color: "#facc15", fontWeight: 700 }}>PAST WEEKLY AUDIT REPORTS · PRO</div>
-                    <div className="mono" style={{ fontSize: 12, color: "rgba(255,255,255,0.6)" }}>Current week report is included in Free. Historical archives ship with Pro.</div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )
-        })()
+      {subTab === "audit" ? <WeeklyAudit payload={payload} isDemo={isDemo} /> : subTab === "logs" ? (
+        <>
+          {isDemo && <ProBanner>Free keeps your latest report. Older reports are part of the paid version.</ProBanner>}
+          <LiveReports isPro={isPro} />
+        </>
       ) : (
         <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           {/* Header Explanation — mirrors insights._health() + insights.annotate() */}
@@ -567,7 +470,6 @@ let versionRequest: Promise<VersionStatus | undefined> | undefined
 
 export default function App() {
   const [loaded, setPayload] = useState<WIDPayload | null>(null)
-  const [demoPro, setDemoPro] = useState(false)
   const [liveVersion, setLiveVersion] = useState<VersionStatus>()
   const [loadedAt, setLoadedAt] = useState<number | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -581,8 +483,8 @@ export default function App() {
     window.location.pathname.toLowerCase().includes("demo")
   )
 
-  // The hosted demo previews either tier; an install always follows its own license.
-  const payload = loaded && isDemo ? { ...loaded, license: { tier: demoPro ? "pro" as const : "free" as const } } : loaded
+  // The hosted demo shows every pillar and marks the paid ones; an install always follows its own license.
+  const payload = loaded && isDemo ? { ...loaded, license: { tier: "pro" as const } } : loaded
 
   useEffect(() => {
     if (isDemo) return
@@ -680,10 +582,6 @@ export default function App() {
         <div className="demo-bar">
           <strong>Demo</strong>
           <span>Synthetic sample data. Nothing here was measured.</span>
-          <div role="group" aria-label="Version shown">
-            <button type="button" aria-pressed={!demoPro} onClick={() => setDemoPro(false)}>Free</button>
-            <button type="button" aria-pressed={demoPro} onClick={() => setDemoPro(true)}>Pro</button>
-          </div>
           <a href="../">Back to site</a>
           <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer">Get Pro for $199</a>
         </div>
@@ -712,7 +610,7 @@ export default function App() {
                 boxShadow: on ? `0 0 18px ${p.accent}30, inset 0 0 14px ${p.accent}0c` : "none",
               }}>
               <NavIcon k={p.key as GlyphKey} size={18} /> {p.label}
-              {p.key !== "overview" && p.key !== "reports" && !isPillarUnlocked(payload, p.key) && <span className="pro-tag">Pro</span>}
+              {p.key !== "overview" && p.key !== "reports" && (isDemo ? p.key !== "sword" : !isPillarUnlocked(payload, p.key)) && <span className="pro-tag">Pro</span>}
             </button>
           )
         })}
@@ -810,10 +708,15 @@ export default function App() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
           >
-            {view === "overview" && <Overview payload={payload} onSelect={setView} reflexProps={reflexProps} />}
-            {view === "reports" && <Reports payload={payload} />}
+            {view === "overview" && <Overview payload={payload} onSelect={setView} reflexProps={reflexProps} isDemo={isDemo} />}
+            {view === "reports" && <Reports payload={payload} isDemo={isDemo} />}
             {view !== "overview" && view !== "reports" && (
+              <>
+              {isDemo && view !== "sword" && (
+                <ProBanner>{`${PILLARS.find((p) => p.key === view)?.label} is part of the paid version. The demo shows all of it, with sample data.`}</ProBanner>
+              )}
               <PillarPage payload={payload} pk={view} reflexProps={reflexProps} onSelectMetric={setSelected} dojoProps={isDemo ? undefined : dojoProps} />
+              </>
             )}
           </motion.div>
         </AnimatePresence>
@@ -831,7 +734,7 @@ export default function App() {
 }
 
 // ── Overview page ─────────────────────────────────────────────────────────────
-function Overview({ payload, onSelect, reflexProps }: { payload: WIDPayload; onSelect: (v: View) => void; reflexProps: ReflexProps }) {
+function Overview({ payload, onSelect, reflexProps, isDemo }: { payload: WIDPayload; onSelect: (v: View) => void; reflexProps: ReflexProps; isDemo: boolean }) {
   const isPro = isProEntitled(payload)
   const scores = scoreMap(payload, "window")
 
@@ -844,13 +747,14 @@ function Overview({ payload, onSelect, reflexProps }: { payload: WIDPayload; onS
           const open = isPillarUnlocked(payload, p.key)
           return (
             <button key={p.key} type="button" className={`glass-${p.key} pillar-row`} data-pillar-row={p.key}
-              aria-label={`Open ${p.label}, ${p.category}${open ? "" : ", part of Pro"}`} onClick={() => onSelect(p.key)}>
+              aria-label={`Open ${p.label}, ${p.category}${open && !(isDemo && p.key !== "sword") ? "" : ", part of Pro"}`} onClick={() => onSelect(p.key)}>
               <span className="pillar-row-name">
                 <NavIcon k={p.key as GlyphKey} size={24} color={p.accent} />
                 <span>
                   <strong style={{ color: p.accent }}>{p.label}</strong>
                   <small>{p.category}</small>
                 </span>
+                {isDemo && p.key !== "sword" && <span className="pro-tag">Pro</span>}
               </span>
               {open ? <>
                 <span className="pillar-row-hero" title={hero.desc}>
@@ -874,6 +778,7 @@ function Overview({ payload, onSelect, reflexProps }: { payload: WIDPayload; onS
 
       {isPro ? (
         <div style={{ marginTop: 40 }}>
+          {isDemo && <ProBanner>Repair history is part of the paid version.</ProBanner>}
           <RemediationPanel eff={payload.remediation_efficacy} />
         </div>
       ) : (

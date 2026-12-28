@@ -1002,6 +1002,8 @@ def aggregate(platforms: list[str] | None = None, timestamp: str | None = None,
         "summaries": summaries,
         "tier_mix": build_tier_mix(windowed),
         "pillars": combined,
+        # Week-by-week readings for the Reports tab's weekly audit.
+        "weekly_trends": insights.weekly_trends(combined),
         "by_platform": per_platform,
         "by_platform_scores": by_platform_scores,
         "radar_week": {"week": this_week, "records": week_counts},
