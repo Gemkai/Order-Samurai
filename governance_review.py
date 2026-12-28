@@ -59,7 +59,6 @@ _JSON   = _DOCS / "governance_findings.json"
 # Governance files that form the "watcher" — these are what we review.
 _REVIEW_FILES: list[tuple[str, Path]] = [
     ("reflex-engine.ts",  _GOV / "api" / "src" / "reflex-engine.ts"),
-    ("dojo.ts",           _GOV / "api" / "src" / "dojo.ts"),
     ("server.ts",         _GOV / "api" / "src" / "server.ts"),
     ("aggregate.py",      _GOV / "agentica_core" / "aggregate.py"),
     ("insights.py",       _GOV / "agentica_core" / "insights.py"),

@@ -629,7 +629,7 @@ export default function App() {
   const stuckReflexIds = new Set(
     (payload.remediation_efficacy?.stuck_remediations ?? []).map(s => s.reflex_id)
   )
-  const reflexProps = { dismissed, onDismiss: dismiss, onSelect: openReflex, dojoProps, stuckReflexIds, lastAutoRemediationPillar: dojoProps.lastAutoRemediationPillar, isDemo }
+  const reflexProps = { dismissed, onDismiss: dismiss, onSelect: openReflex, dojoProps, stuckReflexIds, isDemo }
 
   // Payload freshness: age at the moment we fetched it (refreshed by the 60s
   // poll — keeps render pure, no Date.now() during render)
@@ -739,8 +739,8 @@ export default function App() {
           )}
           {!isDemo && <div className="mono" style={{ marginTop: 6, color: dojoProps.connected ? "rgba(34,197,94,0.8)" : "rgba(255,255,255,0.2)" }}>
             {dojoProps.connected
-              ? <><span>●</span>{" DOJO ONLINE"}</>
-              : "○ DOJO OFFLINE"}
+              ? <><span>●</span>{" API ONLINE"}</>
+              : "○ API OFFLINE"}
           </div>}
           <a href="mailto:support@agentica-llc.biz" className="mono" style={{ display: "block", marginTop: 8, fontSize: "0.75rem", color: "rgba(255,255,255,0.4)", textDecoration: "none" }}>
             🐛 Bug Report: support@agentica-llc.biz

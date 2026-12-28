@@ -1,6 +1,6 @@
 """Acceptance tests: the Nightly Dojo and the Ronin background daemon are removed.
 
-D1. The retired files do not ship, and no shipped script runs one of them.
+D1. The retired files (since 2.6.1 also the per-pillar AI repair run) do not ship, and no shipped script runs one of them.
 D2. `samurai install` over an older installation deletes them and stops a running daemon.
 D3. A PID that now belongs to another program is never signalled.
 D4. No PID file, a bad one, a dead PID or a failing `ps`: install still succeeds.
@@ -35,8 +35,12 @@ RETIRED = (
     "bin/register_meditation_overnight.sh", "bin/register_sensei_task.ps1", "bin/keiko_improvement.py",
     "bin/reap_stale_doing.py", "bin/skill_improvement_scan.py", "bin/stamp_dojo_timestamps.py",
     "prompts/dojo_cycle.md",
+    "bin/ronin-pillar", "bin/ronin-local", "bin/meditation_preflight.py", "prompts/meditation_cycle.md",
+    "prompts/ronin_arts.md", "prompts/ronin_bow.md", "prompts/ronin_brush.md", "prompts/ronin_sword.md",
+    ".claude/agents/ronin.md", ".claude/agents/ronin-worker.md", ".claude/agents/sensei.md",
+    ".claude/agents/reconciler.md", ".claude/workflows/sensei-cycle-wf", "api/src/dojo.ts",
 )
-KEPT = ("bin/ronin", "bin/ronin-pillar", "bin/samurai", "prompts/meditation_cycle.md", "state/keep.json")
+KEPT = ("bin/ronin", "bin/samurai", "prompts/own.md", "state/keep.json")
 CLAIMS_STOP = re.compile(r"(?i)\bstopped\b[^\n]*daemon|daemon[^\n]*\bstopped\b")
 GIT_ENV = {
     "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
@@ -115,7 +119,7 @@ class Older:
                             ignore=shutil.ignore_patterns("__pycache__", "daemon.pid"))
         (self.root / "agentica_core/licensing.py").write_text(LICENSING_STUB)
         (self.root / "prompts").mkdir()
-        shutil.copy2(ROOT / "prompts/meditation_cycle.md", self.root / "prompts")
+        (self.root / "prompts/own.md").write_text("mine")
         (self.root / "state/keep.json").write_text("{}")
 
     def leave_old_files(self, names=RETIRED) -> None:
@@ -502,7 +506,7 @@ def test_d7_disarm_with_nothing_running_succeeds(make):
 
 
 @pytest.mark.parametrize("state", ["daemon-running", "nothing-running", "flag-left-by-old-disarm"])
-def test_t2_disarm_leaves_no_stop_flag_and_ronin_pillar_is_not_blocked(make, state):
+def test_t2_disarm_leaves_no_stop_flag(make, state):
     old = make()
     stop = old.root / "state/MEDITATION_STOP"
     if state == "daemon-running":
@@ -513,10 +517,6 @@ def test_t2_disarm_leaves_no_stop_flag_and_ronin_pillar_is_not_blocked(make, sta
     done = old.ronin("disarm")
     assert done.returncode == 0, done.out
     assert not stop.exists()
-    pillar = subprocess.run(["bash", str(old.root / "bin/ronin-pillar"), "bow"], cwd=old.root, env=old.env,
-                            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=40,
-                            start_new_session=True)
-    assert "MEDITATION_STOP" not in pillar.stdout + pillar.stderr, pillar.stderr
 
 
 def test_d7_disarm_stops_a_daemon_started_by_hand(make):

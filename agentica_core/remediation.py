@@ -183,12 +183,7 @@ def _skill_uses(records: list[dict], exec_log_path=None) -> dict[str, list[tuple
     """skill name -> sorted (timestamp, actor) pairs.
 
     Actor is "reflex" when the action was triggered by the always-on reflex
-    engine automatically (threshold breach, or its ronin-mode regression
-    bridge), "human" for dashboard button clicks or AI session use. NOTE:
-    despite the name, this is NEVER the Sensei/ronin-mode backlog-implementation
-    worker (bin/ronin-pillar, subagent_type="ronin") — that path commits directly
-    via git and never touches exec_log.jsonl, so it is invisible here by design;
-    see Backlog_Burn_Rate for that work instead (Research/METRICS.md, 2026-07-14).
+    engine automatically (threshold breach), "human" for dashboard button clicks or AI session use.
 
     Two sources:
       1. Telemetry records with a ``skills_used`` list (emitted by AI sessions).

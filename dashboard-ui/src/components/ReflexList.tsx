@@ -12,8 +12,6 @@ export type ReflexProps = {
   dojoProps?: DojoProps
   /** Reflex IDs whose autonomous remediation hit the loop-breaker — needs human review */
   stuckReflexIds?: Set<string>
-  /** Pillar that most recently received an auto-remediation run from the Dojo engine */
-  lastAutoRemediationPillar?: string | null
   /** SLO-breach triage (merged from the former standalone NeedsAttention section): the count +
    *  all-clear state are folded into this panel's header; the per-metric chips are dropped because
    *  each breaching metric already appears as a reflex card below. */
@@ -49,10 +47,10 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
   const execRunning = isActiveExec && dojoProps?.execStatus === 'running'
   const execDone    = isActiveExec && dojoProps?.execStatus === 'done'
   const execError   = isActiveExec && dojoProps?.execStatus === 'error'
-  // ReflexEngine is autonomously handling this reflex (bridged from ronin mode or direct watch)
-  const isRoninHandling = dojoProps?.activeReflexIds?.has(r.id) ?? false
+  // ReflexEngine is autonomously handling this reflex 
+  const isAutoHandling = dojoProps?.activeReflexIds?.has(r.id) ?? false
   const pendingApproval = dojoProps?.reflexPendingApprovals?.get(r.id) ?? null
-  const roninOutput = dojoProps?.reflexOutput?.[r.id] ?? []
+  const autoOutput = dojoProps?.reflexOutput?.[r.id] ?? []
   // Autonomous remediation was attempted but hit the loop-breaker — human must investigate
   const isStuck = stuckReflexIds?.has(r.id) ?? false
   const behind = Math.min(n - 1, 2)
@@ -83,15 +81,15 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           boxShadow: behind ? "0 4px 14px rgba(0,0,0,0.5)" : undefined,
           minHeight: 132, display: "flex", flexDirection: "column",
         }}>
-        {/* flexWrap: chip overflow (tier+group+ronin+stuck+approval+stack+status+dismiss)
+        {/* flexWrap: chip overflow (tier+group+auto+stuck+approval+stack+status+dismiss)
             must wrap to a second line, not overflow the card (2026-07-19 layout sweep). */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5, flexWrap: "wrap", rowGap: 4 }}>
           <span className="mono" style={{ fontSize: "var(--text-caption)", fontWeight: 700, color: t.color, border: `1px solid ${t.color}`, borderRadius: 4, padding: "1px 5px" }}>{r.tier}</span>
           <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 0.5 }}>{group}</span>
-          {isRoninHandling && (
+          {isAutoHandling && (
             <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: t.color, background: `${t.color}22`, border: `1px solid ${t.color}66`, borderRadius: 4, padding: "1px 5px" }}
               className="mono">
-              <Swords size={8} /> ronin handling
+              <Swords size={8} /> automatic repair
             </span>
           )}
           {isStuck && (
@@ -161,29 +159,29 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           <button
             onClick={(e: MouseEvent) => {
               e.stopPropagation()
-              if (dojoProps && !execRunning && !isRoninHandling) dojoProps.exec(r.command!, r.scope)
+              if (dojoProps && !execRunning && !isAutoHandling) dojoProps.exec(r.command!, r.scope)
             }}
             disabled={execRunning}
             className="mono"
-            title={isRoninHandling ? "Ronin mode is already addressing this — manual execution locked" : undefined}
+            title={isAutoHandling ? "An automatic repair is already addressing this — manual execution locked" : undefined}
             style={{
               marginTop: "auto",
               fontSize: "var(--text-caption)",
-              color: isRoninHandling
+              color: isAutoHandling
                 ? `${t.color}77`
                 : execRunning ? "rgba(255,255,255,0.5)"
                 : execDone ? "#4ade80"
                 : execError ? "var(--sword)"
                 : t.color,
-              background: isRoninHandling ? `${t.color}0a` : execRunning ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.3)",
-              border: `1px solid ${isRoninHandling ? `${t.color}2a` : execRunning ? "rgba(255,255,255,0.15)" : execDone ? "#4ade8055" : execError ? "var(--sword)" : t.color}`,
+              background: isAutoHandling ? `${t.color}0a` : execRunning ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.3)",
+              border: `1px solid ${isAutoHandling ? `${t.color}2a` : execRunning ? "rgba(255,255,255,0.15)" : execDone ? "#4ade8055" : execError ? "var(--sword)" : t.color}`,
               borderRadius: 7, padding: "4px 8px",
-              cursor: isRoninHandling ? "default" : execRunning ? "not-allowed" : "pointer",
+              cursor: isAutoHandling ? "default" : execRunning ? "not-allowed" : "pointer",
               width: "100%", textAlign: "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
             }}
           >
-            {isRoninHandling
-              ? `⚔ ronin mode is handling this…`
+            {isAutoHandling
+              ? `⚔ automatic repair in progress…`
               : execRunning ? `⏳ running…`
               : execDone ? `✓ done`
               : execError ? `✗ failed — retry?`
@@ -191,7 +189,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           </button>
         ))}
         {/* Streaming output from the ReflexEngine's autonomous execution */}
-        {isRoninHandling && roninOutput.length > 0 && (
+        {isAutoHandling && autoOutput.length > 0 && (
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
@@ -204,7 +202,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
               overflowY: "auto",
             }}
           >
-            {roninOutput.slice(-8).map((line, i) => (
+            {autoOutput.slice(-8).map((line, i) => (
               <div key={i} style={{ fontSize: "var(--text-caption)", color: t.color, opacity: 0.55, lineHeight: 1.6, fontFamily: "JetBrains Mono, monospace" }}>
                 {line}
               </div>
@@ -237,7 +235,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
   )
 }
 
-export function ReflexPanel({ reflexes, dismissed, onDismiss, onSelect, dojoProps, stuckReflexIds, lastAutoRemediationPillar, na, isDemo = false }: { reflexes: Reflex[] } & ReflexProps) {
+export function ReflexPanel({ reflexes, dismissed, onDismiss, onSelect, dojoProps, stuckReflexIds, na, isDemo = false }: { reflexes: Reflex[] } & ReflexProps) {
   // Dedupe by id — reflex ids are React keys; a transient backend duplicate
   // (e.g. mid-regeneration payload) must not break child identity.
   const uniq = [...new Map((reflexes ?? []).map((r) => [r.id, r])).values()]
@@ -274,11 +272,6 @@ export function ReflexPanel({ reflexes, dismissed, onDismiss, onSelect, dojoProp
         ))}
         {live.length > 0 && (
           <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>{live.length} active · {crit} critical</span>
-        )}
-        {lastAutoRemediationPillar && (
-          <span className="mono" style={{ marginLeft: "auto", fontSize: "var(--text-caption)", color: "#4ade80", background: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 4, padding: "1px 6px" }}>
-            ✓ recorded repair attempt · {lastAutoRemediationPillar}
-          </span>
         )}
       </div>
       {live.length > 0 && (

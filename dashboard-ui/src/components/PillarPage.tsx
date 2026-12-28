@@ -10,7 +10,6 @@ import { metricStatus } from "@/lib/slo"
 import { ReflexPanel, type ReflexProps } from "@/components/ReflexList"
 import { ArchitecturePanel } from "@/components/ArchitecturePanel"
 import { PillarProjects } from "@/components/ProjectRadars"
-import { DojoPanel } from "@/components/DojoPanel"
 import type { DojoProps } from "@/hooks/useDojo"
 import { IconShuriken, IconKatana, IconFan, IconArmor } from "@/components/SamuraiIcons"
 
@@ -143,16 +142,6 @@ function UnlockedPillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProp
               }}>
                 {payload.summaries[pk]}
               </p>
-              {dojoProps && (
-                <div style={{
-                  flexShrink: 0, padding: "10px 12px",
-                  background: "rgba(0,0,0,0.18)", borderRadius: 12,
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  display: "flex", alignItems: "center",
-                }}>
-                  <DojoPanel pillar={pk} dojoProps={dojoProps} inline />
-                </div>
-              )}
             </div>
           </div>
         </div>

@@ -66,7 +66,6 @@ state/logs/
 #    seeds/config below. Nested runtime state dirs keep nothing. ──
 **/state/*
 !state/charters/
-!state/DOJO_STATE.seed.json
 !state/calibration_coefficients.json
 !state/kill_chain_taxonomy.json
 !state/skill_tiers.json

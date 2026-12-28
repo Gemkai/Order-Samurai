@@ -1180,11 +1180,16 @@ Restart Claude Code to start recording. Turn it off: {_self_cmd()} recorder off"
     return 0
 
 
-RETIRED_FILES = (  # shipped up to v2.5.2; unzipping a new version leaves them in place
+RETIRED_FILES = (  # shipped by earlier versions; unzipping a new version leaves them in place
     "bin/ronin-daemon.sh", "bin/dojo_overnight.sh", "bin/meditation_overnight.sh",
     "bin/register_meditation_overnight.sh", "bin/register_sensei_task.ps1", "bin/keiko_improvement.py",
     "bin/reap_stale_doing.py", "bin/skill_improvement_scan.py", "bin/stamp_dojo_timestamps.py",
-    "prompts/dojo_cycle.md")
+    "prompts/dojo_cycle.md",
+    # up to v2.6.0: the per-pillar AI repair run
+    "bin/ronin-pillar", "bin/ronin-local", "bin/meditation_preflight.py", "prompts/meditation_cycle.md",
+    "prompts/ronin_arts.md", "prompts/ronin_bow.md", "prompts/ronin_brush.md", "prompts/ronin_sword.md",
+    ".claude/agents/ronin.md", ".claude/agents/ronin-worker.md", ".claude/agents/sensei.md",
+    ".claude/agents/reconciler.md", ".claude/workflows/sensei-cycle-wf", "api/src/dojo.ts")
 
 
 def _alive(pid: int) -> bool:
