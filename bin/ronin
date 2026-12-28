@@ -12,10 +12,7 @@ STATE_DIR="$REPO_DIR/state"
 ARTIFACTS_DIR="$REPO_DIR/artifacts"
 
 PID_FILE="$STATE_DIR/daemon.pid"
-# state/, not the repo root: the overnight prompt's STEP A resolves the bare
-# `MEDITATION_STOP` through the runner's PATH_HEADER to $STATE_DIR, so state/ is
-# where the flag is actually created and honored (and what .gitignore covers).
-# The old $REPO_DIR path never existed, so `arm` rm'd nothing and `status` lied.
+# A stop flag left by an earlier version. It lived in state/, not the repo root.
 STOP_FILE="$STATE_DIR/MEDITATION_STOP"
 LEDGER_FILE="$STATE_DIR/budget_ledger.json"
 PROPOSED_FILE="$STATE_DIR/PROPOSED_BACKLOG.json"
@@ -75,8 +72,7 @@ bash bin/ronin approve-hitl"
 # disarm
 # ---------------------------------------------------------------------------
 cmd_disarm() {
-  # Earlier versions' disarm left MEDITATION_STOP, which also blocks bin/ronin-pillar, and only
-  # the removed `arm` cleared it.
+  # Earlier versions' disarm left MEDITATION_STOP, and only the removed `arm` cleared it.
   rm -f "$STOP_FILE"
 
   if _python - "$REPO_DIR" <<'PY'
@@ -405,7 +401,7 @@ target["approved_at"] = now
 data["updated_at"] = now
 write(data)
 print(f"ronin: Approved {arg} ({target.get('tier_assigned')}/{target['skill']}).")
-print("Item will execute on its next natural trigger (reflex or meditation cycle).")
+print("Item will execute on its next natural trigger (reflex).")
 PYEOF
 }
 

@@ -19,9 +19,8 @@ git push, unreplicated delete, budget overrun, etc.).
 
 A tabled skill may name its tier explicitly via skill_tiers.json
 `approval_tier`, overriding the matrix cell but never the hard-stop guards
-above. This is an allowlist for the cases the 2-axis matrix cannot express —
-today only `ronin-pillar`, whose repo-blast writes are the entire point of
-ronin mode. Untabled skills carry no override.
+above. This is an allowlist for the cases the 2-axis matrix cannot express;
+no shipped skill uses it today. Untabled skills carry no override.
 
 Stdlib only; no external dependencies.
 """

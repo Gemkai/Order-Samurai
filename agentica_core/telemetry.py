@@ -235,7 +235,7 @@ def append_event(event: dict[str, Any], path: Path | None = None) -> Path:
 
 # --- Sword / security signal readers ------------------------------------------------------
 # Read-only over the harness's own control-plane logs under ~/.claude/data/ — the pillar
-# never writes there (see prompts/ronin_sword.md scope boundary).
+# never writes there.
 
 def default_hook_timings_path() -> Path:
     """~/.claude/data/hook_timings.jsonl — every PreToolUse/PostToolUse hook dispatch,

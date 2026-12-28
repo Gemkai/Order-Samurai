@@ -3,7 +3,7 @@ North-star: polish, documentation parity, and anti-slop vibe continuously and ho
 Measurement: python execution/doctor.py
 Acceptance: same 7 criteria as Bow.
 Routing note: Arts has the most LLM-judgment metrics. Best pillar for local-model offload:
-cheap heuristic pass via ronin-local, Claude adjudicates edge cases only.
+cheap heuristic pass on a local model, Claude adjudicates edge cases only.
 
 Highest-value candidates:
 - ARTS-001: doc/runtime diff scout -> Documentation Parity Latency LIVE - value 8, effort 3

@@ -24,7 +24,7 @@
       "path": "scouts",
       "role": "runtime",
       "owner": "Order Samurai execution plane",
-      "discoverabilityContract": "read-only ronin pillar scouts, invoked by sensei-cycle",
+      "discoverabilityContract": "read-only pillar scouts",
       "notes": "bow/sword/brush/arts live re-measurement probes."
     },
     {
@@ -38,7 +38,7 @@
       "path": "bin",
       "role": "operator",
       "owner": "Order Samurai operator surface",
-      "discoverabilityContract": "human/agent CLI entrypoints (e.g. ronin-local) on PATH via bootstrap",
+      "discoverabilityContract": "human/agent CLI entrypoints (e.g. samurai) on PATH via bootstrap",
       "notes": "Thin launchers only; real logic lives in execution/."
     },
     {

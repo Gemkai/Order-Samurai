@@ -1,30 +1,4 @@
-export type PillarSlug = 'bow' | 'sword' | 'brush' | 'arts'
 export type RoninStatus = 'idle' | 'running' | 'done' | 'error'
-
-export interface DojoPillar {
-  name: string
-  ronin_mode: 'ronin' | 'dormant'
-  charter_path: string
-  live_baseline: number
-  live_current: number | null
-  last_commit: string | null
-}
-
-export interface DojoBacklogItem {
-  id: string
-  pillar: PillarSlug
-  title: string
-  value: number
-  effort: number
-  status: string
-}
-
-export interface DojoState {
-  run_id: string
-  cycle: number
-  pillars: Record<PillarSlug, DojoPillar>
-  backlog: DojoBacklogItem[]
-}
 
 export interface VerdictRecord {
   reflex_id: string
@@ -46,10 +20,6 @@ export interface VerdictMapEntry extends VerdictRecord {
 
 // WebSocket message types — Server → Client
 export type ServerMsg =
-  | { type: 'state'; data: DojoState }
-  | { type: 'status'; pillar: PillarSlug; status: RoninStatus }
-  | { type: 'output'; pillar: PillarSlug; line: string }
-  | { type: 'auto_remediation'; pillar: PillarSlug }
   | { type: 'exec_status'; status: RoninStatus }
   | { type: 'exec_output'; line: string }
   | { type: 'auto_reflex_start'; metric: string; tier: string; command: string; category?: string; message?: string }
@@ -61,7 +31,5 @@ export type ServerMsg =
 
 // WebSocket message types — Client → Server
 export type ClientMsg =
-  | { type: 'toggle'; pillar: PillarSlug }
-  | { type: 'run'; pillar: PillarSlug }
   | { type: 'exec'; command: string; scope?: string }
   | { type: 'ping' }

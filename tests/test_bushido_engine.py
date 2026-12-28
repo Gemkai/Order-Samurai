@@ -710,12 +710,7 @@ def test_review_hitl_writes_audit_event(tmp_repo):
 # cell. Everything else in state/skill_tiers.json must agree with the matrix, so
 # that a future entry cannot quietly buy itself a softer tier — adding one here
 # is the deliberate act that records the decision.
-TIER_OVERRIDE_EXCEPTIONS = {
-    # User decision 2026-07-28: "classify it as auto because that is ronin
-    # mode's entire point." Repo blast is real and stated; the exception is to
-    # the tier, not to the blast radius.
-    "ronin-pillar": Tier.AUTO,
-}
+TIER_OVERRIDE_EXCEPTIONS: dict[str, Tier] = {}
 
 
 def _shipped_tier_table() -> dict[str, dict]:
@@ -741,13 +736,10 @@ def test_shipped_table_matches_matrix_except_declared_exceptions():
     assert diverging == TIER_OVERRIDE_EXCEPTIONS
 
 
-def test_ronin_pillar_resolves_to_auto():
-    """The item-1 decision, asserted against the real shipped table."""
+def test_the_removed_pillar_run_no_longer_runs_without_approval():
+    """2.6.0 and earlier shipped "ronin-pillar" as auto. An unknown skill needs the owner."""
     wi = skill_to_work_item("ronin-pillar", source="reflex", repo_root=_REPO)
-    # Blast radius stays honest — ronin-pillar commits to the live tree.
-    assert wi.blast_radius == BlastRadius.REPO
-    assert wi.approval_tier == "auto"
-    assert compute_tier(wi) == Tier.AUTO
+    assert compute_tier(wi) == Tier.HITL
 
 
 def test_override_does_not_widen_untabled_skills():

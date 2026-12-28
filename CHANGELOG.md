@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The last parts of the Ronin AI repair run: the `ronin-pillar` and `ronin-local` scripts, their prompts and agent files, and the dashboard's "Dormant/Ronin" and "Reconcile & Audit" buttons with the API routes behind them. One click or command there let an AI edit code without a separate approval. Installing this version deletes the old files. `bin/ronin` stays: it lists and approves queued work and stops a daemon left by an old version.
+
 ## [2.6.0] - 2026-12-28
 
 ### Added

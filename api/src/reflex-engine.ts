@@ -419,10 +419,6 @@ export class ReflexEngine extends EventEmitter {
   /**
    * Inject a reflex entry directly into the execution queue.
    *
-   * Called by server.ts when AutoRemediationEngine detects a pillar score regression —
-   * bridges the pillar-level ronin system and the per-metric reflex system so that
-   * alarmed metrics contributing to the regression are also remediated.
-   *
    * All existing eligibility checks (cooldown, loop-breaker, approval gate, cross-channel
    * dedup) apply — callers do not need to pre-filter.
    *

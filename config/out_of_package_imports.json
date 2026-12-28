@@ -504,20 +504,6 @@
       "scope": "export-only"
     },
     {
-      "file": "bin/meditation_preflight.py",
-      "symbol": "<module>",
-      "imports": [],
-      "path_calls": [
-        "sys.path.insert"
-      ],
-      "target": "the tree root when agentica_core/ sits beside bin/ (every shipped tree), else the directory above it (<monorepo>/Governance)",
-      "reason": "Imports agentica_core.bushido_engine in both layouts.",
-      "degrade": "None in a shipped tree: the insert is the tree root, where agentica_core ships; the parent is taken only in the monorepo layout.",
-      "visibility": "no_degrade",
-      "surface": "the installed-layout test runs the script from a shipped tree",
-      "visibility_test": "tests/test_meditation_preflight_layout.py::test_preflight_installed_layout"
-    },
-    {
       "file": "bin/migrate_hitl_md.py",
       "symbol": "<module>",
       "imports": [],
@@ -1701,15 +1687,6 @@
       ],
       "class": "test-governance-seam",
       "scope": "export-only"
-    },
-    {
-      "file": "tests/test_meditation_preflight_layout.py",
-      "symbol": "test_preflight_installed_layout",
-      "class": "test-harness-unresolved",
-      "imports": [],
-      "path_calls": [
-        "subprocess.run"
-      ]
     },
     {
       "file": "tests/test_prompt_injection_guard_logging.py",

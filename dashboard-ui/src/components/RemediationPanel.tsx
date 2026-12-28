@@ -198,7 +198,7 @@ export function RemediationPanel({ eff }: { eff: WIDPayload["remediation_efficac
                       background: isRonin ? "rgba(250,204,21,0.1)" : "rgba(255,255,255,0.06)",
                       border: `1px solid ${isRonin ? "rgba(250,204,21,0.3)" : "rgba(255,255,255,0.15)"}`,
                     }}>
-                      {isRonin ? "⚡ ronin" : "👤 human"}
+                      {isRonin ? "⚡ automatic" : "👤 human"}
                     </span>
                   )}
                   {e.kind === "mechanism" && (

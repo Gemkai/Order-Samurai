@@ -6,12 +6,11 @@ import { createServer } from 'http'
 import { spawn, spawnSync, type ChildProcess } from 'child_process'
 import fs from 'fs'
 import path from 'path'
-import { DojoStateManager, PILLAR_SLUGS, ORDER_SAMURAI_ROOT, GOVERNANCE_ROOT, WID_PAYLOAD_PATH, VERDICT_RECORD_SCHEMA_PATH } from './state.js'
-import { AutoRemediationEngine } from './dojo.js'
+import { ORDER_SAMURAI_ROOT, GOVERNANCE_ROOT, WID_PAYLOAD_PATH, VERDICT_RECORD_SCHEMA_PATH } from './state.js'
 import { ReflexEngine, REFLEX_MAX_TURNS, checkWarnOnly, type ReflexEntry } from './reflex-engine.js'
 import { resolvePythonBin } from './python-bin.js'
 import { createVersionHandler } from './version.js'
-import type { PillarSlug, RoninStatus, ServerMsg, ClientMsg, DojoState, VerdictRecord } from './types.js'
+import type { RoninStatus, ServerMsg, ClientMsg, VerdictRecord } from './types.js'
 
 const PORT = 3001
 
@@ -45,18 +44,6 @@ function requireLocalTrusted(req: Request, res: Response, next: NextFunction): v
     return
   }
   next()
-}
-
-// Simple in-memory rate limiter for remediation runs (per-pillar, per-IP)
-const runRateMap = new Map<string, number>()
-const RUN_COOLDOWN_MS = 10_000
-
-function isRateLimited(key: string): boolean {
-  const last = runRateMap.get(key) ?? 0
-  const now = Date.now()
-  if (now - last < RUN_COOLDOWN_MS) return true
-  runRateMap.set(key, now)
-  return false
 }
 
 // ── Skill exec (headless claude --print) ─────────────────────────────────────
@@ -240,25 +227,18 @@ const app = express()
 app.use(cors({ origin: ALLOWED_ORIGINS }))
 app.use(express.json())
 
-const stateManager = new DojoStateManager()
-const engine = new AutoRemediationEngine(stateManager)
 // Pass spawnExecActive callback so ReflexEngine can skip commands already running in this channel
 const reflexEngine = new ReflexEngine(
   CLAUDE_BIN,
   (cmd: string) => spawnExecActive.has(cmd.trim()),
 )
 
-// Boot side-effects (state watcher, auto-remediation, reflex watcher, periodic
+// Boot side-effects (reflex watcher, periodic
 // refresh) are deferred until the port is bound — see boot() below. A second
 // instance must die on EADDRINUSE *before* it can fire any remediation, or it
 // runs a shadow ReflexEngine that double-fires skill commands.
 function boot(): void {
-  stateManager.read()
-  stateManager.watch()
-  const initialState = stateManager.current
-  if (initialState) engine.check(initialState)
   // Autonomous reflex watcher — fires skill commands when CRITICAL/HIGH reflexes detected.
-  // Runs concurrently with AutoRemediationEngine (separate subprocess channel).
   reflexEngine.watch()
 
   // Periodic dashboard refresh, independent of reflex firing (#dashboard-freshness).
@@ -307,38 +287,6 @@ function broadcast(msg: ServerMsg): void {
 }
 
 // ── Forward engine events to all WS clients ───────────────────────────────────
-engine.on('status', (pillar: PillarSlug, status: string) =>
-  broadcast({ type: 'status', pillar, status: status as 'idle' | 'running' | 'done' | 'error' }))
-engine.on('output', (pillar: PillarSlug, line: string) =>
-  broadcast({ type: 'output', pillar, line }))
-engine.on('auto_remediation', (pillar: PillarSlug) => {
-  broadcast({ type: 'auto_remediation', pillar })
-  // Bridge: when a pillar score regresses into ronin mode, also inject its alarmed
-  // per-metric reflexes (CRITICAL / HIGH) into ReflexEngine so the specific metrics
-  // driving the regression are remediated alongside the pillar-level ronin script.
-  try {
-    const raw = fs.readFileSync(WID_PAYLOAD_PATH, 'utf8')
-    const payload = JSON.parse(raw) as { reflexes?: ReflexEntry[] }
-    const alarmed = (payload.reflexes ?? []).filter(r =>
-      r.id.startsWith(`metric:${pillar}:`) &&
-      (r.tier === 'CRITICAL' || r.tier === 'HIGH') &&
-      r.status === 'active',
-    )
-    let injected = 0
-    for (const entry of alarmed) {
-      if (reflexEngine.injectReflex(entry)) injected++
-    }
-    if (alarmed.length > 0) {
-      console.log(
-        `[dojo-api] ronin:${pillar} — bridged ${injected}/${alarmed.length} alarmed reflexes to ReflexEngine`,
-      )
-    }
-  } catch {
-    // Non-fatal — wid_payload.json may not exist on first startup
-  }
-})
-stateManager.on('change', (data: DojoState) =>
-  broadcast({ type: 'state', data }))
 reflexEngine.on('auto_reflex_start', (data) =>
   broadcast({ type: 'auto_reflex_start', ...data } as ServerMsg))
 reflexEngine.on('auto_reflex_output', (data) =>
@@ -479,44 +427,8 @@ app.get('/api/sensei/ledger', (req, res) => {
   }
 })
 
-app.get('/api/dojo/state', (_req, res) => {
-  const s = stateManager.read()
-  if (!s) return res.status(503).json({ error: 'DOJO_STATE.json not found or unreadable' })
-  res.json(s)
-})
-
-app.post('/api/ronin/toggle/:pillar', requireLocalTrusted, (req, res) => {
-  const pillar = req.params['pillar'] as PillarSlug
-  if (!PILLAR_SLUGS.includes(pillar)) return res.status(400).json({ error: 'unknown pillar' })
-  try {
-    const s = stateManager.toggle(pillar)
-    if (!s) return res.status(503).json({ error: 'state write failed' })
-    res.json({ pillar, ronin_mode: s.pillars[pillar].ronin_mode })
-  } catch {
-    res.status(500).json({ error: 'internal error' })
-  }
-})
-
-app.post('/api/dojo/run/:pillar', requireLocalTrusted, (req, res) => {
-  const pillar = req.params['pillar'] as PillarSlug
-  if (!PILLAR_SLUGS.includes(pillar)) return res.status(400).json({ error: 'unknown pillar' })
-  if (engine.isRunning(pillar)) return res.status(409).json({ error: 'already running', pillar })
-  const ip = req.ip ?? 'unknown'
-  if (isRateLimited(`${ip}:${pillar}`)) return res.status(429).json({ error: 'rate limited', pillar })
-  try {
-    engine.run(pillar)
-    res.json({ pillar, started: true })
-  } catch {
-    res.status(500).json({ error: 'internal error' })
-  }
-})
-
 // ── WebSocket ─────────────────────────────────────────────────────────────────
 wss.on('connection', (ws) => {
-  // Push current state immediately on connect
-  const s = stateManager.current
-  if (s) ws.send(JSON.stringify({ type: 'state', data: s } satisfies ServerMsg))
-
   // If ReflexEngine is currently executing a skill, replay the start event so that
   // page refreshes and new tabs immediately see the pulse animation on the correct card.
   const active = reflexEngine.activeReflexEntry
@@ -532,12 +444,7 @@ wss.on('connection', (ws) => {
   ws.on('message', (raw) => {
     try {
       const msg = JSON.parse(raw.toString()) as ClientMsg
-      if (msg.type === 'toggle' && PILLAR_SLUGS.includes(msg.pillar)) {
-        const s = stateManager.toggle(msg.pillar)
-        if (s) broadcast({ type: 'state', data: s })
-      } else if (msg.type === 'run' && PILLAR_SLUGS.includes(msg.pillar)) {
-        if (!engine.isRunning(msg.pillar)) engine.run(msg.pillar)
-      } else if (msg.type === 'exec' && typeof msg.command === 'string' && msg.command.trim()) {
+      if (msg.type === 'exec' && typeof msg.command === 'string' && msg.command.trim()) {
         spawnExec(msg.command, typeof msg.scope === 'string' && msg.scope.trim() ? msg.scope.trim() : undefined)
       }
       // 'ping' messages are silently ignored (keepalive only)

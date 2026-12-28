@@ -280,8 +280,8 @@ def _run_schema_violation_checks(state_dir: Path | None = None, now=None) -> lis
 def _run_local_llm_checks() -> list[dict]:
     """WARN when the local LLM (Ollama) endpoint is unreachable.
 
-    The model router (agentica_core.model_router) and bin/ronin-local route
-    classification/bulk work to a local Ollama server, falling back to paid
+    The model router (agentica_core.model_router) routes classification/bulk
+    work to a local Ollama server, falling back to paid
     cloud APIs on failure. That fallback is SILENT: a dead local tier surfaces
     only as higher cost and a collapsing Local_Routing_Share (which reads None,
     not 0, when there are no local records) -- never as an error. This probe
