@@ -7,7 +7,7 @@ script trims each kill-chain log to a bounded newest window and archives the
 trimmed rows under state/logs/rotated/ (already excluded from public export by
 the state/logs/* glob in bin/extract_public.py).
 
-Invoked nightly by bin/meditation_overnight.sh (launchd-registered). Rows are
+Run it by hand or from your own scheduler. Rows are
 appended chronologically by the producers, so retention works on line order:
 everything before the cutoff index is archived, everything after is kept. A
 leading '#' schema header line is always preserved in place.

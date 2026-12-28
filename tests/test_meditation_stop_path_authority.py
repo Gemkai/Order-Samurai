@@ -14,12 +14,13 @@ really did halt on state/MEDITATION_STOP while `bin/ronin status` reported "no
 MEDITATION_STOP" and `bin/ronin arm` rm'd a nonexistent repo-root path — meaning
 the documented way to clear the halt could not clear it.
 
-Two layers here, because the two heavy consumers cannot be cheaply executed:
+The daemon and the overnight runner have since been removed; bin/ronin remains.
+Two layers here:
   1. behavioral — actually run `bin/ronin status` against a temp repo and prove
      it reads state/ and does NOT read the repo root.
   2. static — assert no consumer references a non-state MEDITATION_STOP path.
 
-The static layer is what stops silent re-divergence in the scripts we can't run.
+The static layer is what stops silent re-divergence.
 """
 from __future__ import annotations
 
@@ -32,8 +33,6 @@ import pytest
 
 BIN = Path(__file__).resolve().parents[1] / "bin"
 RONIN = BIN / "ronin"
-DAEMON = BIN / "ronin-daemon.sh"
-OVERNIGHT = BIN / "meditation_overnight.sh"
 
 CANONICAL_RELATIVE = "state/MEDITATION_STOP"
 
@@ -41,7 +40,7 @@ CANONICAL_RELATIVE = "state/MEDITATION_STOP"
 # STATE_DIR, exactly like it already does for budget_ledger.json /
 # MEDITATION_STATE.json — MEDITATION_STOP was the lone state file that escaped
 # that convention, which is how it drifted.
-CONSUMERS = [RONIN, DAEMON, OVERNIGHT]
+CONSUMERS = [RONIN]
 
 
 def _strip_comments(text: str) -> list[str]:
@@ -107,7 +106,7 @@ def _make_repo(tmp_path: Path) -> Path:
     (repo / "bin").mkdir(parents=True)
     (repo / "state").mkdir()
     (repo / "artifacts").mkdir()
-    for src in (RONIN, DAEMON):
+    for src in (RONIN,):
         dst = repo / "bin" / src.name
         dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
         dst.chmod(0o755)

@@ -605,34 +605,3 @@ def test_gumroad_outage_reads_as_network_error(tmp_path, monkeypatch, fault):
     result = licensing.activate(FAKE_KEY, instance_name="macbook-dev")
     assert result["ok"] is False
     assert result["message"].startswith("network error"), result["message"]
-
-
-# --------------------------------------------------------------------------- #
-# 10. Pro entrypoints refuse to run on Free -- including when the gate lib is gone.
-# --------------------------------------------------------------------------- #
-
-@pytest.mark.parametrize("script", ["dojo_overnight.sh", "ronin-daemon.sh"])
-@pytest.mark.parametrize("with_lib", [True, False])
-def test_pro_entrypoints_exit_2_on_free(tmp_path, script, with_lib):
-    import shutil
-
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    shutil.copy2(ROOT / "bin" / script, bin_dir / script)
-    if with_lib:
-        shutil.copy2(LIB_PRO_GATE, bin_dir / "lib_pro_gate.sh")
-    env = dict(os.environ, SAMURAI_HOME=str(tmp_path / "home"))
-    res = subprocess.run(["bash", str(bin_dir / script)], capture_output=True, text=True,
-                         env=env, timeout=30)
-    assert res.returncode == 2, res.stderr
-
-
-def test_ronin_arm_refuses_on_free_without_launching(tmp_path):
-    env = dict(os.environ, SAMURAI_HOME=str(tmp_path))
-    pid_file = ROOT / "state" / "daemon.pid"
-    before = pid_file.read_text() if pid_file.exists() else None
-    res = subprocess.run(["bash", str(ROOT / "bin" / "ronin"), "arm"], capture_output=True,
-                         text=True, env=env, timeout=30)
-    assert res.returncode == 2, res.stdout + res.stderr
-    assert "Daemon armed" not in res.stdout
-    assert (pid_file.read_text() if pid_file.exists() else None) == before

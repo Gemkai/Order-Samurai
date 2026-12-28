@@ -9,8 +9,8 @@ last_updated: 2026-07-21
 ## What This Is
 
 A local-first governance and security layer for autonomous coding-agent fleets. It wraps
-agent runtimes (such as Claude Code) with fail-closed security hooks — prompt-injection
-interception, real-time secret scrubbing — and aggregates local telemetry into four
+agent runtimes (such as Claude Code) with security hooks (a guard that blocks known
+prompt-injection phrases, and a Claude Code secret detector that logs but does not redact) and aggregates local telemetry into four
 business-pillar metrics (SWORD / BOW / BRUSH / ARTS) served by a React dashboard. All
 state lives on this machine under `~/.samurai/`; analysis is local by default, with no product telemetry collected by Order Samurai.
 
@@ -25,9 +25,7 @@ The install's tier is a runtime fact of this machine, not a build variant:
   validates a key online (Gumroad), re-checks it at most daily until the first successful
   check after the 21-day refund window, then the entitlement settles and works offline
   perpetually; `samurai deactivate` reverts to Free.
-- On Free: `bin/dojo_overnight.sh` and `bin/ronin-daemon.sh` exit with code 2 and an
-  upgrade notice (shared gate: `bin/lib_pro_gate.sh`), and reflex remediation always
-  stages patches for human review in `state/pending_remediation_*.patch`, regardless of
+- On Free, reflex remediation always stages patches for human review in `state/pending_remediation_*.patch`, regardless of
   env vars.
 - On both tiers: patches require explicit human review and approval before application.
   Broad autonomous repair and `REFLEX_AUTO_APPLY` are retired; a Pro license does not

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -37,34 +38,6 @@ def _tier_for(model: str) -> str:
     if "haiku" in m:
         return "FAST"
     return "unknown"
-
-
-# Approximate prices per million tokens (input, output, cache_read).
-# Cache_write is not tracked in the transcript; cache_read at ~10% of input price.
-_PRICE_PER_M: dict[str, tuple[float, float, float]] = {
-    "opus":   (15.0, 75.0,  1.50),
-    "sonnet": ( 3.0, 15.0,  0.30),
-    "haiku":  ( 0.8,  4.0,  0.08),
-    "fable":  (12.0, 60.0,  1.20),
-}
-_DEFAULT_PRICE = _PRICE_PER_M["sonnet"]
-
-
-def _estimate_cost(model: str, tokens_in: int, tokens_out: int, cache_read: int) -> float:
-    """Estimate session cost in USD from token counts and known model pricing."""
-    m = (model or "").lower()
-    for key, prices in _PRICE_PER_M.items():
-        if key in m:
-            pin, pout, pcache = prices
-            break
-    else:
-        pin, pout, pcache = _DEFAULT_PRICE
-    return round(
-        tokens_in   / 1_000_000 * pin
-        + tokens_out  / 1_000_000 * pout
-        + cache_read  / 1_000_000 * pcache,
-        6,
-    )
 
 
 _SLOP = ["delve", "leverage", "seamless", "robust", "testament to", "it's worth noting",
@@ -112,21 +85,23 @@ def _skill_tier(skills_used: list[str]) -> str:
 
 def _empty() -> dict:
     return {"tokens_prompt": 0, "tokens_completion": 0, "cache_read_tokens": 0, "tool_calls": 0,
-            "turns": 0, "model": "", "tool_names": [], "skills_used": [], "slop_markers": 0,
+            "turns": 0, "total_cost": 0.0, "model": "", "tool_names": [], "skills_used": [], "slop_markers": 0,
             "output_words": 0, "frustration_signals": 0, "rework_turns": 0, "subagent_spawns": 0,
             "tool_failure_count": 0, "chain_depth": 0}
 
 
 def _parse_transcript(path: Path) -> dict:
     """Extract real signal from the session transcript. Returns zeros if unreadable."""
-    tp = tc = cache = tools = turns = slop = words = frust = rework = spawns = 0
+    from agentica_core.claude_cost import SessionUsage  # main() has set the import path
+    usage = SessionUsage()
+    tools = turns = slop = words = frust = rework = spawns = 0
     tool_fails = chain_depth = 0  # BOW-002, BRUSH-002
     model = ""
     tool_names: set[str] = set()
     skills: set[str] = set()
     timestamps: list[str] = []
     try:
-        for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        for line in path.read_text(encoding="utf-8", errors="ignore").split("\n"):
             line = line.strip()
             if not line:
                 continue
@@ -134,26 +109,26 @@ def _parse_transcript(path: Path) -> dict:
                 obj = json.loads(line)
             except ValueError:
                 continue
+            if not isinstance(obj, dict):
+                continue
             # Top-level timestamp on every transcript entry
             if ts := obj.get("timestamp"):
                 timestamps.append(str(ts))
             role = obj.get("type") or obj.get("role")
-            msg = obj.get("message") or {}
-            usage = msg.get("usage") or {}
-            if usage:
-                tp += int(usage.get("input_tokens") or 0)
-                tc += int(usage.get("output_tokens") or 0)
-                cache += int(usage.get("cache_read_input_tokens") or 0)
+            msg = obj.get("message")
+            msg = msg if isinstance(msg, dict) else {}
+            usage.add(msg)
             if msg.get("model"):
                 model = msg["model"]
-            if role == "assistant":
-                turns += 1
             content = msg.get("content")
             if role == "user":
                 utext = content if isinstance(content, str) else (
                     " ".join(b.get("text", "") for b in content
                              if isinstance(b, dict) and b.get("type") == "text")
                     if isinstance(content, list) else "")
+                prompt = bool(utext.strip()) or (isinstance(content, list) and any(
+                    isinstance(b, dict) and b.get("type") not in ("text", "tool_result") for b in content))
+                turns += prompt and not obj.get("isMeta")  # a tool result is not a prompt
                 low = utext.lower()
                 frust += any(p in low for p in _FRUST)
                 rework += any(p in low for p in _REWORK)
@@ -195,7 +170,8 @@ def _parse_transcript(path: Path) -> dict:
                         slop += sum(low.count(s) for s in _SLOP)
     except OSError:
         pass
-    return {"tokens_prompt": tp, "tokens_completion": tc, "cache_read_tokens": cache,
+    return {"tokens_prompt": usage.total("input_tokens"), "tokens_completion": usage.total("output_tokens"),
+            "cache_read_tokens": usage.total("cache_read_input_tokens"), "total_cost": usage.cost() or 0.0,
             "tool_calls": tools, "turns": turns, "model": model,
             "tool_names": sorted(tool_names), "skills_used": sorted(skills),
             "slop_markers": slop, "output_words": words,
@@ -207,30 +183,47 @@ def _parse_transcript(path: Path) -> dict:
             "session_end": max(timestamps) if timestamps else None}
 
 
-def _count_violations_in_window(log: Path, session_start: str | None, session_end: str | None) -> int:
-    """Count principle_violations.jsonl entries whose ts falls within the session window.
-    Conservative: if window unknown, returns 0 rather than over-counting."""
-    if not log.exists() or not session_start or not session_end:
-        return 0
-    count = 0
+def _refresh_payload() -> None:
+    """Not in a git checkout, where the payload is a tracked file. No history row: one for each
+    session end would distort the trends."""
+    if (_governance_dir() / ".git").exists():
+        return
+    from datetime import datetime, timezone
+    from agentica_core import aggregate as _agg
+    pub = _governance_dir() / "dashboard-ui" / "public" / "wid_payload.json"
+    payload = _agg.aggregate(timestamp=datetime.now(timezone.utc).isoformat(), write_history=False)
+    # Only the full refresh works these two out; keep its last values.
     try:
-        for line in log.read_text(encoding="utf-8", errors="ignore").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                entry = json.loads(line)
-            except ValueError:
-                continue
-            ts = str(entry.get("ts") or "")
-            if ts and session_start <= ts <= session_end:
-                count += 1
-    except OSError:
-        pass
-    return count
+        old = json.loads(pub.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        old = {}
+    if "version" in old:
+        payload["version"] = old["version"]
+    stuck = (old.get("remediation_efficacy") or {}).get("stuck_remediations")
+    if stuck is not None:
+        payload["remediation_efficacy"] = {**(payload.get("remediation_efficacy") or {}), "stuck_remediations": stuck}
+    _agg.write_payload(payload)
+    if pub.parent.exists():
+        tmp = pub.with_suffix(".json.tmp")
+        tmp.write_bytes(_agg.default_payload_path().read_bytes())
+        os.replace(tmp, pub)
+
+
+def _refresh() -> None:
+    try:
+        _refresh_payload()
+    except ImportError:
+        # bin/install.sh puts the report packages here when the system Python refuses them.
+        venv = Path(os.environ.get("SAMURAI_HOME") or Path.home() / ".samurai") / "venv/bin/python"
+        if venv.is_file() and "--refresh" not in sys.argv:
+            subprocess.run([str(venv), __file__, "--refresh"], stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
 
 
 def main() -> int:
+    if "--refresh" in sys.argv:
+        sys.path.insert(0, str(_governance_dir()))
+        _refresh()
+        return 0
     try:
         payload = json.loads(sys.stdin.read() or "{}")
     except ValueError:
@@ -249,12 +242,6 @@ def main() -> int:
             if p.exists():
                 t = _parse_transcript(p)
 
-        # Count CLAUDE.md principle violations that fired during this session window
-        violations_log = Path.home() / ".claude" / "data" / "principle_violations.jsonl"
-        rule_violations = _count_violations_in_window(
-            violations_log, t.get("session_start"), t.get("session_end")
-        )
-
         tool_names_list = t["tool_names"] or []
         emit(
             "claude", task_name="session",
@@ -271,26 +258,12 @@ def main() -> int:
             slop_markers=t["slop_markers"], output_words=t["output_words"],
             frustration_signals=t["frustration_signals"], rework_turns=t["rework_turns"],
             subagent_spawns=t["subagent_spawns"],
-            rule_violations=rule_violations or None,
-            total_cost=_estimate_cost(
-                t["model"] or "",
-                t["tokens_prompt"] or 0,
-                t["tokens_completion"] or 0,
-                t["cache_read_tokens"] or 0,
-            ),
+            turns=t["turns"], total_cost=t["total_cost"],
             status="success",
         )
-        # SessionEnd recompute cadence: rebuild the dashboard payload now that this session's
-        # record is in, snapshot history, and refresh the dashboard's served copy. Best-effort.
+        # Rebuild the dashboard's data now that this session's record is in. Best effort.
         try:
-            import shutil
-            from datetime import datetime, timezone
-            from agentica_core import aggregate as _agg
-            payload = _agg.aggregate(timestamp=datetime.now(timezone.utc).isoformat(), write_history=True)
-            _agg.write_payload(payload)
-            pub = _governance_dir() / "dashboard-ui" / "public" / "wid_payload.json"
-            if pub.parent.exists():
-                shutil.copyfile(_agg.default_payload_path(), pub)
+            _refresh()
         except Exception:
             pass
     except Exception:

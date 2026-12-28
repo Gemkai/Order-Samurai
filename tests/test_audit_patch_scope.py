@@ -234,7 +234,7 @@ def test_rejects_edit_to_any_bin_script_not_just_the_three_named():
     failing (lowering them was the explicitly-rejected shortcut in the
     remediation-first-live-fire goal), and hitl_alerts.py IS the human escalation path.
     An agent able to edit either could suppress its own alarm."""
-    for name in ("wiki_link.py", "hitl_alerts.py", "samurai", "meditation_overnight.sh",
+    for name in ("wiki_link.py", "hitl_alerts.py", "samurai", "meditation_preflight.py",
                  "policy_enforcement_audit.py"):
         p = f"Governance/Order Samurai/bin/{name}"
         fails = arp.check_path_scope(_edit(p))

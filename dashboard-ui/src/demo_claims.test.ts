@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
@@ -6,7 +6,6 @@ import { HARNESS_CONFIG } from "@/App"
 
 const read = (rel: string) => readFileSync(resolve(__dirname, rel), "utf8")
 const app = read("App.tsx")
-const landing = read("components/LandingPage.tsx")
 
 describe("hosted demo claims", () => {
   it("header strip lists only telemetry platforms the aggregator can count", () => {
@@ -18,16 +17,15 @@ describe("hosted demo claims", () => {
   it("does not tease Pro views that do not ship", () => {
     for (const banned of ["NIST AI RMF", "OWASP", "EU AI Act", "FLEET AGGREGATION", "chain severed", "threshold_recalibrate", "ProLockedPanels", "REPAIR REVIEW"]) {
       expect(app).not.toContain(banned)
-      expect(landing).not.toContain(banned)
     }
   })
 
   it("never labels synthetic sample figures as measured", () => {
     expect(app).not.toMatch(/\(MEASURED\)/)
-    expect(landing).not.toMatch(/^\s*MEASURED\s*$/m)
   })
 
-  it("keeps the demo out of the in-app marketing page", () => {
-    expect(app).toContain('if (!isDemo) setMode("landing")')
+  it("ships no in-app marketing page, whose sample figures read as this machine's results", () => {
+    expect(existsSync(resolve(__dirname, "components/LandingPage.tsx"))).toBe(false)
+    expect(app).not.toMatch(/landing/i)
   })
 })

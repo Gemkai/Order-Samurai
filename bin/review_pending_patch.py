@@ -44,13 +44,13 @@ STATE_DIR = _ROOT / "state"
 PATCH_GLOB = "pending_remediation_*.patch"        # must match reflex-engine.ts patchIdSlug naming
 ARCHIVE_APPLIED = STATE_DIR / "patch_archive" / "applied"
 ARCHIVE_REJECTED = STATE_DIR / "patch_archive" / "rejected"
-# Patches are generated against the AgenticaOS superproject (the reflex worktree's repo),
-# so git apply must run from there, not from Order Samurai/.
-REPO_ROOT = Path(os.environ.get("AGENTICA_REPO_ROOT", str(_ROOT.parents[1])))
-# Parent of Order Samurai/ — sys.path prefix to import agentica_core, mirroring how
-# reflex-engine.ts's HITL_ENQUEUE_PY resolves the same package to WRITE the queue item
-# this file needs to resolve.
-GOVERNANCE_ROOT = _ROOT.parent
+# sys.path prefix to import agentica_core, the package that writes the queue item this file
+# needs to resolve: inside the product root as shipped, beside it in the older layout.
+_SHIPPED = (_ROOT / "agentica_core" / "bushido_engine.py").is_file()
+GOVERNANCE_ROOT = _ROOT if _SHIPPED else _ROOT.parent
+# Patches are generated from the top of the git repo that holds the product, so git apply
+# must run there: the product root as shipped, two folders up in the older layout.
+REPO_ROOT = Path(os.environ.get("AGENTICA_REPO_ROOT") or (_ROOT if _SHIPPED else _ROOT.parents[1]))
 GIT_TIMEOUT = 60           # every external call gets a timeout (Release It! rule)
 # Matches the filename token, not "patch=<rest of the string>": the patch's absolute
 # path embeds ".../Order Samurai/state/..." — a directory name WITH a space — so a
@@ -135,26 +135,49 @@ def _find_reflex_patch_queue_id(patch_name: str) -> str | None:
     return None
 
 
-def _resolve_queue_item(queue_id: str | None, outcome: str) -> None:
+def _resolve_queue_item(queue_id: str | None, patch_name: str, outcome: str) -> None:
     """Close the loop on the matching hitl_queue.json item — an applied/rejected patch
     must stop reporting as a pending approval indefinitely. Uses the same writer
     (agentica_core.bushido_engine) reflex-engine.ts uses to create the item, not a
     second hand-rolled queue mutator. Never raises: a delivery/import problem here must
     not undo or fail an apply/reject whose file-level effect already landed.
+
+    A patch without a queue item still gets its review-ledger row, under its file name.
     """
-    if queue_id is None:
-        return
     try:
         if str(GOVERNANCE_ROOT) not in sys.path:
             sys.path.insert(0, str(GOVERNANCE_ROOT))
-        from agentica_core.bushido_engine import mark_complete, review_hitl
-        if outcome == "apply":
-            mark_complete(queue_id, _ROOT, failed=False)
-        else:
-            review_hitl(queue_id, _ROOT, "reject", reason="rejected via review_pending_patch.py")
+        from agentica_core.bushido_engine import _chain_review, mark_complete, review_hitl
+        # Both go through review_hitl, which writes the review ledger. Approving does not
+        # start a run: only items from source 'reflex' are pushed, and these are 'reflex_patch'.
+        action, verb = ("approve", "applied") if outcome == "apply" else ("reject", "rejected")
+        reason = f"{verb} via review_pending_patch.py"
+        if queue_id is None:
+            item = {"id": patch_name, "source": "reflex_patch", "status": verb}
+            if not _chain_review(item, action, reason, _ROOT):
+                print(f"review_pending_patch: {patch_name} was not recorded in the review log", file=sys.stderr)
+            return
+        settled = review_hitl(queue_id, _ROOT, action, reason=reason)
+        if settled and outcome == "apply":
+            settled = mark_complete(queue_id, _ROOT, failed=False)
+        if not settled:
+            print(f"review_pending_patch: hitl_queue item {queue_id} was not updated", file=sys.stderr)
     except Exception as exc:  # noqa: BLE001 — see docstring: must never fail the caller
-        print(f"review_pending_patch: could not resolve hitl_queue item {queue_id}: {exc}",
+        print(f"review_pending_patch: could not resolve hitl_queue item {queue_id or patch_name}: {exc}",
               file=sys.stderr)
+
+
+def _review_log_writable() -> bool:
+    """Checked before anything changes: a reviewed patch moves to the archive, so a decision
+    that could not be recorded could not be repeated either."""
+    log = STATE_DIR / "review_ledger.jsonl"
+    # The folders too: the patch moves from one to the other, and the log's lock file is there.
+    folders = [STATE_DIR, *(d for d in (ARCHIVE_APPLIED.parent, ARCHIVE_APPLIED, ARCHIVE_REJECTED) if d.exists())]
+    ok = all(os.access(d, os.W_OK) for d in folders) and (
+        not os.path.lexists(log) or (log.is_file() and os.access(log, os.W_OK)))
+    if not ok:
+        print(f"review_pending_patch: cannot write the review log {log} or the patch archive beside it; nothing was changed", file=sys.stderr)
+    return ok
 
 
 def do_list() -> int:
@@ -174,12 +197,15 @@ def do_show(name: str) -> int:
 
 def do_apply(name: str) -> int:
     patch = _resolve(name)
+    if not _review_log_writable():
+        return 1
     # Looked up before the patch moves, so a match is possible either way this ends.
     queue_id = _find_reflex_patch_queue_id(patch.name)
     # Anti-pattern #1: confirm the target is a git repo before piping git at it.
-    probe = _git("rev-parse", "--git-dir")
-    if probe.returncode != 0:
-        print(f"review_pending_patch: {REPO_ROOT} is not a git repo: "
+    # It must be the top of the repo: below it, git apply skips every path and still exits 0.
+    probe = _git("rev-parse", "--show-toplevel")
+    if probe.returncode != 0 or Path(probe.stdout.rstrip("\n")).resolve() != REPO_ROOT.resolve():
+        print(f"review_pending_patch: {REPO_ROOT} is not a git repo of its own: "
               f"{probe.stderr.strip()[:200]}", file=sys.stderr)
         return 1
     out = _git("apply", "--verbose", str(patch))
@@ -190,7 +216,7 @@ def do_apply(name: str) -> int:
               f"{out.stderr.strip()[:500]}", file=sys.stderr)
         return 1
     dest = _archive(patch, ARCHIVE_APPLIED)
-    _resolve_queue_item(queue_id, "apply")
+    _resolve_queue_item(queue_id, patch.name, "apply")
     print(f"applied {patch.name} to {REPO_ROOT}")
     print(f"archived → {dest}")
     print("review the working tree and commit yourself (git diff / git commit) — this tool never commits.")
@@ -199,9 +225,11 @@ def do_apply(name: str) -> int:
 
 def do_reject(name: str) -> int:
     patch = _resolve(name)
+    if not _review_log_writable():
+        return 1
     queue_id = _find_reflex_patch_queue_id(patch.name)
     dest = _archive(patch, ARCHIVE_REJECTED)
-    _resolve_queue_item(queue_id, "reject")
+    _resolve_queue_item(queue_id, patch.name, "reject")
     print(f"rejected {patch.name} (repo untouched)")
     print(f"archived → {dest}")
     return 0

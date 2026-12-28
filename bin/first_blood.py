@@ -30,6 +30,7 @@ for _dir in (_GOV, _ROOT):
         sys.path.insert(0, str(_dir))
 
 from agentica_core.emit import build_record  # noqa: E402  — canonical record shape, reused not reimplemented
+from agentica_core.claude_cost import SessionUsage  # noqa: E402
 from agentica_core.aggregate import (  # noqa: E402  — SAME reducers the live dashboard grades Brush with
     r_cost_per_task,
     r_token_density,
@@ -42,23 +43,7 @@ from agentica_core.aggregate import (  # noqa: E402  — SAME reducers the live 
 _HARNESS = runpy.run_path(str(_THIS.with_name("samurai")))
 HARNESS_LABELS = _HARNESS["HARNESS_LABELS"]
 
-# Model-family keyword -> (tier label, estimated USD per-million-token pricing). One
-# shared table for both tier classification and pricing (CLAUDE.md Principle #7: DRY
-# at the knowledge level) — two separate keyword lists previously let "mythos" get
-# tagged PREMIUM by _tier_for() while _price_for() had no matching entry and silently
-# fell through to the STANDARD/sonnet rate, undercutting the spend-spike signal for
-# exactly the tier this tool most needs to catch. Always labelled ESTIMATED in the
-# report — never a substitute for your actual invoice. Mirrors the estimation approach
-# the SessionEnd emitter (scripts/agentica_emit.py) already uses, so a user who later
-# wires the live hook sees consistent numbers, not a second cost formula.
-_MODEL_FAMILIES: dict[str, tuple[str, tuple[float, float, float]]] = {
-    "opus": ("PREMIUM", (15.0, 75.0, 1.50)),
-    "fable": ("PREMIUM", (12.0, 60.0, 1.20)),
-    "mythos": ("PREMIUM", (15.0, 75.0, 1.50)),  # no public list price yet — opus-tier estimate
-    "sonnet": ("STANDARD", (3.0, 15.0, 0.30)),
-    "haiku": ("FAST", (0.8, 4.0, 0.08)),
-}
-_DEFAULT_PRICE = _MODEL_FAMILIES["sonnet"][1]
+_TIERS = {"opus": "PREMIUM", "fable": "PREMIUM", "mythos": "PREMIUM", "sonnet": "STANDARD", "haiku": "FAST"}
 
 # Sessions at/above this estimated cost are flagged as a spend-spike signal — the literal
 # $6,000-overnight failure mode Order Samurai exists to catch. This is one honest, measured
@@ -69,36 +54,10 @@ _SPIKE_THRESHOLD_USD = 5.0
 
 def _tier_for(model: str) -> str:
     m = (model or "").lower()
-    for key, (tier, _price) in _MODEL_FAMILIES.items():
+    for key, tier in _TIERS.items():
         if key in m:
             return tier
     return "unknown"
-
-
-def _price_for(model: str) -> tuple[float, float, float] | None:
-    m = (model or "").lower()
-    # Preserve legacy unknown Claude transcript pricing, but never assign it to
-    # an explicitly different provider/model family. Codex never calls this path.
-    if re.match(r"^(?:openai/|google/|gpt-|codex(?:-|$)|o\d(?:-|$)|chatgpt-|gemini|gemma|llama|"
-                r"meta-llama/|mistral|mixtral|qwen|deepseek|grok|x-ai/|command-r)", m):
-        return None
-    for key, (_tier, price) in _MODEL_FAMILIES.items():
-        if key in m:
-            return price
-    return _DEFAULT_PRICE
-
-
-def estimate_cost(model: str, tokens_in: int, tokens_out: int, cache_read: int) -> float | None:
-    prices = _price_for(model)
-    if prices is None:
-        return None
-    p_in, p_out, p_cache = prices
-    return round(
-        tokens_in / 1_000_000 * p_in
-        + tokens_out / 1_000_000 * p_out
-        + cache_read / 1_000_000 * p_cache,
-        4,
-    )
 
 
 def _project_from_dir(dirname: str) -> str:
@@ -116,11 +75,11 @@ def _project_from_dir(dirname: str) -> str:
     return dirname.rsplit("-", 1)[-1] or "unknown"
 
 
-def parse_transcript(path: Path) -> dict | None:
+def parse_transcript(path: Path, seen: dict | None = None) -> dict | None:
     """Read one Claude Code session transcript (JSONL) and return a canonical-record-shaped
     dict, or None if the file has no assistant turns (a stub, not a session). A malformed
     line is skipped, never the whole session — a bad line must not lose a real one."""
-    tokens_in = tokens_out = cache_read = 0
+    usage = SessionUsage(seen)
     model = ""
     last_ts: str | None = None
     turns = tool_calls = 0
@@ -136,25 +95,20 @@ def parse_transcript(path: Path) -> dict | None:
             if not isinstance(rec, dict) or rec.get("type") != "assistant":
                 continue
             turns += 1
-            msg = rec.get("message") or {}
+            msg = rec.get("message")
+            msg = msg if isinstance(msg, dict) else {}
             content = msg.get("content") or []
             if isinstance(content, list):
                 tool_calls += sum(isinstance(item, dict) and item.get("type") == "tool_use"
                                   for item in content)
-            usage = msg.get("usage") or {}
-            # cache_creation_input_tokens (prompt-cache writes) is deliberately excluded here,
-            # matching the SessionEnd emitter (scripts/agentica_emit.py) this tool mirrors --
-            # folding it into tokens_in double-counted cache writes at the full input rate.
-            tokens_in += int(usage.get("input_tokens") or 0)
-            tokens_out += int(usage.get("output_tokens") or 0)
-            cache_read += int(usage.get("cache_read_input_tokens") or 0)
+            usage.add(msg)
             model = msg.get("model") or model
             ts = rec.get("timestamp")
             if ts:
                 last_ts = ts
     if turns == 0:
         return None
-    cost = estimate_cost(model, tokens_in, tokens_out, cache_read)
+    cost = usage.cost()
     project = _project_from_dir(path.parent.name)
     record = build_record(
         "claude",
@@ -164,9 +118,9 @@ def parse_transcript(path: Path) -> dict | None:
         session_id=path.stem,
         model=model or None,
         model_tier=_tier_for(model),
-        tokens_prompt=tokens_in,
-        tokens_completion=tokens_out,
-        cache_read_tokens=cache_read or None,
+        tokens_prompt=usage.total("input_tokens"),
+        tokens_completion=usage.total("output_tokens"),
+        cache_read_tokens=usage.total("cache_read_input_tokens") or None,
         total_cost=cost or 0.0,
         tool_calls=tool_calls,
     )
@@ -178,11 +132,12 @@ def scan_logs(logs_dir: Path) -> list[dict]:
     """Read-only scan of every transcript under logs_dir/*/*.jsonl. Never raises on a
     missing or unreadable directory — an absent log dir is an honest zero-session report."""
     records: list[dict] = []
+    seen: dict = {}
     if not logs_dir.exists():
         return records
     for path in sorted(logs_dir.glob("*/*.jsonl")):
         try:
-            rec = parse_transcript(path)
+            rec = parse_transcript(path, seen)
         except OSError:
             continue
         if rec is not None:

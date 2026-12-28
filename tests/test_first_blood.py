@@ -19,11 +19,10 @@ for _p in (REPO_ROOT, GOV_ROOT):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from agentica_core.claude_cost import price_for, request_cost
 from bin.first_blood import (  # type: ignore[import-not-found]
-    _price_for,
     _tier_for,
     build_report,
-    estimate_cost,
     parse_transcript,
     scan_logs,
 )
@@ -59,33 +58,31 @@ def _record(*, total_cost=1.0, tokens_prompt=1000, tokens_completion=500, sessio
 
 
 # ---------------------------------------------------------------------------
-# estimate_cost
+# claude_cost: the price list `samurai audit` and the session recorder share
 # ---------------------------------------------------------------------------
 
-class EstimateCost(unittest.TestCase):
+def _usage(tokens_in=0, tokens_out=0):
+    return {"input_tokens": tokens_in, "output_tokens": tokens_out}
+
+
+class RequestCost(unittest.TestCase):
     def test_sonnet_pricing_is_nonzero_for_real_usage(self):
-        cost = estimate_cost("claude-sonnet-4", 1_000_000, 1_000_000, 0)
+        cost = request_cost("claude-sonnet-4", _usage(1_000_000, 1_000_000))
         self.assertAlmostEqual(cost, 3.0 + 15.0, places=2)
 
-    def test_unknown_model_falls_back_to_sonnet_price(self):
-        self.assertEqual(estimate_cost("mystery-model", 1_000_000, 0, 0), estimate_cost("claude-sonnet-4", 1_000_000, 0, 0))
+    def test_unknown_model_falls_back_to_a_sonnet_price(self):
+        sonnets = [price_for(f"claude-sonnet-{v}") for v in ("5-5", "5", "4-6")]
+        self.assertIn(price_for("mystery-model"), sonnets)
 
     def test_zero_usage_is_zero_cost(self):
-        self.assertEqual(estimate_cost("claude-opus-4", 0, 0, 0), 0.0)
+        self.assertEqual(request_cost("claude-opus-4", _usage()), 0.0)
 
     def test_premium_tier_model_does_not_silently_price_at_standard_rate(self):
-        # _tier_for() classifies any "mythos" model as PREMIUM (same bracket as
-        # opus/fable), but _price_for() used a separate keyword list that had no
-        # "mythos" entry, so it fell through to the STANDARD/sonnet default --
-        # an internal contradiction between the tier label and the price used to
-        # compute the very spend-spike signal this tool exists to catch.
+        # A "mythos" model is graded PREMIUM; pricing it as Sonnet would hide the spend
+        # spike this tool exists to catch.
         model = "claude-mythos-preview"
         self.assertEqual(_tier_for(model), "PREMIUM")
-        self.assertNotEqual(
-            _price_for(model),
-            _price_for("claude-sonnet-4"),
-            "a model _tier_for() grades PREMIUM must not price at the STANDARD/sonnet rate",
-        )
+        self.assertNotIn(price_for(model), [price_for(f"claude-sonnet-{v}") for v in ("5-5", "5", "4-6")])
 
 
 # ---------------------------------------------------------------------------

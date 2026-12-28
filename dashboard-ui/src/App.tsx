@@ -21,7 +21,6 @@ import { useDojo, type DojoProps } from "@/hooks/useDojo"
 import { UpdateBanner } from "@/components/UpdateBanner"
 import { fetchVersionStatus, resolveVersionStatus } from "@/lib/version"
 import { IconTorii, IconShuriken, IconKatana, IconFan, IconArmor, IconYinYang } from "@/components/SamuraiIcons"
-import { LandingPage } from "@/components/LandingPage"
 import { ReportsLog } from "@/components/ReportsLog"
 import { isReportLocked, loadReportHtml, loadReportIndex, type ReportEntry } from "@/lib/reports"
 
@@ -567,17 +566,6 @@ function MetricModal({ metric, color, contributions, scopeLabel, onClose, dojoPr
 let versionRequest: Promise<VersionStatus | undefined> | undefined
 
 export default function App() {
-  const [mode, setMode] = useState<"landing" | "dashboard">(() => {
-    if (typeof window !== "undefined") {
-      const q = window.location.search.toLowerCase()
-      const h = window.location.hash.toLowerCase()
-      const p = window.location.pathname.toLowerCase()
-      if (q.includes("landing") || h.includes("landing") || p.includes("landing")) {
-        return "landing"
-      }
-    }
-    return "dashboard"
-  })
   const [loaded, setPayload] = useState<WIDPayload | null>(null)
   const [demoPro, setDemoPro] = useState(false)
   const [liveVersion, setLiveVersion] = useState<VersionStatus>()
@@ -620,10 +608,6 @@ export default function App() {
     }, 4000)
     return () => clearTimeout(t)
   }, [dojoProps.execStatus])
-
-  if (mode === "landing") {
-    return <LandingPage onOpenDashboard={() => setMode("dashboard")} />
-  }
 
   if (err) return <div className="mono" style={{ color: "var(--sword)", padding: 40 }}>Failed to load wid_payload.json: {err}</div>
   if (!payload) return (
@@ -826,7 +810,7 @@ export default function App() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
           >
-            {view === "overview" && <Overview payload={payload} onSelect={setView} reflexProps={reflexProps} onUnlock={() => { if (!isDemo) setMode("landing") }} />}
+            {view === "overview" && <Overview payload={payload} onSelect={setView} reflexProps={reflexProps} />}
             {view === "reports" && <Reports payload={payload} />}
             {view !== "overview" && view !== "reports" && (
               <PillarPage payload={payload} pk={view} reflexProps={reflexProps} onSelectMetric={setSelected} dojoProps={isDemo ? undefined : dojoProps} />
@@ -847,7 +831,7 @@ export default function App() {
 }
 
 // ── Overview page ─────────────────────────────────────────────────────────────
-function Overview({ payload, onSelect, reflexProps, onUnlock }: { payload: WIDPayload; onSelect: (v: View) => void; reflexProps: ReflexProps; onUnlock: () => void }) {
+function Overview({ payload, onSelect, reflexProps }: { payload: WIDPayload; onSelect: (v: View) => void; reflexProps: ReflexProps }) {
   const isPro = isProEntitled(payload)
   const scores = scoreMap(payload, "window")
 
@@ -894,8 +878,8 @@ function Overview({ payload, onSelect, reflexProps, onUnlock }: { payload: WIDPa
         </div>
       ) : (
         <p className="pro-line">
-          Repair and Dojo history is part of Pro.{" "}
-          <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer" onClick={onUnlock}>Get Pro for $199, one time</a>
+          Repair history is part of Pro.{" "}
+          <a href="https://jemakaib1.gumroad.com/l/sqwomh" target="_blank" rel="noopener noreferrer">Get Pro for $199, one time</a>
         </p>
       )}
 

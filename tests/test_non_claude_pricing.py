@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from bin.first_blood import build_report, estimate_cost, parse_transcript
+from agentica_core.claude_cost import request_cost
+from bin.first_blood import build_report, parse_transcript
 
 
 @pytest.mark.parametrize("model", ["gpt-6-astra", "gemini-3", "openai/gpt-6-sol", "codex-mini-latest"])
@@ -17,10 +18,10 @@ def test_non_claude_models_have_no_price_or_spend_spike(tmp_path, model):
     assert record is not None
     report = build_report([record])
     assert {
-        "estimate": estimate_cost(model, 1_000_000, 1_000_000, 0),
+        "estimate": request_cost(model, {"input_tokens": 1_000_000, "output_tokens": 1_000_000}),
         "record_cost": record["total_cost"],
         "report_cost": report["total_cost"],
         "spikes": report["spend_spikes"],
     } == {"estimate": None, "record_cost": None, "report_cost": None, "spikes": []}
     assert report["sessions_scanned"] == 1
-    assert estimate_cost("mystery-model", 1_000_000, 0, 0) == 3.0
+    assert request_cost("mystery-model", {"input_tokens": 1_000_000}) > 0

@@ -49,16 +49,12 @@ One agent-driven remediation run over pillar metrics.
 ### Sensei cycle — improves TRUST
 The 6-hourly verification loop.
 - **Entry:** `/sensei-cycle`; read-only `ronin-<pillar>` scouts (Haiku) + `rival` (Fable, Opus
-  fallback). Scheduled by `com.agentica.sensei-cycle` (macOS) / `register_sensei_task.ps1` (Win).
+  fallback). Scheduled by `com.agentica.sensei-cycle` (macOS).
 - **Changes:** nothing in the repo — it refutes phantom findings, audits `improved:true` claims,
   and posts verdicts to the reflex engine (gate 7b: a REFUTED verdict silences a reflex for 24h).
 
-### Keiko — improves the IMPROVERS
-The overnight training window: a batch OF meditation cycles.
-- **Entry:** `bin/meditation_overnight.sh` — repeats meditation cycles under a daily budget with a
-  flat-cycle early stop (`keiko_improvement.py`).
-- **Changes:** this is where batch skill/agent upgrades belong — the skill-improvement cycle
-  (below) runs INSIDE keiko, not in the real-time reflex path.
+### Keiko — retired
+The overnight batch of meditation cycles, its budget and its background daemon were removed after v2.5.2.
 
 > **Do not repoint "meditation" at agent-improvement.** Every existing artifact (meditation-api,
 > `MEDITATION_STATE.json`, `meditation_cycle.md`) already means *system remediation*, and keiko is
@@ -75,13 +71,8 @@ reflex engine collects for free.
    the `skill` handed it, the `command`, and the graded `improved` outcome + `files_changed`.
    (`api/src/reflex-engine.ts` `_appendExecLog`.) Nothing is edited; cases just pile up.
 
-2. **Scan / propose (front half, deterministic — BUILT).** Once per keiko,
-   `bin/skill_improvement_scan.py` groups the corpus by skill and flags improvement candidates —
-   skills with ≥ `min_cases` (default 5) whose improved-rate ≤ `max_rate` (default 0.5), i.e. that
-   keep failing *even when handed a correct diagnosis*. Writes
-   `state/skill_improvement_candidates.json` with the failing cases' diagnoses attached as eval
-   material. Pure arithmetic, no LLM, no-op on an empty corpus. Tested:
-   `tests/test_skill_improvement_scan.py`.
+2. **Scan / propose (removed).** The nightly script that read the corpus was removed with the
+   Nightly Dojo. The cases still accumulate; nothing reads them yet.
 
 3. **Revise + replay + ship (back half, LLM — NOT YET BUILT).** For a top candidate, generate a
    skill revision (skill-optimizer), replay it against the candidate's corpus cases, and ship ONLY

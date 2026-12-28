@@ -204,7 +204,7 @@ export const PILLARS: PillarMeta[] = [
     headlineDesc: "Agent developer hours returned via automated workflows & unattended runs this week." },
   { key: "sword", label: "Sword", category: "Security",     glyph: "🗡️", accent: "var(--sword)", headline: "Kill_Chains_Disrupted",
     headlineLabel: "Kill Chains Disrupted",
-    headlineDesc: "Distinct ATT&CK attack paths & prompt injection kill chains neutralized by fail-closed security hooks." },
+    headlineDesc: "Distinct attack paths the security hooks recorded: known prompt-injection phrases they blocked, and secrets they logged." },
   { key: "brush", label: "Brush", category: "Architecture", glyph: "🌸", accent: "var(--brush)", headline: "Estimated_Cost_Savings",
     headlineLabel: "Cost Savings",
     headlineDesc: "USD saved this week via token optimization, local model routing, and runaway spend prevention." },

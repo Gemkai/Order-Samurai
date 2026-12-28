@@ -42,11 +42,40 @@ offer_audit() {
   esac
 }
 
+# The package's own installer moves the sample dashboard data aside, adds the report
+# dependencies and writes the first real report. Protection does not need any of it, so it
+# runs after the guards are registered, and a failure here never stops the install. </dev/null: stdin may be this script. The license
+# key stays with `samurai install`, which is the only step that needs it.
+install_package() {
+  local package="$1" live="$1/dashboard-ui/public/wid_payload.json" saved=""
+  [ -f "${package}/bin/install.sh" ] || return 0
+  # It moves the current payload aside before it rebuilds it. Keep the user's last one in
+  # case the rebuild fails. Only a real payload has a "license" entry; the samples do not.
+  if [ -f "${live}" ] && python3 -c 'import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    sys.exit(0 if "license" in json.load(f) else 1)' "${live}" 2>/dev/null; then
+    saved="$(mktemp)" && cp "${live}" "${saved}" || saved=""
+  fi
+  env -u SAMURAI_LICENSE_KEY bash "${package}/bin/install.sh" </dev/null || \
+    echo "  [!] Report dependencies were not installed; protection still works. Retry: bash \"${package}/bin/install.sh\""
+  if [ -n "${saved}" ]; then
+    # Through a temporary name, so a full disk cannot leave half a file in the live path.
+    if [ -e "${live}" ] || { cp "${saved}" "${live}.tmp" && mv -f "${live}.tmp" "${live}"; }; then
+      rm -f "${saved}"
+    else
+      rm -f "${live}.tmp"
+      echo "  [!] Your earlier dashboard data could not be put back. It is saved at ${saved}"
+    fi
+  fi
+}
+
 if [ -n "${SCRIPT_DIR}" ] && [ -f "${SAMURAI_BIN}" ]; then
   echo "⚔️  Order Samurai Local Installer"
   echo "--------------------------------------------------------"
   chmod +x "${SAMURAI_BIN}"
-  python3 "${SAMURAI_BIN}" install </dev/null
+  # install_package refreshes the dashboard once its packages are there.
+  SAMURAI_DEFER_REFRESH=1 python3 "${SAMURAI_BIN}" install </dev/null
+  install_package "${SCRIPT_DIR}"
   python3 "${SAMURAI_BIN}" doctor </dev/null
   offer_audit "${SAMURAI_BIN}"
   echo "--------------------------------------------------------"
@@ -119,7 +148,9 @@ PYCHECK
   # seed atomically without replacing a file (or symlink) created by a running writer.
   # Policy data, such as kill_chain_taxonomy.json, still updates with the code.
   RUNTIME_STATE=(state/budget_ledger.json state/vibe_alignment.json state/calibration_coefficients.json)
-  unzip -q -o "${TMP_DIR}/order-samurai-core.zip" -d "${TARGET_DIR}" -x "${RUNTIME_STATE[@]}"
+  # The sample dashboard data never lands in the live path: it would replace the user's own.
+  PAYLOAD="dashboard-ui/public/wid_payload.json"
+  unzip -q -o "${TMP_DIR}/order-samurai-core.zip" -d "${TARGET_DIR}" -x "${RUNTIME_STATE[@]}" "${PAYLOAD}"
   python3 - "${TMP_DIR}/order-samurai-core.zip" "${TARGET_DIR}" "${RUNTIME_STATE[@]}" <<'PYSEED'
 import os
 from pathlib import Path
@@ -158,7 +189,9 @@ PYSEED
 
   chmod +x "${TARGET_DIR}/bin/samurai"
   # </dev/null: under curl | bash stdin is this script; the key prompt reads /dev/tty.
-  python3 "${TARGET_DIR}/bin/samurai" install </dev/null
+  # install_package refreshes the dashboard once its packages are there.
+  SAMURAI_DEFER_REFRESH=1 python3 "${TARGET_DIR}/bin/samurai" install </dev/null
+  install_package "${TARGET_DIR}"
   python3 "${TARGET_DIR}/bin/samurai" doctor </dev/null
   offer_audit "${TARGET_DIR}/bin/samurai"
   echo "--------------------------------------------------------"

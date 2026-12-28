@@ -1,7 +1,7 @@
 # Onboarding — Order Samurai
 
 Order Samurai has two tiers. **Free** includes the core local checks and dashboard.
-**Pro** ($199 lifetime) adds scheduled checks and extended review tools. This guide covers onboarding for
+**Pro** ($199 lifetime) adds the other three dashboard pillars and full history. This guide covers onboarding for
 both, plus verification and troubleshooting.
 
 > Analysis runs locally by default, with no product telemetry collected by Order
@@ -15,20 +15,18 @@ both, plus verification and troubleshooting.
 
 | Capability | Free (Apache-2.0) | Pro ($199 lifetime) |
 |---|---|---|
-| 14-chain ATT&CK security interception (prompt-injection, secret exfil) | ✅ | ✅ |
-| Real-time secret scrubbing | ✅ | ✅ |
+| Prompt-injection guard: blocks tool calls that contain known injection phrases | ✅ | ✅ |
+| Secret detector on Claude Code: logs credentials seen in Bash and Read output (does not redact) | ✅ | ✅ |
 | Fail-closed reflex repair gate (the prompt-injection guard fails open on Claude Code and Codex if it errors) | ✅ | ✅ |
 | Security pillar (Sword) in the web dashboard | ✅ | ✅ |
 | `samurai audit` with spend estimate, newest report | ✅ | ✅ |
 | Patch review before anything is applied | ✅ | ✅ |
 | **Bow, Brush and Arts pillars** | — | ✅ |
-| **Full report, repair and Dojo history** | — | ✅ |
+| **Full report and repair history** | — | ✅ |
 | Honesty invariant (MEASURED vs SIMULATED labels) | ✅ | ✅ |
-| **Nightly Dojo** — scheduled regression checks and approved backlog work | — | ✅ |
-| **Ronin background daemon** | — | ✅ |
 | 14-day money-back guarantee | — | ✅ |
 
-Free is not a trial — it is a complete, supported product. Pro adds the other three pillars, scheduled checks and full history.
+Free is not a trial — it is a complete, supported product. Pro adds the other three pillars and full history.
 
 ---
 
@@ -78,7 +76,7 @@ environment at `~/.samurai/venv` instead.
 one result line per harness:
 
 - **Claude Code** (found when `~/.claude` exists or `claude` is on your PATH): the
-  prompt-injection guard and the secret scrubber go into `~/.claude/settings.json`.
+  prompt-injection guard and the secret detector go into `~/.claude/settings.json`.
 - **Codex** (found when `codex` is on your PATH or the ChatGPT app's bundled Codex is
   installed): the prompt-injection guard is appended to `$CODEX_HOME/hooks.json`
   (default `~/.codex/hooks.json`). Codex skips a new hook until you approve it: open
@@ -109,7 +107,7 @@ installs. Existing configs are backed up to `~/.samurai/backups/` before any cha
 `PreToolUse` hooks (for `apply_patch`, only the lines a patch adds and its file names). It
 does **not** cover input written with `write_stdin` to an already-running shell, MCP tools,
 other tool routes, or anything at all while hooks are disabled in Codex
-(`[features] hooks = false` or a managed policy). The secret scrubber is not mirrored to
+(`[features] hooks = false` or a managed policy). The secret detector is not mirrored to
 Codex.
 
 **What the Cursor guard covers.** It scans shell commands (`beforeShellExecution`), MCP tool
@@ -119,14 +117,14 @@ level above or beside the user file (enterprise, team and project `hooks.json` a
 touched). Cursor documents hooks for its desktop app; whether the `cursor-agent` command-line
 tool runs all of these events is not confirmed, and community reports say it wires fewer of
 them, so do not assume the CLI is covered until you have tested it. Order Samurai writes no
-secret-scrubber hook for Cursor.
+secret-detector hook for Cursor.
 
 **Cursor also runs your Claude Code hooks.** Cursor's third-party-hooks import
 (Cursor Settings, Agents, Third-Party Imports, "Include Third-Party Plugins, Skills, and Other
 Configs", on by default) loads `~/.claude/settings.json`, mapping `PreToolUse` and
 `PostToolUse` to `preToolUse` and `postToolUse`. With Claude Code installed, Cursor therefore
 also runs the Claude guard (not `failClosed`: a crash there lets the call through) and the
-Claude secret scrubber, so a write can be scanned twice. That is harmless, but it means the
+Claude secret detector, so a write can be scanned twice. That is harmless, but it means the
 `failClosed` entries above are the ones Cursor enforces strictly. Switching that setting off
 leaves only the entries in `~/.cursor/hooks.json`.
 
@@ -177,7 +175,7 @@ escapes in that string is not caught (Cursor's guard has the same limit).
 A `settings.json` that is not strict JSON (for example one with comments) is refused
 untouched, and so is an install path containing `$`, which Gemini expands inside that file.
 Older `hooks.enabled`, `hooks.disabled` and `hooks.notifications` keys are left as they are.
-Order Samurai writes no secret-scrubber hook for Gemini.
+Order Samurai writes no secret-detector hook for Gemini.
 
 **Before relying on Gemini CLI protection.** The registered command is resolved from the
 environment Gemini CLI runs in. In a folder you work in (and have trusted), start Gemini, run a
@@ -225,14 +223,15 @@ health checks, estimated agent spend, weekly telemetry) newest first; Free inclu
 newest report, Pro the full history. Every metric is labelled **MEASURED** or **SIMULATED** so you always know what is
 real telemetry versus a calibration placeholder.
 
-That's it — Free is protecting your agent sessions. Prompt-injection attempts are blocked
-and secrets are scrubbed in real time, logging locally to `~/.samurai/`.
+That's it. Tool calls that contain known prompt-injection phrases are now blocked. On Claude
+Code, credentials in command and file output are logged to `~/.claude/data/`; they are not
+hidden from the agent. New phrasings can get through, and destructive commands are not blocked.
 
 ---
 
 ## Part 2 — Pro onboarding (upgrade any time)
 
-Pro is a superset of Free — you keep everything above and add the other three pillars, scheduled checks and full history. There
+Pro is a superset of Free — you keep everything above and add the other three pillars and full history. There
 is nothing to reinstall; you activate a license key on an existing Free install.
 
 ### 1. Buy a license
@@ -283,16 +282,9 @@ You should see `Order Samurai — PRO tier` with your machine name and activatio
 
 ### 3. Use the Pro features
 
-- **Nightly Dojo** (scheduled regression checks and explicitly approved backlog work):
-  ```bash
-  ./bin/dojo_overnight.sh
-  ```
-- **24/7 ronin daemon**:
-  ```bash
-  ./bin/ronin-daemon.sh
-  ```
+- **Bow, Brush and Arts pillars** and the full report history: open the dashboard (Part 1).
 - **Repair review**: inspect staged patches and their validation evidence before explicitly
-  approving and applying a change. Scheduled checks and a Pro license do not authorize
+  approving and applying a change. A Pro license does not authorize
   unattended LLM-generated repair.
 
 ### Moving to a new machine / refunds
@@ -343,7 +335,6 @@ to Free. The single source of truth is `agentica_core/licensing.py` (Python) and
 | `samurai activate` says "license key invalid" | Copy the key again from your Gumroad receipt (the Copy button avoids stray spaces) and paste it when asked. Refunded keys are rejected. |
 | The key prompt shows nothing when I paste | Expected: input is hidden. Paste once and press Enter. |
 | Installer did not ask for a key | It only asks in a terminal. Run `samurai activate` afterwards. |
-| Dojo says *"is an Order Samurai Pro feature"* | You are on Free. Run `samurai activate` and paste your key (or buy one) to unlock. |
 | Legacy `REFLEX_AUTO_APPLY=true` setting | Remove it. Auto-apply is retired on both tiers; review staged patches before explicitly approving a repair. |
 | Want to remove everything | `samurai uninstall` (add `--keep-data` to preserve `~/.samurai`). |
 
