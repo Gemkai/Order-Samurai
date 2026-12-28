@@ -123,3 +123,6 @@ docs/handoffs/
 .impeccable/
 Order Samurai/
 .quality_register.md
+
+# Written by the test suite when it runs from a checkout
+data/telemetry/
