@@ -9,8 +9,8 @@ last_updated: 2026-07-21
 ## What This Is
 
 A local-first governance and security layer for autonomous coding-agent fleets. It wraps
-agent runtimes (such as Claude Code) with fail-closed security hooks — prompt-injection
-interception, real-time secret scrubbing — and aggregates local telemetry into four
+agent runtimes (such as Claude Code) with security hooks (a guard that blocks known
+prompt-injection phrases, and a Claude Code secret detector that logs but does not redact) and aggregates local telemetry into four
 business-pillar metrics (SWORD / BOW / BRUSH / ARTS) served by a React dashboard. All
 state lives on this machine under `~/.samurai/`; analysis is local by default, with no product telemetry collected by Order Samurai.
 

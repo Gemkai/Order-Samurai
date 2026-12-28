@@ -1,12 +1,37 @@
 # Order Samurai
 
-A deterministic governance and security layer for repositories worked on by autonomous coding
-agents. Policy lives in `config/` as executable JSON contracts; one verifier in `execution/`
+Local guardrails for AI coding agents. Order Samurai checks the tool calls your agent makes, blocks
+known prompt-injection phrases, logs leaked credentials on Claude Code, and estimates what your
+agents cost. It runs on your machine and sends no telemetry.
+
+## Install
+
+```bash
+curl -fsSL https://www.ordersamurai.ai/install.sh | bash
+```
+
+Needs macOS or Linux and Python 3.11+. It works with Claude Code, Codex, Cursor and Gemini CLI;
+coverage differs by tool. Restart your agent afterwards, and in Codex run `/hooks` to approve the
+hook. Then:
+
+```bash
+python3 ~/.samurai/core/bin/samurai doctor      # check that the guards work
+python3 ~/.samurai/core/bin/samurai audit       # spend estimate and health report
+python3 ~/.samurai/core/bin/samurai uninstall   # remove it
+```
+
+**What it does not do.** It is not a sandbox: it does not block destructive commands, hide secrets
+from the agent or cap spending. It matches known injection phrases, so new wording can get through,
+and text that quotes those phrases can be blocked. See the
+[onboarding guide](docs/ONBOARDING.md) for what each tool gets.
+
+The rest of this file is for contributors working from a checkout.
+
+## How the repository works
+
+Policy lives in `config/` as executable JSON contracts; one verifier in `execution/`
 enforces each contract; `order-samurai audit` runs the repository-policy set as a CI gate and
 `execution/doctor.py` runs the workstation-health set.
-
-`PROJECT.md` and `RONIN_SPEC.md` describe what the system is for and how it is meant to behave.
-This file describes how to run it.
 
 ## Requires a checkout
 

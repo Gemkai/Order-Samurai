@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The installers register the guards before they download the report packages, so a slow or failed download no longer delays protection. A full disk while they keep your dashboard data no longer stops the install.
 - `review_pending_patch.py` refuses to apply or reject a patch when it cannot record the decision, before changing anything.
+- Secret detection now recognises AWS keys, classic GitHub tokens, OpenAI keys, live Stripe keys, Slack tokens and private key files, and quoted passwords in command output. Before, all of these passed unnoticed.
 - Secret detection also recognises `postgresql://`, `mongodb+srv://` and driver-suffixed database links, stays fast on very large output, and no longer loses log rows when two hooks run at once.
 - The spend estimate in `samurai audit` was several times too high. It counted some usage more than once and used old prices. It now counts each request once, uses the list prices of 2026-12-25 for each model, and includes prompt-cache writes. Expect a lower number.
 - Activating or deactivating Pro now refreshes the dashboard, so the Pro pages unlock (or lock) right away. If the refresh fails, the command says so and prints the step to run.
@@ -27,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The old sales page inside the installed dashboard. It showed made-up sample results, such as weekly savings, and said secrets were redacted.
 - The Ronin background daemon and the Nightly Dojo, two Pro features that let an AI agent edit code with nobody watching. Installing this version stops a running daemon and deletes the scripts. `ronin arm` says it is gone, and a schedule you made yourself for `dojo_overnight.sh` or `ronin-daemon.sh` should be deleted.
 
 ## [2.5.2] - 2026-12-25

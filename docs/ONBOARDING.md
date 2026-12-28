@@ -15,8 +15,8 @@ both, plus verification and troubleshooting.
 
 | Capability | Free (Apache-2.0) | Pro ($199 lifetime) |
 |---|---|---|
-| 14-chain ATT&CK security interception (prompt-injection, secret exfil) | ✅ | ✅ |
-| Real-time secret scrubbing | ✅ | ✅ |
+| Prompt-injection guard: blocks tool calls that contain known injection phrases | ✅ | ✅ |
+| Secret detector on Claude Code: logs credentials seen in Bash and Read output (does not redact) | ✅ | ✅ |
 | Fail-closed reflex repair gate (the prompt-injection guard fails open on Claude Code and Codex if it errors) | ✅ | ✅ |
 | Security pillar (Sword) in the web dashboard | ✅ | ✅ |
 | `samurai audit` with spend estimate, newest report | ✅ | ✅ |
@@ -76,7 +76,7 @@ environment at `~/.samurai/venv` instead.
 one result line per harness:
 
 - **Claude Code** (found when `~/.claude` exists or `claude` is on your PATH): the
-  prompt-injection guard and the secret scrubber go into `~/.claude/settings.json`.
+  prompt-injection guard and the secret detector go into `~/.claude/settings.json`.
 - **Codex** (found when `codex` is on your PATH or the ChatGPT app's bundled Codex is
   installed): the prompt-injection guard is appended to `$CODEX_HOME/hooks.json`
   (default `~/.codex/hooks.json`). Codex skips a new hook until you approve it: open
@@ -107,7 +107,7 @@ installs. Existing configs are backed up to `~/.samurai/backups/` before any cha
 `PreToolUse` hooks (for `apply_patch`, only the lines a patch adds and its file names). It
 does **not** cover input written with `write_stdin` to an already-running shell, MCP tools,
 other tool routes, or anything at all while hooks are disabled in Codex
-(`[features] hooks = false` or a managed policy). The secret scrubber is not mirrored to
+(`[features] hooks = false` or a managed policy). The secret detector is not mirrored to
 Codex.
 
 **What the Cursor guard covers.** It scans shell commands (`beforeShellExecution`), MCP tool
@@ -117,14 +117,14 @@ level above or beside the user file (enterprise, team and project `hooks.json` a
 touched). Cursor documents hooks for its desktop app; whether the `cursor-agent` command-line
 tool runs all of these events is not confirmed, and community reports say it wires fewer of
 them, so do not assume the CLI is covered until you have tested it. Order Samurai writes no
-secret-scrubber hook for Cursor.
+secret-detector hook for Cursor.
 
 **Cursor also runs your Claude Code hooks.** Cursor's third-party-hooks import
 (Cursor Settings, Agents, Third-Party Imports, "Include Third-Party Plugins, Skills, and Other
 Configs", on by default) loads `~/.claude/settings.json`, mapping `PreToolUse` and
 `PostToolUse` to `preToolUse` and `postToolUse`. With Claude Code installed, Cursor therefore
 also runs the Claude guard (not `failClosed`: a crash there lets the call through) and the
-Claude secret scrubber, so a write can be scanned twice. That is harmless, but it means the
+Claude secret detector, so a write can be scanned twice. That is harmless, but it means the
 `failClosed` entries above are the ones Cursor enforces strictly. Switching that setting off
 leaves only the entries in `~/.cursor/hooks.json`.
 
@@ -175,7 +175,7 @@ escapes in that string is not caught (Cursor's guard has the same limit).
 A `settings.json` that is not strict JSON (for example one with comments) is refused
 untouched, and so is an install path containing `$`, which Gemini expands inside that file.
 Older `hooks.enabled`, `hooks.disabled` and `hooks.notifications` keys are left as they are.
-Order Samurai writes no secret-scrubber hook for Gemini.
+Order Samurai writes no secret-detector hook for Gemini.
 
 **Before relying on Gemini CLI protection.** The registered command is resolved from the
 environment Gemini CLI runs in. In a folder you work in (and have trusted), start Gemini, run a
@@ -223,8 +223,9 @@ health checks, estimated agent spend, weekly telemetry) newest first; Free inclu
 newest report, Pro the full history. Every metric is labelled **MEASURED** or **SIMULATED** so you always know what is
 real telemetry versus a calibration placeholder.
 
-That's it — Free is protecting your agent sessions. Prompt-injection attempts are blocked
-and secrets are scrubbed in real time, logging locally to `~/.samurai/`.
+That's it. Tool calls that contain known prompt-injection phrases are now blocked. On Claude
+Code, credentials in command and file output are logged to `~/.claude/data/`; they are not
+hidden from the agent. New phrasings can get through, and destructive commands are not blocked.
 
 ---
 

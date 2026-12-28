@@ -112,6 +112,22 @@ def _read_stdin() -> dict:
     except Exception:
         return {}
 
+def _strings(value):
+    """Every string in a tool response as the agent saw it. Scanning the JSON form instead
+    would escape quotes and newlines, and quoted passwords would no longer match."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if isinstance(item, str):
+                yield f'"{key}": "{item}"' if "\n" not in item else item
+            else:
+                yield from _strings(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _strings(item)
+
+
 def _scan(text: str, patterns: list[tuple[str, re.Pattern]]) -> list[dict]:
     out: list[dict] = []
     for label, pattern in patterns:
@@ -328,10 +344,7 @@ def main() -> None:
             return
     else:
         res = payload.get("tool_response") or payload.get("toolOutput") or ""
-        if isinstance(res, dict):
-            text_to_scan = json.dumps(res)
-        else:
-            text_to_scan = str(res)
+        text_to_scan = "\n".join(_strings(res))
         source_name = f"{tool_name} output"
 
     if not text_to_scan.strip():

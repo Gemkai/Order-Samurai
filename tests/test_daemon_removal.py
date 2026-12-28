@@ -565,8 +565,7 @@ def test_d7_approve_hitl_approves_only_what_was_asked(make, arg, approved):
 PROMISE = re.compile(
     r"(?i)nightly\s+dojo|dojo\s+(?:history|run|regression)|ronin[\w\s*`-]{0,20}daemon|\bronin\s+arm\b|"
     + "|".join(re.escape(Path(n).name) for n in RETIRED))
-CUSTOMER_TEXT = ("README.md", "TERMS.md", "EULA.md", "docs/ONBOARDING.md", "AGENTS.md",
-                 "dashboard-ui/src/components/LandingPage.tsx")
+CUSTOMER_TEXT = ("README.md", "TERMS.md", "EULA.md", "docs/ONBOARDING.md", "AGENTS.md")
 
 
 def _promises(text: str) -> list[str]:

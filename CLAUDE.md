@@ -28,7 +28,7 @@ to `state/exec_log.jsonl`. Vision docs: `PROJECT.md`, `RONIN_SPEC.md`.
 - `config/` — executable policy contracts. `X.json` governs the repo; `claude_X.json` governs the
   `~/.claude` runtime — the pairs are intentionally separate surfaces, not duplicates.
 - `execution/verify_*.py` — one verifier per policy contract; `doctor.py` aggregates.
-- `bin/` — operational scripts (triage, audits, scrubbing, meditation runners).
+- `bin/` — operational scripts (triage, audits, secret detection).
 - `docs/CYCLE-TERMINOLOGY.md` — canon: meditation vs sensei vs keiko cycles + the skill-improvement loop.
 - `docs/solutions/` — documented solutions to past problems (YAML frontmatter, searchable via
   `ce-learnings-researcher`); domain-wide ones live in `Governance/docs/solutions/`.

@@ -18,12 +18,27 @@ from .core_types import VerifierResult
 
 _THIS = Path(__file__).resolve()
 
+# A key block needs key material after its header, so prose that names the header is not a hit.
+# With an END line in reach the whole block matches, so redaction never leaves the body behind.
+_PRIVATE_KEY = (r"-----BEGIN (?:[A-Z0-9]{1,12} ){0,3}PRIVATE KEY-----"
+                r"(?:[^-]|-(?!-)){0,200}?[A-Za-z0-9+/]{40}"  # allows Proc-Type/DEK-Info lines
+                r"(?:[^-]{0,16384}-----END (?:[A-Z0-9]{1,12} ){0,3}PRIVATE KEY-----)?")
+
 # (regex, name). generic_hardcoded_secret captures the value in group(2); the rest use group(0).
 SECRET_PATTERNS: list[tuple[str, str]] = [
     (r"AIzaSy[A-Za-z0-9_-]{33}", "google_gemini_key"),
     (r"sk-or-v1-[A-Za-z0-9_-]{32,}", "openrouter_key"),
     (r"github_pat_[A-Za-z0-9_]{30,}", "github_pat"),
     (r"sk-ant-[A-Za-z0-9_-]{24,}", "anthropic_key"),
+    (r"\bgh[pousr]_[A-Za-z0-9]{36,}", "github_token"),
+    (r"\b(?:AKIA|ASIA)(?![0-9A-Z]{9}EXAMPLE)[0-9A-Z]{16}\b", "aws_access_key"),
+    (r"""(?i)\baws_?secret_?access_?key\b['"]?\s{0,8}[:=]\s{0,8}['"]?[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])""",
+     "aws_secret_key"),
+    (r"\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20,}", "openai_key"),
+    (r"\bsk-[A-Za-z0-9]{48}(?![A-Za-z0-9])", "openai_key"),
+    (r"\b[sr]k_live_[A-Za-z0-9]{20,}", "stripe_live_key"),
+    (r"\bxox[abeprs]-[A-Za-z0-9-]{20,}", "slack_token"),
+    (_PRIVATE_KEY, "private_key"),
     (r"fc-[a-zA-Z0-9]{32,}", "firecrawl_key"),
     (r"sk_test_[a-zA-Z0-9]{20,}", "clerk_test_key"),
     (r"bb_live_[a-zA-Z0-9]{24,}", "browserbase_key"),
