@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-28
+
 ### Added
 
 - The dashboard's Reports page opens on a Weekly Audit: what is failing or close to its limit in each pillar, a week-by-week chart for each finding, and the actions in order. It is worked out by fixed rules from the dashboard's own numbers, with no AI model. Free shows the security findings; the other three pillars need Pro. A chart appears once a metric has two finished weeks of readings.
