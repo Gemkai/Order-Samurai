@@ -2,7 +2,7 @@
 (append-only); these reports window the data to each ISO week so you see what actually
 happened that week, per ecosystem (claude / antigravity / codex).
 
-Each ecosystem cuts across all four pillar areas (the Jarvis 4): Bow=Operations,
+Each ecosystem cuts across all four pillar areas: Bow=Operations,
 Sword=Security, Brush=Architecture & Cost, Arts=Craft & UX. One .md per (week, ecosystem)
 is written to the dashboard's public/reports/ (served by `npm run dev`, inside the install;
 SAMURAI_REPORTS_DIR overrides it), plus an index.json the Reports tab lists.
@@ -49,7 +49,7 @@ def _table(rows: list[tuple[str, object]]) -> str:
 
 
 def _security_rows(payload: dict, platform: str) -> list[tuple[str, object]]:
-    """Current Sword/security snapshot for an ecosystem (e.g. Jarvis = antigravity),
+    """Current Sword/security snapshot for an ecosystem ,
     pulled from the live per-platform pillars. Point-in-time, not weekly history."""
     sw = (payload.get("by_platform", {}).get(platform, {}) or {}).get("sword", {})
     rows: list[tuple[str, object]] = []
@@ -67,18 +67,30 @@ _PILLAR_COLOR = {"bow": "var(--bow)", "sword": "var(--sword)", "brush": "var(--b
 _PILLAR_HEX = {"bow": "#facc15", "sword": "#ef4444", "brush": "#f472b6", "arts": "#f5f5f5"}
 
 
-def _compute_week_scores(by_week: "dict[str, list]") -> "dict[str, dict[str, float]]":
-    """Compute pillar scores for every week bucket. Returns {week: {pillar_key: score}}."""
+def _rollups(recs: "list[dict]") -> "dict[str, dict]":
+    """Each pillar's {worst, passing, graded}: insights.annotate reports counts, not a blended score."""
     from . import insights
-    result: dict[str, dict[str, float]] = {}
-    for w in sorted(by_week):
-        scores = insights.annotate(agg.build_pillars(by_week[w]))
-        result[w] = {pk: scores[pk]["score"] for pk in ("bow", "sword", "brush", "arts")}
-    return result
+    scores = insights.annotate(agg.build_pillars(recs))
+    return {pk: scores[pk]["rollup"] for pk in ("bow", "sword", "brush", "arts")}
+
+
+def _on_target(recs: "list[dict]") -> "dict[str, float | None]":
+    """Percent of each pillar's graded metrics that are on target, None when none is graded."""
+    return {pk: 100 * r["passing"] / r["graded"] if r["graded"] else None for pk, r in _rollups(recs).items()}
+
+
+def _on_target_counts(recs: "list[dict]") -> str:
+    """This week's counts behind the percentages, since a pillar can have only one graded metric."""
+    return ", ".join(f"{pk.capitalize()} {r['passing']} of {r['graded']}" for pk, r in _rollups(recs).items())
+
+
+def _compute_week_scores(by_week: "dict[str, list]") -> "dict[str, dict[str, float | None]]":
+    """Percent of metrics on target for every week bucket. Returns {week: {pillar_key: percent}}."""
+    return {w: _on_target(by_week[w]) for w in sorted(by_week)}
 
 
 def _pillar_trend_svg(week: str, all_week_scores: "dict[str, dict[str, float]]") -> str:
-    """Inline SVG line chart: 4 pillar score lines across the last ≤7 weeks.
+    """Inline SVG line chart: percent of metrics on target, one line per pillar, across the last ≤7 weeks.
     Returns empty string when there are fewer than 2 data points."""
     all_weeks = sorted(all_week_scores)
     if week not in all_weeks:
@@ -108,7 +120,7 @@ def _pillar_trend_svg(week: str, all_week_scores: "dict[str, dict[str, float]]")
     for score in (25, 50, 75, 100):
         y = pt + (1 - score / 100) * ch
         parts.append(f'<line x1="{pl}" y1="{y:.1f}" x2="{W - pr}" y2="{y:.1f}" stroke="#222" stroke-width="1"/>')
-        parts.append(f'<text x="{pl - 4}" y="{y + 3:.1f}" fill="#444" font-size="8" text-anchor="end" font-family="monospace">{score}</text>')
+        parts.append(f'<text x="{pl - 4}" y="{y + 3:.1f}" fill="#444" font-size="11" text-anchor="end" font-family="monospace">{score}</text>')
 
     # One polyline + end dot per pillar
     for pk, color, _label in pillars_meta:
@@ -133,14 +145,14 @@ def _pillar_trend_svg(week: str, all_week_scores: "dict[str, dict[str, float]]")
         lbl = "W" + w.split("-W")[-1] if "-W" in w else w[-3:]
         bold = "bold" if w == week else "normal"
         col = "#aaa" if w == week else "#555"
-        parts.append(f'<text x="{x:.1f}" y="{H - 6}" fill="{col}" font-size="8" font-weight="{bold}" text-anchor="middle" font-family="monospace">{lbl}</text>')
+        parts.append(f'<text x="{x:.1f}" y="{H - 6}" fill="{col}" font-size="11" font-weight="{bold}" text-anchor="middle" font-family="monospace">{lbl}</text>')
 
     # Legend row above grid
     for i, (pk, color, label) in enumerate(pillars_meta):
         lx = pl + i * 125
         ly = pt - 8
         parts.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="3" fill="{color}"/>')
-        parts.append(f'<text x="{lx + 6:.1f}" y="{ly + 3:.1f}" fill="{color}" font-size="8" font-family="monospace">{label}</text>')
+        parts.append(f'<text x="{lx + 6:.1f}" y="{ly + 3:.1f}" fill="{color}" font-size="11" font-family="monospace">{label}</text>')
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
@@ -152,18 +164,17 @@ def _pillar_trend_svg(week: str, all_week_scores: "dict[str, dict[str, float]]")
 
 def _weekly_radar(recs: list[dict]) -> str:
     """Text 'radar' fallback — used only when there is a single data point (no trend yet)."""
-    from . import insights
-    scores = insights.annotate(agg.build_pillars(recs))
-    out = ["| Pillar | Score | |", "| --- | --- | --- |"]
+    scores = _on_target(recs)
+    out = ["| Pillar | On target | |", "| --- | --- | --- |"]
     for pk in ("bow", "sword", "brush", "arts"):
-        sc = scores[pk]["score"]
+        sc = scores[pk]
         if sc is None:
-            out.append(f"| {_PILLAR_LABEL[pk]} | —/100 | {{{{{_PILLAR_COLOR[pk]}::░░░░░░░░░░░░░░░░░░░░}}}} |")
+            out.append(f"| {_PILLAR_LABEL[pk]} | no graded metric | {{{{{_PILLAR_COLOR[pk]}::░░░░░░░░░░░░░░░░░░░░}}}} |")
             continue
         s = int(round(sc))
         fill = round(s / 5)
         bar = "█" * fill + "░" * (20 - fill)
-        out.append(f"| {_PILLAR_LABEL[pk]} | {s}/100 | {{{{c:{_PILLAR_COLOR[pk]}::{bar}}}}} |")
+        out.append(f"| {_PILLAR_LABEL[pk]} | {s}% | {{{{c:{_PILLAR_COLOR[pk]}::{bar}}}}} |")
     return "\n".join(out)
 
 
@@ -212,11 +223,10 @@ def _report_md(platform: str, week: str, recs: list[dict], total_all: int, paylo
     trend_svg = _pillar_trend_svg(week, all_week_scores or {})
     if trend_svg:
         radar_block = trend_svg
-        radar_note = f"_4-pillar score trend for {platform}. Current week in bold. Bow=Ops · Sword=Sec · Brush=Arch · Arts=UX._"
+        radar_note = f"_Percent of each pillar's graded metrics on target for {platform}. This week: {_on_target_counts(recs)}. Bow=Ops · Sword=Sec · Brush=Arch · Arts=UX._"
     else:
         radar_block = _weekly_radar(recs)
-        radar_note = ("_Telemetry-derived pillar scores for this week only (the dashboard radar shows the same, "
-                      "windowed weekly). Sword here is telemetry-light; the live security snapshot is below._")
+        radar_note = ("_Percent of each pillar's graded metrics on target, from this week's telemetry only. Sword here is telemetry-light; the live security snapshot is below._")
 
     return f"""# Weekly Report — {platform} — {week}
 
@@ -224,10 +234,10 @@ _Generated {now}. Records this week: **{len(recs)}** (cumulative all-time for {p
 
 > Ecosystem record totals on the dashboard are **cumulative** (append-only telemetry).
 > This report windows to the single ISO week so trends are real, not ever-growing sums.
-> Each ecosystem spans the four pillar areas (the Jarvis 4): Bow=Operations,
+> Each ecosystem spans the four pillar areas: Bow=Operations,
 > Sword=Security, Brush=Architecture & Cost, Arts=Craft & UX.
 
-## 📈 Pillar Score Trend
+## 📈 Metrics on target
 {radar_block}
 
 {radar_note}
@@ -266,7 +276,7 @@ def generate(latest_only: bool = False, directory: Path | None = None) -> list[d
             w = iso_week(r.get("timestamp", ""))
             if w:
                 by_week[w].append(r)
-        # Pre-compute all weeks' pillar scores for this platform's trend chart
+        # Pre-compute all weeks' on-target percentages for this platform's trend chart
         all_week_scores = _compute_week_scores(by_week)
         for week, wrecs in by_week.items():
             if latest_only and week != this_week:

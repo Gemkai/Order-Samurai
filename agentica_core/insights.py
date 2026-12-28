@@ -5,7 +5,8 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 _THIS = Path(__file__).resolve()
@@ -1309,6 +1310,49 @@ def populate_history(pillars: dict, store: Path | None = None, max_points: int =
     # `_pillar_score/{pk}` keys are written (old snapshot rows keep theirs — read-only
     # history, never rewritten). Per-metric values above are the whole record.
     return current
+
+
+def weekly_trends(pillars: dict, store: Path | None = None, *, now: datetime | None = None,
+                  max_weeks: int = 8) -> dict[str, list[dict]]:
+    """Readings for the weekly audit report: {pillar/group/metric: [{label, value}, ...]},
+    oldest first, one point per finished ISO week, labelled with that week's Monday.
+
+    Read only from the backfill's `kind: "weekly"` rows, so every point covers the same
+    span. The running week is left out (a partial sum reads as a collapse), and so are
+    values the backfill carried forward, which no one measured in that week. Per-session
+    metrics are divided by their week's sessions, the basis their limits are written for.
+    A metric with fewer than two readings has no trend and is absent."""
+    store = store or default_history_path()
+    this_week = (now or datetime.now(timezone.utc)).strftime("%G-W%V")
+    by_week: dict[str, dict] = {}
+    if store.exists():
+        for ln in store.read_text(encoding="utf-8", errors="ignore").splitlines():
+            try:
+                row = json.loads(ln)
+            except ValueError:
+                continue
+            if (isinstance(row, dict) and row.get("kind") == "weekly" and isinstance(row.get("values"), dict)
+                    and re.fullmatch(r"\d{4}-W\d{2}", str(row.get("week"))) and row["week"] < this_week):
+                by_week[row["week"]] = row
+    rows = [by_week[w] for w in sorted(by_week)[-max_weeks:]]
+
+    out: dict[str, list[dict]] = {}
+    for pk, groups in pillars.items():
+        for gname, metrics in groups.items():
+            for mk, env in metrics.items():
+                if env.get("is_simulated"):
+                    continue
+                key = f"{pk}/{gname}/{mk}"
+                per_session = METRIC_RULES.get(mk, {}).get("per") == "session"
+                points = []
+                for row in rows:
+                    if key in (row.get("carried_forward") or ()):
+                        continue
+                    points += [{"label": str(row.get("ts", ""))[:10], "value": round(v, 4)}
+                               for v in _history_values([row], key, per_session)]
+                if len(points) >= 2:
+                    out[key] = points
+    return out
 
 
 def append_snapshot(store: Path, timestamp: str, current: dict) -> None:

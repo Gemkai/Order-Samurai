@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The dashboard's Reports page opens on a Weekly Audit: what is failing or close to its limit in each pillar, a week-by-week chart for each finding, and the actions in order. It is worked out by fixed rules from the dashboard's own numbers, with no AI model. Free shows the security findings; the other three pillars need Pro. A chart appears once a metric has two finished weeks of readings.
+
+### Changed
+
+- The website demo shows all four pillars, with a banner on the parts that need Pro. Its Free/Pro switch is gone.
+
+### Fixed
+
+- The weekly telemetry reports that `samurai audit` writes are generated again. They failed as soon as there was any telemetry to report. They now show the share of each pillar's graded metrics that are on target, in place of a pillar score that no longer exists.
+- The code of conduct gives a working contact address.
+
 ## [2.6.1] - 2026-12-28
 
 ### Removed

@@ -126,6 +126,8 @@ export interface WIDPayload {
   }
   architecture?: ArchitectureBreakdown | null
   needs_attention?: NeedsAttention
+  /** One reading per finished week, keyed "pillar/group/metric"; a metric without two readings is absent. */
+  weekly_trends?: Record<string, { label: string; value: number }[]>
   /** Pro entitlement (tier only) from ~/.samurai/license.json, written by the aggregator. */
   license?: { tier: "free" | "pro" }
 }

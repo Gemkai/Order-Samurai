@@ -61,9 +61,18 @@ def _sentinels(payload, audit, root):
     }
 
 
+def _without_weekly_trends(raw):
+    """weekly_trends was added after the recording. Take it out, so every other byte is still held to the fixture."""
+    payload = json.loads(raw)
+    for window in payload if isinstance(payload, list) else [payload]:
+        assert isinstance(window.pop('weekly_trends'), dict)
+    return (json.dumps(payload, indent=2, sort_keys=True) + '\n').encode()
+
+
 @pytest.mark.parametrize('case', ['populated', 'absent', 'windows'])
 def test_aggregate_golden(tmp_path, case):
     raw, audit = _payload(tmp_path / 'fixture', case)
+    raw = _without_weekly_trends(raw)
     assert raw == (FIXTURES / f'{case}.json').read_bytes()
     payload = json.loads(raw)
     if case == 'absent':
