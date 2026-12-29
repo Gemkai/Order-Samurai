@@ -1522,6 +1522,8 @@ def _registration_problem(harness, entry, paths):
         if current.get(record["event"]) != record["definition"]:
             return (f"registration mismatch: {record['event']} hook targets another install path; "
                     f"run 'samurai install'")
+    if harness == "grok" and _grok_disabled(entry):
+        return "the guard is switched off in Grok Build; turn it on again in its /hooks screen"
     if harness == "gemini":
         switches = doc.get("hooksConfig")
         if isinstance(switches, dict):
@@ -1530,6 +1532,15 @@ def _registration_problem(harness, entry, paths):
             if isinstance(switches.get("disabled"), list) and GEMINI_GUARD_NAME in switches["disabled"]:
                 return f"the guard is listed in hooksConfig.disabled in {config}; it never runs"
     return None
+
+
+def _grok_disabled(entry):
+    """True when Grok Build's list of switched-off hooks names ours."""
+    try:
+        text = (Path(entry["config_path"]).parent.parent / "disabled-hooks").read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return False
+    return "order-samurai" in text
 
 
 def _gemini_trust_note(entry):
@@ -1577,6 +1588,53 @@ def _codex_trust(entry):
     if isinstance(record, dict) and record.get("trusted_hash"):
         return "trust record present — current approval unverified"
     return "no trust record — approve in Codex /hooks"
+
+
+def _codex_approval(entry):
+    """(trust record, feature switches) Codex holds for our hook, read-only: the live check gives
+    its throwaway home the approval that exists, never one of its own."""
+    config_path = entry["config_path"]
+    try:
+        import tomllib  # noqa: PLC0415 (3.11+)
+        record = next(r for r in entry["groups"] if r["event"] == "PreToolUse")
+        index = _locate(_hooks_doc(Path(config_path))["hooks"]["PreToolUse"], {**record, "previous": []}, config_path)
+        data = tomllib.loads((Path(config_path).parent / "config.toml").read_text(encoding="utf-8"))
+        features = {k: v for k, v in (data.get("features") or {}).items()
+                    if k in ("hooks", "codex_hooks") and isinstance(v, bool)}
+        trust = ((data.get("hooks") or {}).get("state") or {}).get(f"{config_path}:pre_tool_use:{index}:0")
+        return (trust if isinstance(trust, dict) and isinstance(trust.get("trusted_hash"), str) else None), features
+    except (Refusal, ValueError, UnsafeFile, OSError, KeyError, TypeError, AttributeError, StopIteration):
+        return None, {}
+
+
+def _live_checks(recorded, problems):
+    """{harness: (passed, detail)} from one real run per registered tool, side by side."""
+    from concurrent.futures import ThreadPoolExecutor
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import live_check
+
+    def one(harness):
+        if problems.get(harness):
+            return False, "not run: fix the hook registration above first"
+        if harness == "cursor":
+            return None, ("not checked: the Cursor app can't be run without its window. If you use Grok Build's "
+                          "terminal app, install its own hook with 'samurai install --harness grok'")
+        binary = _on_path(harness) or (str(_codex_app_bin()) if harness == "codex"
+                                       and _is_executable_file(_codex_app_bin()) else None)
+        if binary is None:
+            return False, f"could not check: no {harness} command on PATH"
+        entry = recorded[harness]
+        groups = [(g["event"], g["definition"]) for g in entry["groups"] if g["event"] != RECORDER_EVENT]
+        trust, features = _codex_approval(entry) if harness == "codex" else (None, None)
+        passed, detail = live_check.check(harness, binary, groups, trust, features)
+        if harness == "codex" and not passed and detail.startswith("NOT blocking"):
+            detail += ("; approve the hook in Codex's /hooks screen" if trust is None else
+                       "; Codex holds an approval for an older version of the hook, so approve it again in /hooks")
+        return passed, detail
+
+    with ThreadPoolExecutor(len(HARNESSES)) as pool:
+        futures = {h: pool.submit(one, h) for h in sorted(recorded, key=HARNESSES.index)}
+        return {h: f.result() for h, f in futures.items()}
 
 
 def _settings_run_samurai_scripts(settings):
@@ -1688,8 +1746,21 @@ def cmd_doctor(args):
         failures = {"guard": [], "scrubber": []}
         check("Hook Execution", False, "no harness registered -- run 'samurai install'")
 
+    live = {}
+    if getattr(args, "live", False):
+        print("   Running each tool once against a stand-in model on this machine (no account, no quota)...")
+        live = _live_checks(recorded, problems)
+        for harness, (ok, detail) in live.items():
+            if ok is None:
+                print(f"[–– SKIP] {HARNESS_LABELS[harness]} Live Check: {detail}")
+            else:
+                check(f"{HARNESS_LABELS[harness]} Live Check", ok, detail)
+
     for harness in sorted(covered, key=HARNESSES.index):
-        if problems.get(harness):
+        if live.get(harness, (None,))[0] is not None and not problems.get(harness):
+            blocked, detail = live[harness]
+            results[harness] = detail if blocked else f"FAILED — {detail}"
+        elif problems.get(harness):
             results[harness] = f"FAILED — {problems[harness]}"
         elif failures["guard"] or (harness == "claude" and failures["scrubber"]):
             results[harness] = "FAILED — packaged hook script failed; not protecting"
@@ -1713,6 +1784,8 @@ def cmd_doctor(args):
 
     print("----------------------------------------")
     _print_results(results)
+    if not live and any(h in recorded for h in ("codex", "gemini", "grok")):
+        print("  To see each tool really block a test command, run: samurai doctor --live")
     _print_unprotected()
     if "claude" in recorded:
         print(f"  Session recorder: {_recorder_state(paths)}")
@@ -1999,7 +2072,10 @@ def main():
                                   "(default: every detected harness; also SAMURAI_HARNESS)")
 
     # doctor
-    subparsers.add_parser("doctor", help="Run diagnostic health checks")
+    doctor_parser = subparsers.add_parser("doctor", help="Run diagnostic health checks")
+    doctor_parser.add_argument("--live", action="store_true",
+                               help="Also run each installed agent tool once against a stand-in model on this "
+                                    "machine and confirm that it blocks a test command (no account or quota used)")
     audit_parser = subparsers.add_parser("audit", help="Run a full audit; results appear in the dashboard's Reports tab")
     audit_parser.add_argument("--logs-dir", help="Override the transcript root for the claude harness")
     audit_parser.add_argument("--codex-dir", help="Override the Codex sessions root (default: $CODEX_HOME/sessions)")
