@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The security policy, privacy policy and terms no longer list `ordersamurai.ai` email addresses, which cannot receive mail. Vulnerability reports go to GitHub private vulnerability reporting first, and `support@agentica-llc.biz` takes privacy questions and reports from people without GitHub.
+- The security policy names 2.7.x as the supported version.
 
 ## [2.7.0] - 2026-12-28
 

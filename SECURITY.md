@@ -6,8 +6,8 @@ Order Samurai is designed to secure agentic coding workflows. We take the securi
 
 | Version | Supported |
 | ------- | --------- |
-| 2.6.x   | :white_check_mark: |
-| < 2.6   | :x: Upgrade to the current release |
+| 2.7.x   | :white_check_mark: |
+| < 2.7   | :x: Upgrade to the current release |
 
 ## Reporting a Vulnerability
 
