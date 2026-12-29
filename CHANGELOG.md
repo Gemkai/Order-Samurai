@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-29
+
 ### Added
 
 - Eight agents for the dashboard's buttons, in `agents/`: security, dependencies, spend, reliability, housekeeping, code quality, knowledge and insights. They cover every command the buttons use, which until now were sent to Claude Code without any instructions. They run with Claude Code, Codex, Gemini CLI or Grok Build, read files but can't change them, and return a report; a fix is saved as a patch for your review. `samurai agents` lists them, `samurai agents run <name>` starts one, and `samurai agents use <tool>` picks the tool. Free runs the Security pillar's agents, Pro runs all of them.
@@ -26,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The security policy, privacy policy and terms no longer list `ordersamurai.ai` email addresses, which cannot receive mail. Vulnerability reports go to GitHub private vulnerability reporting first, and `support@agentica-llc.biz` takes privacy questions and reports from people without GitHub.
-- The security policy names 2.7.x as the supported version.
+- The security policy names 2.8.x as the supported version.
 
 ## [2.7.0] - 2026-12-28
 
