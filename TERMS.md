@@ -41,7 +41,7 @@ Except as expressly permitted by applicable law, you shall not:
 
 ## 4. Security & Performance Disclaimer ("AS IS")
 
-Order Samurai provides local security hooks: prompt-injection pattern blocking and, on Claude Code, credential detection that logs but does not redact. It does not cap your agents' spending.
+Order Samurai provides local security hooks: prompt-injection pattern blocking and, on Claude Code, credential detection that logs and hides known credentials in Bash and Read output from the model. It does not cap your agents' spending.
 
 > **IMPORTANT DISCLAIMER**: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
 >

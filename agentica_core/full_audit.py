@@ -169,7 +169,7 @@ def render(now: datetime, version: str, doctor: dict, spend: dict | None, logs_d
                 lines.append(f"| Tokens {name} | {value if value is not None else 'unavailable (not recorded)'} |")
             lines += ["", f"Token usage recorded in {stats['tokens_recorded_sessions']} of {stats['sessions_scanned']} sessions.", ""]
             if harness == "codex":
-                lines += ["Estimated cost: unavailable for Codex (logs record tokens, not prices).", ""]
+                lines += [f"{_cell(stats['cost_line'])}.", ""]
 
     lines += ["## Weekly telemetry", ""]
     if weekly is None:

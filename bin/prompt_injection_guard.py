@@ -3,11 +3,14 @@
 """
 prompt_injection_guard.py — PreToolUse prompt injection guard
 Implements regex pattern matching + local Gemma semantic scoring.
-Fails open on timeout (3s) or offline.
+The semantic stage is skipped when the local model is offline or slow (3s). An error in the
+guard itself blocks the call: exit 2, always with a reason on stderr, because Codex and
+Gemini CLI let the call through on a silent exit 2.
 """
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import os
 import re
@@ -125,23 +128,22 @@ def _redact_secrets(text: str) -> str | None:
 
 
 def _read_payload() -> dict:
-    try:
-        raw = sys.stdin.read()
-        return json.loads(raw) if raw.strip() else {}
-    except Exception:
-        return {}
-
-def _read_gemini_payload() -> dict:
-    """The payload, or an exception when stdin is non-empty but is not a JSON object.
-    Gemini CLI proceeds when a hook prints nothing and exits 0, so unlike _read_payload
-    this never turns unreadable input into "nothing to scan"."""
-    raw = sys.stdin.read()
+    """The payload, or an exception when stdin is non-empty but is not a JSON object:
+    unreadable input is never treated as "nothing to scan"."""
+    raw = sys.stdin.buffer.read().decode("utf-8", errors="replace")
     if not raw.strip():
         return {}
     payload = json.loads(raw)
     if not isinstance(payload, dict):
         raise ValueError("hook input is not a JSON object")
     return payload
+
+
+# The guard stops itself before the harness's 10 s limit does: a harness that kills a slow
+# hook lets the call through, while our own exit blocks it. faulthandler's timer runs outside
+# the interpreter, so it also ends a regex that never returns; it writes a trace to stderr and
+# exits 1, which the installed command (`... || exit 2`) turns into a block.
+_SELF_LIMIT_S = 8.0
 
 
 _SEMANTIC_DEADLINE_S = 3.5  # whole call, well inside the 10 s hook timeout
@@ -331,8 +333,16 @@ def _emit_gemini_verdict(blocked: bool, detail: str) -> None:
         _write_json({})
 
 
+# What bin/secret_scrubber_realtime.py shows the model in place of a secret.
+_HIDDEN_SECRET = re.compile(r"\[hidden by Order Samurai: [a-z_]+\]")
+
+
 def _scan(payload: dict, harness: str | None) -> tuple[int, str]:
     """(exit code, reason) for one hook payload; 2 blocks."""
+    if payload.get("toolInputTruncated"):  # Grok Build cuts input over about 131,000 characters
+        detail = "the call is too large to check completely; split it into smaller ones"
+        sys.stderr.write(f"[ORDER SAMURAI] Blocked: {detail}\n")
+        return 2, detail
     tool_name = payload.get("tool_name") or payload.get("toolName") or ""
     tool_input = payload.get("tool_input") or payload.get("toolInput") or {}
 
@@ -361,6 +371,12 @@ def _scan(payload: dict, harness: str | None) -> tuple[int, str]:
 
     if not input_str.strip():
         return 0, ""
+
+    if _HIDDEN_SECRET.search(input_str):
+        detail = ("this call contains a placeholder Order Samurai showed in place of a secret; running it could "
+                  "overwrite the real value. Leave that line unchanged or use the variable name")
+        sys.stderr.write(f"[ORDER SAMURAI] Blocked: {detail}\n")
+        return 2, detail
 
     confidence, detail = evaluate_input(input_str)
 
@@ -410,15 +426,15 @@ def main() -> int:
         return run_self_tests()
 
     harness = "gemini" if args.gemini else None
+    faulthandler.dump_traceback_later(_SELF_LIMIT_S, exit=True)
     try:
-        payload = _read_gemini_payload() if args.gemini else _read_payload()
+        payload = _read_payload()
         harness = harness or _harness_of(payload)
         code, detail = _scan(payload, harness)
     except Exception as error:
-        if harness is None:
-            raise
-        sys.stderr.write(f"\n[PROMPT INJECTION GUARD] Internal error, failing closed: {type(error).__name__}\n")
+        sys.stderr.write(f"[PROMPT INJECTION GUARD] Internal error, failing closed: {type(error).__name__}\n")
         code, detail = 2, "guard internal error (failing closed)"
+    faulthandler.cancel_dump_traceback_later()
     if harness == "cursor":
         _emit_cursor_verdict(code == 2, detail)
     elif harness == "gemini":

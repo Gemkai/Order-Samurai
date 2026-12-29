@@ -351,6 +351,18 @@
       "surface": "ModuleNotFoundError traceback and non-zero exit when agentica_core is not importable (run from an uninstalled clone)"
     },
     {
+      "file": "bin/run_agent.py",
+      "symbol": "<module>",
+      "imports": [],
+      "path_calls": [
+        "sys.path.insert"
+      ],
+      "scope": "public-only",
+      "class": "governance-root-seam",
+      "visibility": "visible",
+      "surface": "ModuleNotFoundError traceback and non-zero exit when agentica_core is not importable (run from an uninstalled clone)"
+    },
+    {
       "file": "bin/hitl_alerts.py",
       "symbol": "_bushido",
       "imports": [],
@@ -1400,6 +1412,17 @@
         "sys.path.insert"
       ],
       "class": "test-governance-seam"
+    },
+    {
+      "file": "tests/test_secret_hiding.py",
+      "symbol": "run",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "scope": "public-only",
+      "class": "test-harness-unresolved",
+      "provenance": "unresolved"
     },
     {
       "file": "tests/test_first_blood.py",

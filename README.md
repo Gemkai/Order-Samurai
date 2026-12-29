@@ -10,20 +10,20 @@ agents cost. It runs on your machine and sends no telemetry.
 curl -fsSL https://www.ordersamurai.ai/install.sh | bash
 ```
 
-Needs macOS or Linux and Python 3.11+. It works with Claude Code, Codex, Cursor and Gemini CLI;
-coverage differs by tool. Restart your agent afterwards, and in Codex run `/hooks` to approve the
+Needs macOS or Linux and Python 3.11+. It works with Claude Code, Codex, Cursor, Grok Build and
+Gemini CLI; coverage differs by tool. Restart your agent afterwards, and in Codex run `/hooks` to approve the
 hook. Then:
 
 ```bash
-python3 ~/.samurai/core/bin/samurai doctor      # check that the guards work
+python3 ~/.samurai/core/bin/samurai doctor      # check that the guards work (--live tests each tool)
 python3 ~/.samurai/core/bin/samurai audit       # spend estimate and health report
 python3 ~/.samurai/core/bin/samurai uninstall   # remove it
 ```
 
-**What it does not do.** It is not a sandbox: it does not block destructive commands, hide secrets
-from the agent or cap spending. It matches known injection phrases, so new wording can get through,
-and text that quotes those phrases can be blocked. See the
-[onboarding guide](docs/ONBOARDING.md) for what each tool gets.
+**What it does not do.** It is not a sandbox: it does not block destructive commands or cap
+spending. It hides known secrets from the agent only on Claude Code, in Bash and Read output. It
+matches known injection phrases, so new wording can get through, and text that quotes those phrases
+can be blocked. See the [onboarding guide](docs/ONBOARDING.md) for what each tool gets.
 
 The rest of this file is for contributors working from a checkout.
 
@@ -107,10 +107,10 @@ One address for support, bug reports and feedback: **support@agentica-llc.biz**.
 ## Recent Major Advancements
 
 - **Repair scope (September 23, 2026)**: Broad autonomous LLM repair and auto-apply are retired. Order Samurai supports diagnosis, staged patches for explicit human review and approval, and existing bounded deterministic maintenance. A passing check alone does not authorize applying a repair.
-- **Fail-closed reflex gate**: `BUSHIDO_FAIL_OPEN=false`, `REFLEX_REQUIRE_GRANT=true` enforced deterministically. These settings govern the reflex repair gate. The prompt-injection guard is a separate hook and differs by harness: if the guard itself errors or receives a malformed payload, the call goes through on Claude Code and Codex (fails open) and is blocked on Cursor and Gemini CLI (fails closed).
+- **Fail-closed reflex gate**: `BUSHIDO_FAIL_OPEN=false`, `REFLEX_REQUIRE_GRANT=true` enforced deterministically. These settings govern the reflex repair gate. The prompt-injection guard is a separate hook: if it errors, crashes, runs past its own 8-second limit or receives input it can't read, the call is blocked (fails closed) on Claude Code, Codex, Gemini CLI, Grok Build and the Cursor desktop app. If Codex, Gemini CLI or Grok Build gives up on the hook itself (their own hook timeout), the call goes through.
 - **9 Live Knowledge Retrieval Measurements**: Real-time tracking of embedding cache hit rates, p50/p95 latency, collection search failures, and prompt cache reuse across Claude and Codex.
 
 ## Commercial Tiering (Strictly 2 Tiers — Zero Subscriptions)
 
-1. **Free Core ($0 Forever)**: Prompt-injection guard in supported hooks (fails open on Claude Code and Codex if the guard itself errors; fails closed on Cursor and Gemini CLI), secret detection log on Claude Code, the full Security pillar, `samurai audit` with a spend estimate and your newest report, and patch review before anything is applied. No tool guarantees interception of every attack or protection outside registered hooks.
-2. **Pro Lifetime ($199 One-Time / Perpetual)**: everything in Free, plus the Bow (operations), Brush (architecture) and Arts (quality) pillars, and full report and repair history.
+1. **Free Core ($0 Forever)**: Prompt-injection guard in supported hooks (blocks the call if the guard itself errors), a secret detector on Claude Code that logs secrets and hides them from the model, the full Security pillar with its agents, `samurai audit` with a spend estimate and your newest report, and patch review before anything is applied. No tool guarantees interception of every attack or protection outside registered hooks.
+2. **Pro Lifetime ($199 One-Time / Perpetual)**: everything in Free, plus the Bow (operations), Brush (architecture) and Arts (quality) pillars with their agents, and full report and repair history.

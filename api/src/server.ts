@@ -7,15 +7,16 @@ import { spawn, spawnSync, type ChildProcess } from 'child_process'
 import fs from 'fs'
 import path from 'path'
 import { ORDER_SAMURAI_ROOT, GOVERNANCE_ROOT, WID_PAYLOAD_PATH, VERDICT_RECORD_SCHEMA_PATH } from './state.js'
-import { ReflexEngine, REFLEX_MAX_TURNS, checkWarnOnly, type ReflexEntry } from './reflex-engine.js'
+import { ReflexEngine, checkWarnOnly, type ReflexEntry } from './reflex-engine.js'
 import { resolvePythonBin } from './python-bin.js'
+import { agentRunArgs } from './agent-run.js'
 import { createVersionHandler } from './version.js'
 import type { RoninStatus, ServerMsg, ClientMsg, VerdictRecord } from './types.js'
 
 const PORT = 3001
 
 // ── Network exposure hardening ────────────────────────────────────────────────
-// This server can spawn an auto-editing `claude` agent in the repo, so it MUST NOT be
+// This server can start coding agents in the repo, so it MUST NOT be
 // reachable off-host or drivable cross-origin. Secure by default; DOJO_BIND_HOST lets an
 // advanced operator opt into a wider bind (e.g. a trusted container network) knowingly.
 const HOST = process.env['DOJO_BIND_HOST'] ?? '127.0.0.1'
@@ -46,7 +47,7 @@ function requireLocalTrusted(req: Request, res: Response, next: NextFunction): v
   next()
 }
 
-// ── Skill exec (headless claude --print) ─────────────────────────────────────
+// ── Agent runs (bin/run_agent.py, read-only) ─────────────────────────────────
 const EXEC_TIMEOUT_MS = 5 * 60 * 1000 // 5 minutes
 let execChild: ChildProcess | null = null
 
@@ -104,17 +105,15 @@ function spawnExec(command: string, scope?: string): void {
 
   broadcast({ type: 'exec_status', status: 'running' as RoninStatus })
 
-  // Build args: skill commands become `claude --print -p "<command>"`. A `scope` (the worst-
-  // contributing project, set on per-project metric reflexes by reflexes.py) is appended to the
-  // prompt so a manual run concentrates on that project instead of the whole governance tree.
-  const promptText = scope
-    ? `${command.trim()} — concentrate this remediation on the single worst-contributing project this window: ${scope}`
-    : command.trim()
+  // A /command runs the matching agent in agents/ with whichever coding tool the user has
+  // (Claude Code, Codex, Gemini CLI or Grok Build). The runner holds the tool to reading and
+  // sends any fix to the patch review queue. A `scope` (the worst-contributing project, set on
+  // per-project metric reflexes by reflexes.py) makes the run concentrate on that project.
   let cmd: string
   let args: string[]
   if (isSkill) {
-    cmd = 'claude'
-    args = ['--print', '-p', promptText, '--permission-mode', 'acceptEdits', '--max-turns', REFLEX_MAX_TURNS]
+    cmd = resolvePythonBin()
+    args = agentRunArgs(command.trim(), scope)
   } else {
     // Strip leading 'claude' and forward remaining args
     const parts = command.trim().split(/\s+/)
@@ -122,7 +121,7 @@ function spawnExec(command: string, scope?: string): void {
     args = parts.slice(1)
     // P3-1: never forward privilege-escalating flags on a raw `claude` invocation, even though
     // this channel is already loopback+Origin fenced (P2-1). Defence-in-depth: a forwarded
-    // --dangerously-skip-permissions would drop the acceptEdits sandbox entirely.
+    // --dangerously-skip-permissions would drop its permission checks entirely.
     const FORBIDDEN_FLAGS = ['--dangerously-skip-permissions', '--permission-mode']
     if (args.some(a => FORBIDDEN_FLAGS.some(f => a === f || a.startsWith(f + '=')))) {
       broadcast({ type: 'exec_status', status: 'error' as RoninStatus })
@@ -143,7 +142,7 @@ function spawnExec(command: string, scope?: string): void {
   let settled = false
   const child = spawn(spawnCmd, spawnArgs, {
     cwd: ORDER_SAMURAI_ROOT,
-    env: { ...process.env },
+    env: { ...process.env, ORDER_SAMURAI_ROOT, WID_PAYLOAD_PATH },
     stdio: ['ignore', 'pipe', 'pipe'],  // ignore stdin — prevents claude's "no stdin" 3s wait
   })
   execChild = child
@@ -163,7 +162,7 @@ function spawnExec(command: string, scope?: string): void {
     outputBuffer += chunk
     chunk.split('\n')
       .filter(l => l.trim())
-      .forEach(line => broadcast({ type: 'exec_output', line: line.slice(0, 500) }))
+      .forEach(line => broadcast({ type: 'exec_output', line: line.slice(0, 4000) }))
   }
   child.stdout?.on('data', handleData)
   child.stderr?.on('data', handleData)
@@ -179,7 +178,7 @@ function spawnExec(command: string, scope?: string): void {
     const isLimit = code !== 0 && /5-hour limit|weekly limit|quota exceeded|limit reached|rate limit/i.test(outputBuffer)
     if (isLimit) {
       // No secondary model in the public build — report the limit as a terminal error.
-      broadcast({ type: 'exec_output', line: '⚠️ Claude Code CLI limit reached — try again after the limit window resets.' })
+      broadcast({ type: 'exec_output', line: '⚠️ Your coding tool reached its usage limit. Try again after it resets.' })
       broadcast({ type: 'exec_status', status: 'error' as RoninStatus })
       return
     }
@@ -188,7 +187,8 @@ function spawnExec(command: string, scope?: string): void {
     broadcast({ type: 'exec_status', status: status as RoninStatus })
 
     if (status === 'done') {
-      // 1. Append to exec_log.jsonl so remediation.efficacy() can see this skill run
+      // 1. Append to exec_log.jsonl. An agent run only reports and proposes, so it is logged as
+      //    'report', not 'done': remediation.efficacy() counts 'done' rows as attempted repairs.
       try {
         const skillName = command.trim().startsWith('/')
           ? command.trim().slice(1).split(/\s+/)[0]
@@ -197,7 +197,7 @@ function spawnExec(command: string, scope?: string): void {
           timestamp: new Date().toISOString(),
           command: command.trim(),
           skill: skillName,
-          status: 'done',
+          status: isSkill ? 'report' : 'done',
         }) + '\n'
         fs.appendFileSync(path.join(ORDER_SAMURAI_ROOT, 'state', 'exec_log.jsonl'), entry, 'utf8')
       } catch { /* ignore write failures — exec_log is best-effort */ }
@@ -264,7 +264,7 @@ const server = createServer(app)
 const wss = new WebSocketServer({
   server,
   path: '/ws',
-  // The /ws channel accepts {type:'exec'} messages that spawn an auto-editing agent, and
+  // The /ws channel accepts {type:'exec'} messages that start a coding agent, and
   // browsers apply NO CORS/same-origin policy to outbound WebSocket connections — so a page
   // the operator visits could otherwise drive it. A browser always sends a truthful Origin
   // it cannot forge from JS; reject any not on the dashboard allow-list. No Origin (local

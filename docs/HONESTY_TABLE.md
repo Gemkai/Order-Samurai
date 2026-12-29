@@ -23,9 +23,9 @@ Order Samurai's core value proposition is **provenance-transparent governance**.
 ## Runtime Coverage & Telemetry Bounds
 
 ### Claude Code (Primary v1 Runtime)
-- **Hooks Active**: `PreToolUse` (prompt injection defense), `PostToolUse` (secret detector: logs, does not redact).
+- **Hooks Active**: `PreToolUse` (prompt injection defense), `PostToolUse` (secret detector: logs known secrets in Bash and Read output and hides them from the model; Grep results, `@` mentions and a failed command's output are not covered).
 - **Telemetry Captured**: Tool invocation types, parameters, execution status, secret detection counts, and budget ledger records.
-- **Gate failure behaviour**: Security hooks execute synchronously (`async: false`). `BUSHIDO_FAIL_OPEN=false` makes the reflex repair gate block on failure; it does not govern the prompt-injection guard. The prompt-injection guard is a separate hook and differs by harness: if the guard itself errors or receives a malformed payload, the call goes through on Claude Code and Codex (fails open) and is blocked on Cursor and Gemini CLI (fails closed).
+- **Gate failure behaviour**: Security hooks execute synchronously (`async: false`). `BUSHIDO_FAIL_OPEN=false` makes the reflex repair gate block on failure; it does not govern the prompt-injection guard. The prompt-injection guard is a separate hook: if it errors, crashes, runs past its own 8-second limit or receives input it can't read, the call is blocked (fails closed) on Claude Code, Codex, Gemini CLI, Grok Build and the Cursor desktop app. If Codex, Gemini CLI or Grok Build gives up on the hook itself (their own hook timeout), the call goes through.
 
 ### Other Agent Runtimes (Codex / Custom Agents)
 - **Status in v1**: Adapter interface supported via `runtime_paths.py` & standard JSONL schema. Metrics render `SIMULATED` until native adapter hooks are initialized.

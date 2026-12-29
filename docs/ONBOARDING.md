@@ -16,12 +16,12 @@ both, plus verification and troubleshooting.
 | Capability | Free (Apache-2.0) | Pro ($199 lifetime) |
 |---|---|---|
 | Prompt-injection guard: blocks tool calls that contain known injection phrases | ✅ | ✅ |
-| Secret detector on Claude Code: logs credentials seen in Bash and Read output (does not redact) | ✅ | ✅ |
-| Fail-closed reflex repair gate (the prompt-injection guard fails open on Claude Code and Codex if it errors) | ✅ | ✅ |
-| Security pillar (Sword) in the web dashboard | ✅ | ✅ |
+| Secret detector on Claude Code: logs credentials seen in Bash and Read output and hides them from the model (not Grep results, `@` mentions or the output of a command that failed) | ✅ | ✅ |
+| Fail-closed reflex repair gate (the prompt-injection guard also blocks if it errors) | ✅ | ✅ |
+| Security pillar (Sword) in the web dashboard, with its agents | ✅ | ✅ |
 | `samurai audit` with spend estimate, newest report | ✅ | ✅ |
 | Patch review before anything is applied | ✅ | ✅ |
-| **Bow, Brush and Arts pillars** | — | ✅ |
+| **Bow, Brush and Arts pillars, with their agents** | — | ✅ |
 | **Full report and repair history** | — | ✅ |
 | Honesty invariant (MEASURED vs SIMULATED labels) | ✅ | ✅ |
 | 14-day money-back guarantee | — | ✅ |
@@ -80,7 +80,8 @@ one result line per harness:
 - **Codex** (found when `codex` is on your PATH or the ChatGPT app's bundled Codex is
   installed): the prompt-injection guard is appended to `$CODEX_HOME/hooks.json`
   (default `~/.codex/hooks.json`). Codex skips a new hook until you approve it: open
-  Codex, run `/hooks` and approve the Order Samurai hook. Your existing Codex hooks keep
+  Codex, run `/hooks` and approve the Order Samurai hook. An update that changes the hook
+  needs one new approval. Your existing Codex hooks keep
   their content, order and approvals.
 
 - **Cursor** (found when `cursor` or `cursor-agent` is on your PATH or `Cursor.app` is in
@@ -90,6 +91,10 @@ one result line per harness:
   A `~/.cursor` folder alone does not count as an install and is skipped. Restart Cursor
   (or reload the window) so it re-reads the file. Your other Cursor hooks keep their
   content and order.
+- **Grok Build** (found when `grok` is on your PATH): the prompt-injection guard is added as
+  its own file, `$GROK_HOME/hooks/order-samurai.json` (default `~/.grok/hooks/`). Grok
+  Build's terminal app does not run the hooks in `~/.cursor/hooks.json` by default (tested
+  with version 1.0.121), so the Cursor entry above does not protect it.
 - **Gemini CLI** (found when `gemini` is on your PATH): the prompt-injection guard is added
   to the `hooks` section of `~/.gemini/settings.json` as a `BeforeTool` hook. That file
   also holds your auth, theme, MCP servers and every other Gemini setting; Order Samurai
@@ -99,13 +104,18 @@ one result line per harness:
   other Gemini hooks keep their content and order.
 
 To choose harnesses yourself, run `samurai install --harness claude`, `--harness codex`,
-`--harness cursor`, `--harness gemini` or a comma list such as `--harness claude,gemini` (or set `SAMURAI_HARNESS`). The choice is remembered on later
+`--harness cursor`, `--harness grok`, `--harness gemini` or a comma list such as `--harness claude,gemini` (or set `SAMURAI_HARNESS`). The choice is remembered on later
 installs. Existing configs are backed up to `~/.samurai/backups/` before any change, and
 `~/.samurai/install.json` records exactly what was written so uninstall removes only that.
 
-**What the Codex guard covers.** It scans the `Bash` and `apply_patch` calls Codex sends to
-`PreToolUse` hooks (for `apply_patch`, only the lines a patch adds and its file names). It
-does **not** cover input written with `write_stdin` to an already-running shell, MCP tools,
+**If the guard itself fails.** An error, a crash, input it can't read or a missing Python all
+block the call, and the guard stops itself after 8 seconds and blocks. Codex, Gemini CLI and
+Grok Build let a call through if their own hook timeout runs out first; no setting changes
+that today.
+
+**What the Codex guard covers.** It scans the `Bash`, `apply_patch` and MCP tool calls Codex
+sends to `PreToolUse` hooks (for `apply_patch`, only the lines a patch adds and its file
+names). It does **not** cover input written with `write_stdin` to an already-running shell,
 other tool routes, or anything at all while hooks are disabled in Codex
 (`[features] hooks = false` or a managed policy). The secret detector is not mirrored to
 Codex.
@@ -114,16 +124,15 @@ Codex.
 calls (`beforeMCPExecution`) and `Write` tool calls (`preToolUse`) that the Cursor desktop app
 sends to hooks. It does **not** cover file reads, other tools, Tab completions, or any hook
 level above or beside the user file (enterprise, team and project `hooks.json` are never
-touched). Cursor documents hooks for its desktop app; whether the `cursor-agent` command-line
-tool runs all of these events is not confirmed, and community reports say it wires fewer of
-them, so do not assume the CLI is covered until you have tested it. Order Samurai writes no
+touched). It covers the desktop app only: the terminal app is now Grok Build, which has its
+own hook (below), and nobody has tested older `cursor-agent` versions. Order Samurai writes no
 secret-detector hook for Cursor.
 
 **Cursor also runs your Claude Code hooks.** Cursor's third-party-hooks import
 (Cursor Settings, Agents, Third-Party Imports, "Include Third-Party Plugins, Skills, and Other
 Configs", on by default) loads `~/.claude/settings.json`, mapping `PreToolUse` and
 `PostToolUse` to `preToolUse` and `postToolUse`. With Claude Code installed, Cursor therefore
-also runs the Claude guard (not `failClosed`: a crash there lets the call through) and the
+also runs the Claude guard (without `failClosed`) and the
 Claude secret detector, so a write can be scanned twice. That is harmless, but it means the
 `failClosed` entries above are the ones Cursor enforces strictly. Switching that setting off
 leaves only the entries in `~/.cursor/hooks.json`.
@@ -134,6 +143,11 @@ from the environment Cursor itself was launched with: on macOS a GUI app often h
 Line Tools. Because the entries are `failClosed`, a `python3` Cursor cannot find blocks every
 shell, MCP and `Write` call. Run a harmless command in Cursor after installing and confirm it
 still works, then confirm a command containing a known injection phrase is refused.
+
+**What the Grok Build guard covers.** It scans shell commands, file writes and edits, and MCP
+tool calls, and web fetches. It does **not** cover file reads or web search. Grok shows hooks only the first
+131,000 characters or so of a call, so the guard blocks larger ones. Order Samurai writes no
+secret-detector hook for Grok Build.
 
 **What the Gemini CLI guard covers.** It scans the arguments of the shell tool
 (`run_shell_command`), the file-writing tools (`write_file`, `replace`), every MCP tool
@@ -186,7 +200,14 @@ injection phrase is refused with Order Samurai's message.
 
 ```bash
 samurai doctor
+samurai doctor --live    # optional: about a minute
 ```
+
+`--live` starts each tool you have (Claude Code, Codex, Gemini CLI, Grok Build) in a throwaway
+folder, with a stand-in model on your own machine that asks for a command the guard must
+block, and fails if the command runs. It uses no account and no quota. For Codex it uses the
+approval you gave in `/hooks`, so it fails until you approve the hook. It can't test the Cursor
+desktop app, or settings a project or an administrator adds on top.
 
 Require `samurai doctor` to exit successfully and show registered hooks plus
 `License Tier: FREE`. Missing hook registration is a failed installation, not an
@@ -224,8 +245,9 @@ newest report, Pro the full history. Every metric is labelled **MEASURED** or **
 real telemetry versus a calibration placeholder.
 
 That's it. Tool calls that contain known prompt-injection phrases are now blocked. On Claude
-Code, credentials in command and file output are logged to `~/.claude/data/`; they are not
-hidden from the agent. New phrasings can get through, and destructive commands are not blocked.
+Code, known credentials in Bash and Read output are hidden from the model and logged to
+`~/.claude/data/`. Grep results, `@` mentions and the output of a command that failed are not covered (`SAMURAI_HIDE_SECRETS=0`
+logs without hiding). New phrasings can get through, and destructive commands are not blocked.
 
 ---
 
@@ -282,6 +304,14 @@ You should see `Order Samurai — PRO tier` with your machine name and activatio
 
 ### 3. Use the Pro features
 
+- **Agents**: the dashboard's command buttons start one of eight agents (`samurai agents` lists
+  them). An agent runs in the coding tool you have: Claude Code, Codex, Gemini CLI or Grok
+  Build, under your own account and quota with that provider. It uses the first one it finds;
+  `samurai agents use <tool>` picks one, and a picked tool is never swapped for another. The
+  agent can read files but not change them. It returns a report, and a fix is saved as a patch
+  for your review. Applying a patch with `bin/review_pending_patch.py` needs an install that is
+  a git checkout; the standard download is not one, so there use the patch as a guide. The
+  Security pillar's agents are in Free.
 - **Bow, Brush and Arts pillars** and the full report history: open the dashboard (Part 1).
 - **Repair review**: inspect staged patches and their validation evidence before explicitly
   approving and applying a change. A Pro license does not authorize

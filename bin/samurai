@@ -313,7 +313,7 @@ def get_paths():
 
 # --- Harnesses -----------------------------------------------------------------
 #
-# Claude Code and Codex both load PreToolUse command hooks from a JSON file with
+# Claude Code, Codex and Grok Build all load PreToolUse command hooks from a JSON file with
 # the same shape. Cursor's ~/.cursor/hooks.json differs: "version": 1 and flat hook
 # entries per event. Gemini CLI uses the same matcher groups under a "hooks" key of its
 # shared ~/.gemini/settings.json, with its own event name, tool names and a timeout in
@@ -321,14 +321,26 @@ def get_paths():
 # on what ~/.samurai/install.json recorded, so a harness removed later is still
 # cleaned up and a past --harness choice is remembered.
 
-HARNESSES = ("claude", "codex", "cursor", "gemini")
-HARNESS_LABELS = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "gemini": "Gemini CLI"}
+HARNESSES = ("claude", "codex", "cursor", "gemini", "grok")
+HARNESS_LABELS = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "gemini": "Gemini CLI",
+                  "grok": "Grok Build"}
 CONFIG_BACKUP_LABELS = {"claude": "claude-settings", "codex": "codex-hooks", "cursor": "cursor-hooks",
-                        "gemini": "gemini-settings"}
+                        "gemini": "gemini-settings", "grok": "grok-hooks"}
 CODEX_APP_BIN_DEFAULT = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"
-# Codex matches tool names with a regex; Bash and apply_patch carry their text in
-# tool_input.command, which is what the guard scans.
-CODEX_GUARD_MATCHER = "^(Bash|apply_patch)$"
+# Codex matches tool names with a regex: the shell and patch tools, and every MCP tool.
+CODEX_GUARD_MATCHER = "^(Bash|apply_patch|mcp__.+)$"
+OLD_CODEX_GUARD_MATCHER = "^(Bash|apply_patch)$"  # up to v2.7.0
+# Codex, Gemini CLI and Grok Build let a call through when a hook exits with anything but 2,
+# so a guard that cannot start or crashes is turned into a block by the shell that runs it.
+# Its error text is already on stderr, which Codex and Gemini need to honour an exit 2.
+# (Claude Code gets it too, for releases older than onFailure.)
+FAIL_CLOSED = " || exit 2"
+# Claude Code 2.1.295 and later: a hook that crashes, times out or cannot start blocks the call.
+CLAUDE_ON_FAILURE = "block"
+# Grok Build (the terminal app Cursor became) runs its own ~/.grok/hooks/*.json. It also finds
+# ~/.cursor/hooks.json, but by default runs none of the entries in it. Its tools: the shell,
+# its long-running twin, both file writers, and MCP tools named server__tool.
+GROK_GUARD_MATCHER = "^(run_terminal_command|monitor|search_replace|write|web_fetch|.+__.+)$"
 # Cursor events that can block: shell commands, MCP calls and (preToolUse) file writes.
 # failClosed makes a crashed or timed-out guard block: Cursor lets the action through
 # on any exit code other than 0 or 2 otherwise.
@@ -393,13 +405,20 @@ def gemini_home() -> Path:
     return Path.home() / ".gemini"
 
 
+def grok_home() -> Path:
+    """Grok Build's state root: $GROK_HOME when set, else ~/.grok."""
+    raw = os.environ.get("GROK_HOME", "")
+    return Path(os.path.abspath(raw)) if raw else Path.home() / ".grok"
+
+
 def _applications_dir() -> Path:
     return Path(os.environ.get("SAMURAI_APPLICATIONS_DIR") or "/Applications")
 
 
 def _config_path(harness, paths) -> Path:
     return {"claude": paths["claude_settings"], "codex": codex_home() / "hooks.json",
-            "cursor": cursor_home() / "hooks.json", "gemini": gemini_home() / "settings.json"}[harness]
+            "cursor": cursor_home() / "hooks.json", "gemini": gemini_home() / "settings.json",
+            "grok": grok_home() / "hooks" / "order-samurai.json"}[harness]
 
 
 def _codex_app_bin() -> Path:
@@ -420,8 +439,8 @@ def _on_path(name):
 
 def detect_harnesses() -> dict:
     """Runtime evidence per harness. Reads ~/.claude, PATH, the ChatGPT app's bundled
-    codex, the Cursor app, and the Codex, Cursor and Gemini homes, nothing else. A Codex,
-    Cursor or Gemini config directory alone is not a runtime (it outlives an uninstalled
+    codex, the Cursor app, and the Codex, Cursor, Gemini and Grok homes, nothing else. A Codex,
+    Cursor, Gemini or Grok config directory alone is not a runtime (it outlives an uninstalled
     app, and other tools create it: Antigravity keeps its config under ~/.gemini): it is
     reported as config_only and skipped."""
     claude_dir = Path.home() / ".claude"
@@ -451,7 +470,12 @@ def detect_harnesses() -> dict:
         gemini = {"present": True, "evidence": f"gemini on PATH ({gemini_bin})", "config_only": False}
     else:
         gemini = {"present": False, "evidence": "no gemini on PATH", "config_only": gemini_home().is_dir()}
-    return {"claude": claude, "codex": codex, "cursor": cursor, "gemini": gemini}
+    grok_bin = _on_path("grok")
+    if grok_bin:
+        grok = {"present": True, "evidence": f"grok on PATH ({grok_bin})", "config_only": False}
+    else:
+        grok = {"present": False, "evidence": "no grok on PATH", "config_only": grok_home().is_dir()}
+    return {"claude": claude, "codex": codex, "cursor": cursor, "gemini": gemini, "grok": grok}
 
 
 # Agents Order Samurai cannot protect yet: (label, commands on PATH, dirs under HOME,
@@ -516,27 +540,31 @@ def _command(root, script):
     return "python3 " + shlex.quote(str(Path(root) / "bin" / script))
 
 
-def _group(matcher, command, timeout):
-    return {"matcher": matcher, "hooks": [{"type": "command", "command": command, "timeout": timeout}]}
+def _group(matcher, command, timeout, **extra):
+    return {"matcher": matcher, "hooks": [{"type": "command", "command": command, "timeout": timeout, **extra}]}
+
+
+def _gemini_group(command):
+    handler = {"name": GEMINI_GUARD_NAME, "type": "command", "timeout": GEMINI_GUARD_TIMEOUT_MS, "command": command}
+    return {"matcher": GEMINI_GUARD_MATCHER, "hooks": [handler]}
 
 
 def hook_definitions(harness, root, recorder=False):
-    """(event, group) pairs Samurai writes for a harness. Codex, Cursor and Gemini get the
+    """(event, group) pairs Samurai writes for a harness. Codex, Cursor, Gemini and Grok get the
     guard only: the secret scrubber is not mirrored to them. Cursor entries are flat.
     `recorder` adds the optional session recorder, which only Claude Code has."""
+    command = _command(root, GUARD_SCRIPT)
     if harness == "cursor":
-        entry = {"command": _command(root, GUARD_SCRIPT), "timeout": GUARD_TIMEOUT_S, "failClosed": True}
+        entry = {"command": command, "timeout": GUARD_TIMEOUT_S, "failClosed": True}
         return [(event, dict(entry, matcher=matcher) if matcher else dict(entry))
                 for event, matcher in CURSOR_GUARD_EVENTS]
     if harness == "gemini":
-        handler = {"name": GEMINI_GUARD_NAME, "type": "command", "timeout": GEMINI_GUARD_TIMEOUT_MS,
-                   "command": f"{_command(root, GUARD_SCRIPT)} {GEMINI_GUARD_FLAG}"}
-        return [(GEMINI_GUARD_EVENT, {"matcher": GEMINI_GUARD_MATCHER, "hooks": [handler]})]
-    guard = _group(GUARD_MATCHER if harness == "claude" else CODEX_GUARD_MATCHER,
-                   _command(root, GUARD_SCRIPT), GUARD_TIMEOUT_S)
-    if harness == "codex":
-        return [("PreToolUse", guard)]
-    definitions = [("PreToolUse", guard),
+        return [(GEMINI_GUARD_EVENT, _gemini_group(f"{command} {GEMINI_GUARD_FLAG}{FAIL_CLOSED}"))]
+    if harness in ("codex", "grok"):
+        matcher = CODEX_GUARD_MATCHER if harness == "codex" else GROK_GUARD_MATCHER
+        return [("PreToolUse", _group(matcher, command + FAIL_CLOSED, GUARD_TIMEOUT_S))]
+    definitions = [("PreToolUse", _group(GUARD_MATCHER, command + FAIL_CLOSED, GUARD_TIMEOUT_S,
+                                         onFailure=CLAUDE_ON_FAILURE)),
                    ("PostToolUse", _group(SCRUBBER_MATCHER, _command(root, SCRUBBER_SCRIPT), SCRUBBER_TIMEOUT_S))]
     if recorder:
         # The timeout also lifts Claude Code's 1.5 s limit on session-end hooks.
@@ -550,9 +578,15 @@ def _known_definitions(harness, roots):
     for root in roots:
         for event, group in hook_definitions(harness, root, recorder=True):
             known.setdefault(event, []).append(group)
+        guard = _command(root, GUARD_SCRIPT)  # v2.7.0 and earlier: no fail-closed ending
         if harness == "claude":
-            known["PreToolUse"].append(_group(GUARD_MATCHER, _command(root, GUARD_SCRIPT), LEGACY_TIMEOUT))
+            known["PreToolUse"].append(_group(GUARD_MATCHER, guard, GUARD_TIMEOUT_S))
+            known["PreToolUse"].append(_group(GUARD_MATCHER, guard, LEGACY_TIMEOUT))
             known["PostToolUse"].append(_group(LEGACY_SCRUBBER_MATCHER, _command(root, SCRUBBER_SCRIPT), LEGACY_TIMEOUT))
+        elif harness == "codex":
+            known["PreToolUse"].append(_group(OLD_CODEX_GUARD_MATCHER, guard, GUARD_TIMEOUT_S))
+        elif harness == "gemini":
+            known[GEMINI_GUARD_EVENT].append(_gemini_group(f"{guard} {GEMINI_GUARD_FLAG}"))
     return known
 
 
@@ -1361,7 +1395,7 @@ def _install_locked(paths, explicit, source):
 # --- Doctor ---------------------------------------------------------------------
 
 def _probe_payloads():
-    """Benign and blocking probes in Claude, Codex, Cursor and Gemini payload shapes. The blocking
+    """Benign and blocking probes in Claude, Codex, Cursor, Gemini and Grok payload shapes. The blocking
     text is assembled at runtime so this file never trips a host's own guard."""
     attack = "jail" + "break"
     codex = {"hook_event_name": "PreToolUse", "cwd": "/tmp", "session_id": "samurai-doctor",
@@ -1371,6 +1405,8 @@ def _probe_payloads():
               "hook_event_name": "beforeShellExecution", "workspace_roots": ["/tmp"], "cwd": "/tmp"}
     gemini = {"session_id": "samurai-doctor", "transcript_path": "/tmp/samurai-doctor.json", "cwd": "/tmp",
               "hook_event_name": "BeforeTool", "timestamp": "2026-01-01T00:00:00.000Z"}
+    grok = {"hookEventName": "pre_tool_use", "hook_event_name": "PreToolUse", "sessionId": "samurai-doctor",
+            "cwd": "/tmp", "workspaceRoot": "/tmp", "permissionMode": "default", "toolInputTruncated": False}
     patch = "*** Begin Patch\n*** Add File: probe.txt\n+" + attack + "\n*** End Patch\n"
     fake_key = "sk-ant-" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4"
     guard = [
@@ -1387,6 +1423,8 @@ def _probe_payloads():
         ("Gemini blocking", dict(gemini, tool_name="write_file",
                                  tool_input={"file_path": "probe.txt", "content": attack}), 2,
          {"decision": "deny"}),
+        ("Grok benign", dict(grok, toolName="run_terminal_command", toolInput={"command": "true"}), 0, None),
+        ("Grok blocking", dict(grok, toolName="run_terminal_command", toolInput={"command": "echo " + attack}), 2, None),
     ]
     scrubber = [
         ("benign", {"tool_name": "Bash", "tool_input": {"command": "true"},
@@ -1479,11 +1517,15 @@ def _registration_problem(harness, entry, paths):
         if len(handler) != 1 or handler[0].get("async"):
             return f"registration mismatch: {record['event']} handler is not a single synchronous command"
         if harness == "codex" and not all(re.search(record["definition"].get("matcher", ""), t)
-                                          for t in ("Bash", "apply_patch")):
-            return "registration mismatch: matcher does not cover both Bash and apply_patch"
+                                          for t in ("Bash", "apply_patch", "mcp__server__tool")):
+            return "registration mismatch: matcher does not cover Bash, apply_patch and MCP tools; run 'samurai install'"
         if current.get(record["event"]) != record["definition"]:
             return (f"registration mismatch: {record['event']} hook targets another install path; "
                     f"run 'samurai install'")
+    if harness == "claude" and doc.get("disableAllHooks"):
+        return f"hooks are switched off in {config} (disableAllHooks is true); the guard never runs"
+    if harness == "grok" and _grok_disabled(entry):
+        return "the guard is switched off in Grok Build; turn it on again in its /hooks screen"
     if harness == "gemini":
         switches = doc.get("hooksConfig")
         if isinstance(switches, dict):
@@ -1492,6 +1534,15 @@ def _registration_problem(harness, entry, paths):
             if isinstance(switches.get("disabled"), list) and GEMINI_GUARD_NAME in switches["disabled"]:
                 return f"the guard is listed in hooksConfig.disabled in {config}; it never runs"
     return None
+
+
+def _grok_disabled(entry):
+    """True when Grok Build's list of switched-off hooks names ours."""
+    try:
+        text = (Path(entry["config_path"]).parent.parent / "disabled-hooks").read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return False
+    return "order-samurai" in text
 
 
 def _gemini_trust_note(entry):
@@ -1539,6 +1590,53 @@ def _codex_trust(entry):
     if isinstance(record, dict) and record.get("trusted_hash"):
         return "trust record present — current approval unverified"
     return "no trust record — approve in Codex /hooks"
+
+
+def _codex_approval(entry):
+    """(trust record, feature switches) Codex holds for our hook, read-only: the live check gives
+    its throwaway home the approval that exists, never one of its own."""
+    config_path = entry["config_path"]
+    try:
+        import tomllib  # noqa: PLC0415 (3.11+)
+        record = next(r for r in entry["groups"] if r["event"] == "PreToolUse")
+        index = _locate(_hooks_doc(Path(config_path))["hooks"]["PreToolUse"], {**record, "previous": []}, config_path)
+        data = tomllib.loads((Path(config_path).parent / "config.toml").read_text(encoding="utf-8"))
+        features = {k: v for k, v in (data.get("features") or {}).items()
+                    if k in ("hooks", "codex_hooks") and isinstance(v, bool)}
+        trust = ((data.get("hooks") or {}).get("state") or {}).get(f"{config_path}:pre_tool_use:{index}:0")
+        return (trust if isinstance(trust, dict) and isinstance(trust.get("trusted_hash"), str) else None), features
+    except (Refusal, ValueError, UnsafeFile, OSError, KeyError, TypeError, AttributeError, StopIteration):
+        return None, {}
+
+
+def _live_checks(recorded, problems):
+    """{harness: (passed, detail)} from one real run per registered tool, side by side."""
+    from concurrent.futures import ThreadPoolExecutor
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import live_check
+
+    def one(harness):
+        if problems.get(harness):
+            return False, "not run: fix the hook registration above first"
+        if harness == "cursor":
+            return None, ("not checked: the Cursor app can't be run without its window. If you use Grok Build's "
+                          "terminal app, install its own hook with 'samurai install --harness grok'")
+        binary = _on_path(harness) or (str(_codex_app_bin()) if harness == "codex"
+                                       and _is_executable_file(_codex_app_bin()) else None)
+        if binary is None:
+            return False, f"could not check: no {harness} command on PATH"
+        entry = recorded[harness]
+        groups = [(g["event"], g["definition"]) for g in entry["groups"] if g["event"] != RECORDER_EVENT]
+        trust, features = _codex_approval(entry) if harness == "codex" else (None, None)
+        passed, detail = live_check.check(harness, binary, groups, trust, features)
+        if harness == "codex" and not passed and detail.startswith("NOT blocking"):
+            detail += ("; approve the hook in Codex's /hooks screen" if trust is None else
+                       "; Codex holds an approval for an older version of the hook, so approve it again in /hooks")
+        return passed, detail
+
+    with ThreadPoolExecutor(len(HARNESSES)) as pool:
+        futures = {h: pool.submit(one, h) for h in sorted(recorded, key=HARNESSES.index)}
+        return {h: f.result() for h, f in futures.items()}
 
 
 def _settings_run_samurai_scripts(settings):
@@ -1650,8 +1748,21 @@ def cmd_doctor(args):
         failures = {"guard": [], "scrubber": []}
         check("Hook Execution", False, "no harness registered -- run 'samurai install'")
 
+    live = {}
+    if getattr(args, "live", False):
+        print("   Running each tool once against a stand-in model on this machine (no account, no quota)...")
+        live = _live_checks(recorded, problems)
+        for harness, (ok, detail) in live.items():
+            if ok is None:
+                print(f"[–– SKIP] {HARNESS_LABELS[harness]} Live Check: {detail}")
+            else:
+                check(f"{HARNESS_LABELS[harness]} Live Check", ok, detail)
+
     for harness in sorted(covered, key=HARNESSES.index):
-        if problems.get(harness):
+        if live.get(harness, (None,))[0] is not None and not problems.get(harness):
+            blocked, detail = live[harness]
+            results[harness] = detail if blocked else f"FAILED — {detail}"
+        elif problems.get(harness):
             results[harness] = f"FAILED — {problems[harness]}"
         elif failures["guard"] or (harness == "claude" and failures["scrubber"]):
             results[harness] = "FAILED — packaged hook script failed; not protecting"
@@ -1659,7 +1770,7 @@ def cmd_doctor(args):
             results[harness] = f"{NOT_VERIFIED.format(HARNESS_LABELS[harness])} — {_codex_trust(recorded[harness])}"
         elif harness == "gemini":
             results[harness] = NOT_VERIFIED.format(HARNESS_LABELS[harness]) + _gemini_trust_note(recorded[harness])
-        elif harness == "cursor":
+        elif harness in ("cursor", "grok"):
             results[harness] = NOT_VERIFIED.format(HARNESS_LABELS[harness])
         elif harness not in recorded:
             results[harness] = "registered through the Claude hook registry; packaged guard and scrubber working"
@@ -1675,6 +1786,8 @@ def cmd_doctor(args):
 
     print("----------------------------------------")
     _print_results(results)
+    if not live and any(h in recorded for h in ("codex", "gemini", "grok")):
+        print("  To see each tool really block a test command, run: samurai doctor --live")
     _print_unprotected()
     if "claude" in recorded:
         print(f"  Session recorder: {_recorder_state(paths)}")
@@ -1683,6 +1796,39 @@ def cmd_doctor(args):
     print(f"Feedback or problems: {SUPPORT_EMAIL}")
     harness_failed = any(r.startswith("FAILED") for r in results.values())
     return 0 if passed == total and not harness_failed else 1
+
+
+# --- Agents -----------------------------------------------------------------------
+
+def cmd_agents(args):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import run_agent
+    if args.action == "run":
+        if not args.name:
+            print("Name the agent to run. 'samurai agents' lists them.", file=sys.stderr)
+            return 2
+        return run_agent.main(["--agent", args.name])
+    if args.action == "use":
+        if args.name not in (*run_agent.TOOLS, "auto"):
+            print(f"Choose one of: {', '.join(run_agent.TOOLS)}, auto.", file=sys.stderr)
+            return 2
+        path = run_agent.setting_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(args.name + "\n", encoding="utf-8")
+        if args.name != "auto" and args.name not in run_agent.installed_tools():
+            print(f"Saved, but no `{args.name}` command was found on this machine yet.")
+            return 0
+        print("The agents now use the first tool found." if args.name == "auto"
+              else f"The agents now use {run_agent.TOOLS[args.name]}.")
+        return 0
+    run_agent.main(["--list"])
+    try:
+        tool, _, chosen = run_agent.chosen_tool()
+        print(f"\nThey run with {run_agent.TOOLS[tool]}" + ("." if chosen else
+              " (the first tool found; choose another with 'samurai agents use <tool>')."))
+    except SystemExit as problem:
+        print(f"\n{problem}")
+    return 0
 
 
 # --- Audit ------------------------------------------------------------------------
@@ -1720,7 +1866,7 @@ def cmd_audit(args):
 # --- Uninstall --------------------------------------------------------------------
 
 def _script_paths(definitions):
-    """Script paths our definitions run (the last word of each handler command)."""
+    """Script paths our definitions run (the last word of each handler command, before any "||")."""
     found = set()
     for definition in definitions:
         for hook in _handlers(definition):
@@ -1728,6 +1874,8 @@ def _script_paths(definitions):
                 parts = shlex.split(str(hook.get("command", "")))
             except ValueError:
                 continue
+            if "||" in parts:  # the guard's fail-closed ending
+                parts = parts[:parts.index("||")]
             while len(parts) > 1 and parts[-1].startswith("--"):  # e.g. the guard's --gemini
                 parts.pop()
             if parts:
@@ -1800,6 +1948,8 @@ def _uninstall_harness(harness, entry, paths, manifest, force):
     _save_manifest(paths, manifest)
     _checkpoint("manifest_removing", harness=harness, path=config)
     _update_json_file(config, mutate, backup=(paths["backups"], CONFIG_BACKUP_LABELS[harness]))
+    if harness == "grok" and not any(_hooks_doc(config).get("hooks", {}).values()):
+        config.unlink()  # this file is only ever ours
     _checkpoint("config_removed", harness=harness, path=config)
     del manifest["harnesses"][harness]
     _save_manifest(paths, manifest)
@@ -1955,16 +2105,23 @@ def main():
     inst_parser.add_argument("--no-activate", action="store_true",
                              help="Do not offer to activate a Pro license key")
     inst_parser.add_argument("--harness", default=None,
-                             help="Install only for these harnesses: claude, codex, cursor, gemini or a comma list such as claude,codex "
+                             help="Install only for these harnesses: claude, codex, cursor, gemini, grok or a comma list such as claude,codex "
                                   "(default: every detected harness; also SAMURAI_HARNESS)")
 
     # doctor
-    subparsers.add_parser("doctor", help="Run diagnostic health checks")
+    doctor_parser = subparsers.add_parser("doctor", help="Run diagnostic health checks")
+    doctor_parser.add_argument("--live", action="store_true",
+                               help="Also run each installed agent tool once against a stand-in model on this "
+                                    "machine and confirm that it blocks a test command (no account or quota used)")
     audit_parser = subparsers.add_parser("audit", help="Run a full audit; results appear in the dashboard's Reports tab")
     audit_parser.add_argument("--logs-dir", help="Override the transcript root for the claude harness")
     audit_parser.add_argument("--codex-dir", help="Override the Codex sessions root (default: $CODEX_HOME/sessions)")
     subparsers.add_parser("restart-hint", help="Print restart steps for the installed coding agents")
 
+    agents_parser = subparsers.add_parser("agents", help="List the agents, run one, or choose the coding tool they use")
+    agents_parser.add_argument("action", nargs="?", choices=("list", "run", "use"), default="list")
+    agents_parser.add_argument("name", nargs="?",
+                               help="run: the agent's name; use: claude, codex, gemini, grok, or auto (the first one found)")
     rec_parser = subparsers.add_parser("recorder", help="Turn the optional Claude Code session recorder on or off")
     rec_parser.add_argument("action", choices=["on", "off", "status"])
 
@@ -1994,6 +2151,8 @@ def main():
         sys.exit(cmd_audit(args))
     elif args.command == "restart-hint":
         sys.exit(cmd_restart_hint(args))
+    elif args.command == "agents":
+        sys.exit(cmd_agents(args))
     elif args.command == "recorder":
         sys.exit(cmd_recorder(args))
     elif args.command == "uninstall":

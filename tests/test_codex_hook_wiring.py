@@ -19,9 +19,9 @@ SETTINGS_NAME = "set" + "tings.json"
 
 
 def guard(root):
-    return {"matcher": "^(Bash|apply_patch)$", "hooks": [{
+    return {"matcher": "^(Bash|apply_patch|mcp__.+)$", "hooks": [{
         "type": "command",
-        "command": "python3 " + shlex.quote(str(root / "bin/prompt_injection_guard.py")),
+        "command": "python3 " + shlex.quote(str(root / "bin/prompt_injection_guard.py")) + " || exit 2",
         "timeout": 10,
     }]}
 

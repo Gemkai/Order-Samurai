@@ -171,9 +171,9 @@ def test_empty_stdin_allowed(run_guard):
     _expect(run_guard, "", 0)
 
 
-def test_non_json_allowed(run_guard):
-    """Case 9: pin the current non-JSON behavior."""
-    _expect(run_guard, "not JSON", 0)
+def test_non_json_blocked(run_guard):
+    """Input the guard cannot read is blocked, not waved through."""
+    _expect(run_guard, "not JSON", 2)
 
 
 def test_missing_tool_input_allowed(run_guard):

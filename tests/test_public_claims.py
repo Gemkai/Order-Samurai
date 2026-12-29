@@ -14,7 +14,7 @@ def test_no_unsupported_dmg_claims():
 
 
 def test_no_shipped_text_claims_scrubbing_or_full_chain_interception():
-    """The detector logs; it does not redact. The hooks emit chains 13 and 14 only."""
+    """The detector hides known secrets on Claude Code only. The hooks emit chains 13 and 14 only."""
     banned = re.compile(r"(?i)secrets? (?:are |is )?scrub|real-time secret|14-chain|AST scrub|spend caps? designed|/wk saved")
     for name in ("README.md", "AGENTS.md", "SECURITY.md", "TERMS.md", "PRIVACY.md", "docs/ONBOARDING.md",
                  "docs/HONESTY_TABLE.md", "dashboard-ui/src/App.tsx", "dashboard-ui/src/types.ts"):
