@@ -93,3 +93,13 @@ def test_tracked_demo_payload_is_never_pro():
 
     demo = json.loads((REPO_ROOT / "dashboard-ui" / "public" / "wid_payload.json").read_text(encoding="utf-8"))
     assert (demo.get("license") or {}).get("tier", "free") != "pro"
+
+
+def test_contact_addresses_can_receive_mail():
+    """ordersamurai.ai publishes no mail records, so an address there loses the message."""
+    for name in ("README.md", "SECURITY.md", "PRIVACY.md", "TERMS.md", "EULA.md", "CODE_OF_CONDUCT.md",
+                 "docs/ONBOARDING.md", "dashboard-ui/src/App.tsx"):
+        text = (REPO_ROOT / name).read_text(encoding="utf-8")
+        assert "@ordersamurai.ai" not in text.lower(), f"{name} lists an address that cannot receive mail"
+    security = (REPO_ROOT / "SECURITY.md").read_text(encoding="utf-8")
+    assert "https://github.com/Gemkai/Order-Samurai/security/advisories/new" in security
