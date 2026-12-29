@@ -219,12 +219,12 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
               border: `1px solid ${t.color}22`,
               borderRadius: 6,
               padding: "5px 8px",
-              maxHeight: 80,
+              maxHeight: 280,
               overflowY: "auto",
             }}
           >
-            {dojoProps!.execOutput.slice(-8).map((line, i) => (
-              <div key={i} style={{ fontSize: "var(--text-caption)", color: t.color, opacity: 0.55, lineHeight: 1.6, fontFamily: "JetBrains Mono, monospace" }}>
+            {dojoProps!.execOutput.map((line, i) => (
+              <div key={i} style={{ fontSize: "var(--text-caption)", color: t.color, opacity: 0.85, lineHeight: 1.6, fontFamily: "JetBrains Mono, monospace" }}>
                 {line}
               </div>
             ))}

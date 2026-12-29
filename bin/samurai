@@ -1796,6 +1796,39 @@ def cmd_doctor(args):
     return 0 if passed == total and not harness_failed else 1
 
 
+# --- Agents -----------------------------------------------------------------------
+
+def cmd_agents(args):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import run_agent
+    if args.action == "run":
+        if not args.name:
+            print("Name the agent to run. 'samurai agents' lists them.", file=sys.stderr)
+            return 2
+        return run_agent.main(["--agent", args.name])
+    if args.action == "use":
+        if args.name not in (*run_agent.TOOLS, "auto"):
+            print(f"Choose one of: {', '.join(run_agent.TOOLS)}, auto.", file=sys.stderr)
+            return 2
+        path = run_agent.setting_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(args.name + "\n", encoding="utf-8")
+        if args.name != "auto" and args.name not in run_agent.installed_tools():
+            print(f"Saved, but no `{args.name}` command was found on this machine yet.")
+            return 0
+        print("The agents now use the first tool found." if args.name == "auto"
+              else f"The agents now use {run_agent.TOOLS[args.name]}.")
+        return 0
+    run_agent.main(["--list"])
+    try:
+        tool, _, chosen = run_agent.chosen_tool()
+        print(f"\nThey run with {run_agent.TOOLS[tool]}" + ("." if chosen else
+              " (the first tool found; choose another with 'samurai agents use <tool>')."))
+    except SystemExit as problem:
+        print(f"\n{problem}")
+    return 0
+
+
 # --- Audit ------------------------------------------------------------------------
 
 def cmd_audit(args):
@@ -2081,6 +2114,10 @@ def main():
     audit_parser.add_argument("--codex-dir", help="Override the Codex sessions root (default: $CODEX_HOME/sessions)")
     subparsers.add_parser("restart-hint", help="Print restart steps for the installed coding agents")
 
+    agents_parser = subparsers.add_parser("agents", help="List the agents, run one, or choose the coding tool they use")
+    agents_parser.add_argument("action", nargs="?", choices=("list", "run", "use"), default="list")
+    agents_parser.add_argument("name", nargs="?",
+                               help="run: the agent's name; use: claude, codex, gemini, grok, or auto (the first one found)")
     rec_parser = subparsers.add_parser("recorder", help="Turn the optional Claude Code session recorder on or off")
     rec_parser.add_argument("action", choices=["on", "off", "status"])
 
@@ -2110,6 +2147,8 @@ def main():
         sys.exit(cmd_audit(args))
     elif args.command == "restart-hint":
         sys.exit(cmd_restart_hint(args))
+    elif args.command == "agents":
+        sys.exit(cmd_agents(args))
     elif args.command == "recorder":
         sys.exit(cmd_recorder(args))
     elif args.command == "uninstall":

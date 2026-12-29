@@ -10,7 +10,7 @@ last_updated: 2026-07-21
 
 A local-first governance and security layer for autonomous coding-agent fleets. It wraps
 agent runtimes (such as Claude Code) with security hooks (a guard that blocks known
-prompt-injection phrases, and a Claude Code secret detector that logs but does not redact) and aggregates local telemetry into four
+prompt-injection phrases, and a Claude Code secret detector that logs secrets and hides them from the model) and aggregates local telemetry into four
 business-pillar metrics (SWORD / BOW / BRUSH / ARTS) served by a React dashboard. All
 state lives on this machine under `~/.samurai/`; analysis is local by default, with no product telemetry collected by Order Samurai.
 
@@ -27,6 +27,8 @@ The install's tier is a runtime fact of this machine, not a build variant:
   perpetually; `samurai deactivate` reverts to Free.
 - On Free, reflex remediation always stages patches for human review in `state/pending_remediation_*.patch`, regardless of
   env vars.
+- The dashboard's `/command` buttons run `bin/run_agent.py`, which starts one of the agents in `agents/`
+  read-only with the user's own coding tool. Free runs the Security pillar's commands, Pro all of them.
 - On both tiers: patches require explicit human review and approval before application.
   Broad autonomous repair and `REFLEX_AUTO_APPLY` are retired; a Pro license does not
   authorize unattended patch application.

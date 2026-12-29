@@ -284,7 +284,7 @@ function UnlockedPillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProp
 
                   {m.env.mitigation_command && (
                     <button
-                      data-tip={execRunning ? "Remediation in progress…" : `Run '${m.env.mitigation_command}' to auto-remediate this metric`}
+                      data-tip={execRunning ? "The agent is working…" : `Run the agent for ${m.env.mitigation_command}. It reports what it finds and proposes a fix for your review.`}
                       onClick={(e) => { e.stopPropagation(); if (dojoProps && !execRunning) dojoProps.exec(m.env.mitigation_command!) }}
                       disabled={execRunning}
                       className="mono"
@@ -309,11 +309,11 @@ function UnlockedPillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProp
                       style={{
                         marginTop: 6, background: "rgba(0,0,0,0.35)",
                         border: `1px solid ${meta.accent}25`, borderRadius: 6,
-                        padding: "5px 8px", maxHeight: 80, overflowY: "auto",
+                        padding: "5px 8px", maxHeight: 280, overflowY: "auto",
                       }}
                     >
-                      {dojoProps!.execOutput.slice(-8).map((line, i) => (
-                        <div key={i} style={{ fontSize: "var(--text-caption)", color: meta.accent, opacity: 0.55, lineHeight: 1.6, fontFamily: "JetBrains Mono, monospace" }}>
+                      {dojoProps!.execOutput.map((line, i) => (
+                        <div key={i} style={{ fontSize: "var(--text-caption)", color: meta.accent, opacity: 0.85, lineHeight: 1.6, fontFamily: "JetBrains Mono, monospace" }}>
                           {line}
                         </div>
                       ))}

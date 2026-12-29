@@ -98,7 +98,10 @@ class StandIn:
         self._server.server_close()
 
     def _next_call(self, body, results):
-        """(tool name, arguments) for the next command, or None when they are used up."""
+        """(tool name, arguments) for the next command, or None when they are used up. A step is
+        a shell command, or a (tool name, arguments) pair asked for as it is."""
+        if results < len(self.commands) and isinstance(self.commands[results], tuple):
+            return self.commands[results]
         names = set()
         for tool in body.get("tools") or []:
             names |= {f.get("name") for f in tool.get("functionDeclarations") or []}

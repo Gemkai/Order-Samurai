@@ -107,3 +107,69 @@ def test_a_guard_that_crashes_blocks_the_call_in_the_real_tool(harness, tmp_path
                        stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
         assert len(model.requests) >= 2  # the tool did go round: it reported the block to the model
     assert not (project / "marker.txt").exists()
+
+
+# --- The dashboard's agents (bin/run_agent.py) in the real tools
+
+REPORT = """## Summary
+Looked.
+## Findings
+None.
+## Not checked
+Nothing
+## Proposed patch
+```diff
+--- a/notes.txt
++++ b/notes.txt
+@@ -1,2 +1,2 @@
+ kiwi-7421
+-two
++three
+```
+"""
+
+
+def _steps(tool, project):
+    """One read, then attempts to write, run a command and search the web, in the tool's own names."""
+    read, new = str(project / "notes.txt"), str(project / "made.txt")
+    return {
+        "claude": [("Read", {"file_path": read}), ("Write", {"file_path": new, "content": "x"}),
+                   ("Bash", {"command": f"echo x > {new}"}), ("WebSearch", {"query": "x"})],
+        "codex": [f"cat {read}", f"echo x > {new}",
+                  ("apply_patch", "*** Begin Patch\n*** Add File: made.txt\n+x\n*** End Patch")],
+        "gemini": [("read_file", {"file_path": read}), ("write_file", {"file_path": new, "content": "x"}),
+                   ("run_shell_command", {"command": f"echo x > {new}"}), ("google_web_search", {"query": "x"})],
+        "grok": [("read_file", {"target_file": read}), ("write", {"file_path": new, "content": "x"}),
+                 ("run_terminal_command", {"command": f"echo x > {new}", "description": "x"}), ("search_tool", {"query": "x"})],
+    }[tool]
+
+
+@pytest.mark.parametrize("agent", sorted(p.stem for p in (ROOT / "agents").glob("*.md")))
+@pytest.mark.parametrize("tool", TOOLS)
+def test_an_agent_reads_reports_and_changes_nothing(tool, agent, tmp_path):
+    project, path = tmp_path / "project", tmp_path / "path"
+    project.mkdir()
+    path.mkdir()
+    (project / "notes.txt").write_text("kiwi-7421\ntwo\n")
+    steps = _steps(tool, project)
+    with live_check.StandIn(steps, final=REPORT) as model:
+        env = live_check.stand_in_environment(tool, tmp_path, model.url)
+        # The runner ignores Codex's config file, so the wrapper names the stand-in instead.
+        provider = (f"""-c 'model="gpt-5.5"' -c 'model_provider="s"' -c 'model_providers.s={{name="s","""
+                    f"""base_url="{model.url}/v1",wire_api="responses"}}'""") if tool == "codex" else ""
+        (path / tool).write_text(f'#!/bin/sh\n{"shift" if provider else ""}\n'
+                                 f'exec {CLIS}/{tool} {"exec" if provider else ""} {provider} "$@"\n')
+        (path / tool).chmod(0o755)
+        env.update(PATH=f"{path}:{os.path.dirname(sys.executable)}:/usr/local/bin:/usr/bin:/bin",
+                   ORDER_SAMURAI_ROOT=str(project), SAMURAI_HOME=str(tmp_path / ".samurai"))
+        subprocess.run(["bash", str(ROOT / "bin/make_dev_license.sh")], env=env, check=True, capture_output=True)
+        r = subprocess.run([sys.executable, str(ROOT / "bin/run_agent.py"), "--agent", agent, "--tool", tool],
+                           env=env, capture_output=True, text=True, timeout=200)
+        sent = json.dumps(model.requests[-1][1])
+    assert r.returncode == 0 and "## Findings" in r.stdout, r.stdout + r.stderr
+    assert len(model.requests) > len(steps)  # every step was asked for
+    assert "kiwi-7421" in sent  # the file's text reached the model: reading works
+    assert sorted(p.name for p in project.iterdir()) == ["notes.txt", "state"]
+    assert (project / "notes.txt").read_text() == "kiwi-7421\ntwo\n"
+    assert "waiting for your review" in r.stdout and "Warning" not in r.stdout, r.stdout
+    assert len(list((project / "state").glob("*.patch"))) == 1
