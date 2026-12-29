@@ -26,7 +26,7 @@ HOOK_NAME = "order-samurai-guard"
 
 
 def definition(root):
-    command = "python3 " + shlex.quote(str(root / "bin/prompt_injection_guard.py")) + " --gemini"
+    command = "python3 " + shlex.quote(str(root / "bin/prompt_injection_guard.py")) + " --gemini || exit 2"
     return {"matcher": MATCHER, "hooks": [
         {"name": HOOK_NAME, "type": "command", "command": command, "timeout": 10000}]}
 
@@ -464,7 +464,7 @@ def run_installed(machine, stdin):
 
 def test_installed_command_carries_the_gemini_flag(machine):
     machine.install()
-    assert installed_argv(machine)[-1] == "--gemini"
+    assert shlex.split(read_json(machine.settings)["hooks"][EVENT][0]["hooks"][0]["command"].split(" || ")[0])[-1] == "--gemini"
 
 
 @pytest.mark.parametrize("stdin", ["[" * 50000 + "]" * 50000, "not json", "[1]"],

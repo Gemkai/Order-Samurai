@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-secret_scrubber_realtime — PostToolUse/Write|Edit|MultiEdit|Bash|Agent|Read hook (async)
+secret_scrubber_realtime — PostToolUse/Write|Edit|MultiEdit|Bash|Agent|Read hook
                          — PreToolUse/Bash|WebFetch hook (sync, --pre, blocking)
 
-Post-mode: redacts secrets from high-risk files the moment they are written.
+Post-mode: hides secrets in tool output before the model sees it (Claude Code replaces the
+           result with the copy printed here), and redacts secrets from high-risk files the
+           moment they are written. SAMURAI_HIDE_SECRETS=0 goes back to logging only.
+           Claude Code offers no replacement for a command that FAILED: its output is not covered.
 Pre-mode:  blocks Bash/WebFetch commands that carry db_connection_string or
            internal_ip patterns with an outbound indicator.  SECRET_SCRUBBER_BLOCK
            env controls staging: shadow (default) = log only; 1 = enforce (exit 2).
@@ -15,8 +18,11 @@ import argparse
 import json
 import os
 import re
+import select
 import shutil
+import signal
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -74,6 +80,17 @@ def _build_patterns():
     return EXFILTRATION_PATTERNS + standard
 
 PATTERNS = _build_patterns()
+
+# Logged but left readable: an address or a path is not a credential, and hiding it would
+# break ordinary work.
+_LOG_ONLY = frozenset({"internal_ip", "internal_path"})
+# The guard refuses a tool call that carries this text, so a placeholder the model read
+# cannot be written over the real value.
+_PLACEHOLDER = "[hidden by Order Samurai: {}]"
+_WITHHELD = "[output withheld by Order Samurai: the secret check failed or took too long]"
+_NOT_TEXT = frozenset({"base64", "type"})  # response fields the model does not read as text
+_CONTENT = frozenset({"stdout", "stderr", "content", "text", "output"})
+_HIDE_LIMIT_S = 7.0  # inside the hook's 10 s: Claude Code shows the original if we are killed
 
 _OUTBOUND_RE = re.compile(r"\bcurl\b|\bwget\b|\bInvoke-WebRequest\b|\bhttps?://")
 
@@ -138,6 +155,114 @@ def _scan(text: str, patterns: list[tuple[str, re.Pattern]]) -> list[dict]:
                 "secret_len": m.end() - m.start(),
             })
     return out
+
+def _hiding_pattern(pattern: dict) -> re.Pattern:
+    """The pattern used to hide. A private key cut off before its END line (head -5 key.pem)
+    still counts as found by its first line; hiding must take the rest of the body too."""
+    source = pattern["pattern"].pattern
+    if pattern["name"] == "private_key" and source.endswith(")?"):
+        return re.compile(source[:-2] + r"|[A-Za-z0-9+/=\s]*)")
+    return pattern["pattern"]
+
+
+def _hide(value):
+    """A tool response of the same shape with every credential replaced by a placeholder."""
+    if isinstance(value, dict):
+        return {key: item if key in _NOT_TEXT else _hide(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_hide(item) for item in value]
+    if not isinstance(value, str):
+        return value
+    for pattern in PATTERNS:
+        label = pattern["name"]
+        if label in _LOG_ONLY:
+            continue
+        marker = _PLACEHOLDER.format(label)
+        if label == "generic_hardcoded_secret":  # keep the name, hide only the value
+            value = pattern["pattern"].sub(lambda m: m.group(0).replace(m.group(2), marker), value)
+        else:
+            value = _hiding_pattern(pattern).sub(lambda m: marker, value)
+    return value
+
+
+def _withhold(value, key=None):
+    """The same shape with its text removed, for when the check could not be completed."""
+    if isinstance(value, dict):
+        return {k: _withhold(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_withhold(v, key) for v in value]
+    return _WITHHELD if isinstance(value, str) and value and (key is None or key in _CONTENT) else value
+
+
+def _secret_labels(value) -> list[str]:
+    patterns = [(p["name"], p["pattern"]) for p in PATTERNS if p["name"] not in _LOG_ONLY]
+    return [f["label"] for f in _scan("\n".join(_strings(value)), patterns)]
+
+
+def _replacement(response) -> dict | None:
+    """What to print so that the model never sees a secret in response; None when it has none."""
+    labels = _secret_labels(response)
+    if not labels:
+        return None
+    hidden = _hide(response)
+    if _secret_labels(hidden):  # a match _hide could not reach, such as one across two fields
+        hidden = _withhold(response)
+    kinds = ", ".join(sorted(set(labels)))
+    return {"hookSpecificOutput": {
+        "hookEventName": "PostToolUse", "updatedToolOutput": hidden,
+        "additionalContext": f"Order Samurai hid {len(labels)} secret(s) in this output ({kinds}). The real "
+                             "values are unchanged where they are stored. Do not copy a placeholder into a "
+                             "file or command: refer to the secret by its variable name instead."}}
+
+
+def _hide_secrets(response) -> None:
+    """Print the replacement for a tool response. The work runs in a child process, because a
+    slow regex cannot be interrupted from inside: on any failure or a timeout the output is
+    withheld rather than shown unchecked."""
+    if os.environ.get("SAMURAI_HIDE_SECRETS") == "0":
+        return
+    answer = None
+    try:
+        reader, writer = os.pipe()
+        child = os.fork()
+        if child == 0:
+            try:
+                os.close(reader)
+                with os.fdopen(writer, "wb") as out:
+                    out.write(json.dumps(_replacement(response)).encode("utf-8"))
+                os._exit(0)
+            finally:
+                os._exit(1)
+        os.close(writer)
+        try:
+            answer = _read_until_closed(reader, _HIDE_LIMIT_S)
+        finally:
+            os.close(reader)
+            try:
+                os.kill(child, signal.SIGKILL)
+            except OSError:
+                pass
+            os.waitpid(child, 0)
+        document = json.loads(answer)
+    except Exception:
+        document = {"hookSpecificOutput": {"hookEventName": "PostToolUse", "updatedToolOutput": _withhold(response)}}
+    if document is not None:
+        sys.stdout.write(json.dumps(document) + "\n")
+        sys.stdout.flush()
+
+
+def _read_until_closed(fd: int, limit_s: float) -> bytes:
+    deadline = time.monotonic() + limit_s
+    chunks = []
+    while True:
+        ready, _, _ = select.select([fd], [], [], max(0.0, deadline - time.monotonic()))
+        if not ready:
+            raise TimeoutError
+        chunk = os.read(fd, 65536)
+        if not chunk:
+            return b"".join(chunks)
+        chunks.append(chunk)
+
 
 def _redact_in_place(path: Path, patterns: list[tuple[str, re.Pattern]]) -> int:
     try:
@@ -344,6 +469,7 @@ def main() -> None:
             return
     else:
         res = payload.get("tool_response") or payload.get("toolOutput") or ""
+        _hide_secrets(res)
         text_to_scan = "\n".join(_strings(res))
         source_name = f"{tool_name} output"
 

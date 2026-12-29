@@ -31,6 +31,7 @@ for _dir in (_GOV, _ROOT):
 
 from agentica_core.emit import build_record  # noqa: E402  — canonical record shape, reused not reimplemented
 from agentica_core.claude_cost import SessionUsage  # noqa: E402
+from agentica_core.codex_cost import PRICES_CHECKED, SessionCost  # noqa: E402
 from agentica_core.aggregate import (  # noqa: E402  — SAME reducers the live dashboard grades Brush with
     r_cost_per_task,
     r_token_density,
@@ -149,6 +150,7 @@ def parse_codex_transcript(path: Path) -> dict | None:
     """Read the last cumulative usage snapshot; absent usage stays unknown."""
     session_id, project, model = path.stem, "unknown", None
     usage = None
+    cost = SessionCost()
     tool_calls = 0
     seen = meta_seen = False
     with path.open(encoding="utf-8", errors="replace") as stream:
@@ -184,6 +186,8 @@ def parse_codex_transcript(path: Path) -> dict | None:
             elif kind == "event_msg" and payload.get("type") == "token_count":
                 seen = True
                 info = payload.get("info")
+                if isinstance(info, dict):
+                    cost.add(model, info)
                 totals = info.get("total_token_usage") if isinstance(info, dict) else None
                 if isinstance(totals, dict):
                     values = [totals.get(key) for key in
@@ -196,7 +200,8 @@ def parse_codex_transcript(path: Path) -> dict | None:
         return None
     return {
         "platform": "codex", "session_id": session_id, "project": project,
-        "model": model, "tool_calls": tool_calls, "total_cost": None,
+        "model": model, "tool_calls": tool_calls,
+        "total_cost": cost.cost() if usage is not None else None,
         "tokens_prompt": usage[0] if usage is not None else None,
         "cache_read_tokens": usage[1] if usage is not None else None,
         "tokens_completion": usage[2] if usage is not None else None,
@@ -220,8 +225,19 @@ def scan_codex_logs(logs_dir: Path) -> list[dict]:
 SCANNED_HARNESSES = ("claude", "codex")
 
 
+def codex_cost_line(costs: list[float], sessions: int) -> str:
+    """The one sentence both reports print about Codex dollars."""
+    if not costs:
+        return "Estimated cost: unavailable for Codex (no session with recorded tokens and a model with a known list price)"
+    total = sum(costs)
+    amount = f"${total:,.2f}" if total >= 0.01 else "under $0.01"
+    return (f"Estimated cost: {amount} at OpenAI's API list prices ({PRICES_CHECKED}), for {len(costs)} of {sessions} "
+            "sessions. An estimate, not a bill: a ChatGPT plan is not charged per token")
+
+
 def build_report(records: list[dict], harnesses: list[str] | None = None) -> dict:
-    """Keep dollar reducers and spikes confined to the existing Claude records."""
+    """Keep the combined dollar figures and spikes confined to the Claude records; Codex's own
+    estimate stays in its section."""
     claude = [r for r in records if r.get("platform", "claude") == "claude"]
     present = (set(harnesses or ()) | {r.get("platform", "claude") for r in records}) & set(SCANNED_HARNESSES)
     summaries = {}
@@ -240,6 +256,11 @@ def build_report(records: list[dict], harnesses: list[str] | None = None) -> dic
             "tokens_output": sum(r.get("tokens_completion") or 0 for r in recorded) if recorded else None,
             "total_cost": r_total_cost(rows) if harness == "claude" else None,
         }
+        if harness == "codex":
+            costs = [r["total_cost"] for r in rows if r.get("total_cost") is not None]
+            summaries[harness].update(
+                total_cost=round(sum(costs), 4) if costs else None, priced_sessions=len(costs),
+                cost_line=codex_cost_line(costs, len(rows)))
     spikes = [
         {"session_id": r.get("session_id"), "project": r.get("project"),
          "estimated_cost": r.get("total_cost")}
@@ -257,7 +278,7 @@ def build_report(records: list[dict], harnesses: list[str] | None = None) -> dic
         "spend_spikes": spikes, "spend_spike_threshold_usd": _SPIKE_THRESHOLD_USD,
         "kill_chain_findings": "SIMULATED — not wired in the first-blood cutline (wargames/03 Move 1 counter)",
         "note": "Claude Code total_cost is ESTIMATED from public per-token list pricing, not your actual invoice."
-                if claude else "Dollar cost is unavailable; session logs record usage, not prices.",
+                if claude else "No combined dollar total; any estimate is in its own tool's section.",
     }
 
 
@@ -275,7 +296,7 @@ def render_report(report: dict) -> str:
             lines.append(f"    tokens {name}: {value if value is not None else 'unavailable (not recorded)'}")
         lines.append(f"    token usage recorded in {stats['tokens_recorded_sessions']} of {stats['sessions_scanned']} sessions")
         if harness == "codex":
-            lines.append("    Estimated cost: unavailable for Codex (logs record tokens, not prices)")
+            lines.append(f"    {stats['cost_line']}")
     if report["total_cost"] is not None:
         lines.append(f"  total cost (est.):        ${report['total_cost']}")
         cost_per_task = report["cost_per_task"]

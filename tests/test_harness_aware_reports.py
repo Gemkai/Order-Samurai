@@ -172,7 +172,7 @@ def test_no_logs_messages_name_only_the_detected_harness(machine, harness):
 
 
 @pytest.mark.parametrize("harnesses", [("codex",), ("claude",), ("claude", "codex")])
-def test_first_report_counts_harnesses_without_inventing_codex_cost(machine, harnesses):
+def test_first_report_counts_harnesses_and_labels_the_codex_estimate(machine, harnesses):
     for harness in harnesses:
         _runtime(machine, harness)
     if "claude" in harnesses:
@@ -188,14 +188,14 @@ def test_first_report_counts_harnesses_without_inventing_codex_cost(machine, har
     assert data["total_cost"] == (18.0 if "claude" in harnesses else None)
     assert len(data["spend_spikes"]) == (1 if "claude" in harnesses else 0)
     if "codex" in harnesses:
-        assert "unavailable" in result.stdout.lower()
+        assert "under $0.01 at openai's api list prices" in result.stdout.lower()
         _number(result.stdout, "input", 321)
         _number(result.stdout, "cached", 123)
         _number(result.stdout, "output", 45)
         _number(result.stdout, "tool", 2)
         assert all(s["session_id"] != "codex-session" for s in data["spend_spikes"])
     if harnesses == ("codex",):
-        assert "$" not in result.stdout
+        assert result.stdout.count("$") == 1  # its own labelled estimate, no combined total
 
 
 @pytest.mark.parametrize("harnesses", [("codex",), ("claude",), ("claude", "codex")])
@@ -215,13 +215,13 @@ def test_audit_reports_sessions_and_per_harness_counts(machine, harnesses):
     _only_harnesses(body, harnesses)
     if "codex" in harnesses:
         assert re.search(r"^#{2,4} .*Codex", body, re.MULTILINE), body
-        assert "unavailable" in body.lower()
+        assert "under $0.01 at openai's api list prices" in body.lower()
         _number(body, "input", 321)
         _number(body, "cached", 123)
         _number(body, "output", 45)
         _number(body, "tool", 2)
     if harnesses == ("codex",):
-        assert "$" not in body
+        assert body.count("$") == 1  # the labelled Codex estimate
 
 
 def test_codex_parser_uses_last_cumulative_totals_and_skips_bad_lines(machine):

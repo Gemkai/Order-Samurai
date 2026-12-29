@@ -185,11 +185,13 @@ def test_flagged_guard_denies_input_it_cannot_parse(run_guard, kind):
 
 
 @pytest.mark.parametrize("kind", ["garbage", "json-list", "deep-nesting"])
-def test_unflagged_guard_keeps_its_old_behaviour_on_unparseable_input(run_guard, kind):
-    """Claude Code, Codex and Cursor entries carry no flag: nothing changes for them."""
+def test_unflagged_guard_blocks_input_it_cannot_parse(run_guard, kind):
+    """Claude Code, Codex, Cursor and Grok entries carry no flag: exit 2 with a reason on stderr
+    blocks in all four (Codex ignores an exit 2 that says nothing)."""
     result = run_guard(UNPARSEABLE[kind])
     assert result.stdout == ""
-    assert result.returncode in (0, 1), result.stderr
+    assert result.returncode == 2
+    assert result.stderr.strip()
 
 
 def test_flagged_guard_answers_a_normal_gemini_payload_as_before(run_guard):

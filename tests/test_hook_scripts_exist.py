@@ -41,6 +41,11 @@ def _install(tmp_path: Path) -> dict:
     return json.loads((tmp_path / ".claude" / ("set" + "tings.json")).read_text())
 
 
+def _script(cmd: str) -> str:
+    """The script a hook runs; the guard's command ends with `|| exit 2` so that a failed start blocks."""
+    return shlex.split(cmd.split(" || ")[0])[-1]
+
+
 def _commands(settings: dict):
     for event, entries in settings["hooks"].items():
         for entry in entries:
@@ -52,7 +57,7 @@ def test_every_registered_hook_script_exists(tmp_path):
     cmds = list(_commands(_install(tmp_path)))
     assert {e for e, _ in cmds} >= {"PreToolUse", "PostToolUse"}
     for event, cmd in cmds:
-        script = shlex.split(cmd)[-1]
+        script = _script(cmd)
         assert Path(script).is_file(), f"{event} hook points at a missing script: {cmd}"
 
 
@@ -61,7 +66,7 @@ def test_guard_hook_allows_a_benign_tool_call(tmp_path):
     (cmd,) = [c for e, c in _commands(settings) if e == "PreToolUse"]
     payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}})
     env = _env(tmp_path)
-    r = subprocess.run([sys.executable, shlex.split(cmd)[-1]], input=payload, capture_output=True, text=True,
+    r = subprocess.run([sys.executable, _script(cmd)], input=payload, capture_output=True, text=True,
                        env=env, timeout=4)
     assert r.returncode == 0, f"benign `ls` blocked (exit {r.returncode}): {r.stderr[:300]}"
 
@@ -95,6 +100,6 @@ def test_hooks_work_from_a_path_with_spaces(tmp_path):
     settings = json.loads((tmp_path / ".claude" / ("set" + "tings.json")).read_text())
     (cmd,) = [c for e, c in _commands(settings) if e == "PreToolUse"]
     payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}})
-    r = subprocess.run([sys.executable, shlex.split(cmd)[-1]], input=payload, capture_output=True, text=True,
+    r = subprocess.run([sys.executable, _script(cmd)], input=payload, capture_output=True, text=True,
                        env=env, timeout=4)
     assert r.returncode == 0, f"{cmd!r} -> exit {r.returncode}: {r.stderr[:200]}"

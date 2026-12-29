@@ -46,7 +46,7 @@ def install(machine, harness):
     groups = read_json(config)["hooks"]["PreToolUse"]
     assert pre["index"] == len(groups) - 1
     assert groups[-1] == pre["definition"]
-    assert shlex.split(groups[-1]["hooks"][0]["command"])[-1] == str(
+    assert shlex.split(groups[-1]["hooks"][0]["command"].split(" || ")[0])[-1] == str(
         machine.root / "bin/prompt_injection_guard.py"
     )
     assert machine.root == machine.state / "core"

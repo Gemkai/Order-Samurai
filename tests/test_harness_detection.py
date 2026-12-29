@@ -148,7 +148,7 @@ def test_detect_harnesses_reads_only_allowed_locations(machine, monkeypatch, kin
         machine.claude.parent, machine.codex.parent, machine.path,
         machine.path / "claude", machine.path / "codex", machine.app,
         machine.home / ".cursor", machine.path / "cursor", machine.path / "cursor-agent",
-        machine.home / ".gemini", machine.path / "gemini",
+        machine.home / ".gemini", machine.path / "gemini", machine.home / ".grok", machine.path / "grok",
         machine.cwd / "Applications" / "Cursor.app",
     }
     touched = []
@@ -176,6 +176,7 @@ def test_detect_harnesses_reads_only_allowed_locations(machine, monkeypatch, kin
     assert result["codex"]["config_only"] is config_only
     assert result["cursor"] == {"present": False, "evidence": result["cursor"]["evidence"], "config_only": False}
     assert result["gemini"] == {"present": False, "evidence": result["gemini"]["evidence"], "config_only": False}
+    assert result["grok"] == {"present": False, "evidence": result["grok"]["evidence"], "config_only": False}
     assert isinstance(result["claude"]["evidence"], str)
     assert isinstance(result["codex"]["evidence"], str)
 

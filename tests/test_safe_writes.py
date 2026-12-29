@@ -91,12 +91,15 @@ def _seed(box, harnesses):
 
 def _definitions(harness, root, legacy=False):
     def group(matcher, script):
+        guard = script == "prompt_injection_guard.py" and not legacy
+        extra = {"onFailure": "block"} if guard and harness == "claude" else {}
         return {"matcher": matcher, "hooks": [{
-            "type": "command", "command": "python3 " + shlex.quote(str(root / "bin" / script)),
-            "timeout": 5000 if legacy else 10,
+            "type": "command",
+            "command": "python3 " + shlex.quote(str(root / "bin" / script)) + (" || exit 2" if guard else ""),
+            "timeout": 5000 if legacy else 10, **extra,
         }]}
     if harness == "codex":
-        return [("PreToolUse", group("^(Bash|apply_patch)$", "prompt_injection_guard.py"))]
+        return [("PreToolUse", group("^(Bash|apply_patch|mcp__.+)$", "prompt_injection_guard.py"))]
     return [
         ("PreToolUse", group("Bash|Write|Edit|MultiEdit|WebFetch", "prompt_injection_guard.py")),
         ("PostToolUse", group("Bash|Read|WebFetch" if legacy else "Bash|Read", "secret_scrubber_realtime.py")),
