@@ -21,9 +21,9 @@ python3 ~/.samurai/core/bin/samurai uninstall   # remove it
 ```
 
 **What it does not do.** It is not a sandbox: it does not block destructive commands or cap
-spending. It hides secrets from the agent only on Claude Code, and not in the output of a command that failed. It matches known injection phrases, so new wording can get through,
-and text that quotes those phrases can be blocked. See the
-[onboarding guide](docs/ONBOARDING.md) for what each tool gets.
+spending. It hides known secrets from the agent only on Claude Code, in Bash and Read output. It
+matches known injection phrases, so new wording can get through, and text that quotes those phrases
+can be blocked. See the [onboarding guide](docs/ONBOARDING.md) for what each tool gets.
 
 The rest of this file is for contributors working from a checkout.
 

@@ -96,6 +96,12 @@ def test_a_grok_payload_is_scanned_and_blocked(tmp_path):
         assert (r.returncode, bool(r.stderr.strip())) == (2, True), name
 
 
+def test_input_grok_cut_short_is_blocked(tmp_path):
+    payload = {"hook_event_name": "PreToolUse", "toolName": "write", "toolInput": {"content": "x"}, "toolInputTruncated": True}
+    r = _run(_command("grok", ROOT)["command"], json.dumps(payload), tmp_path)
+    assert r.returncode == 2 and "too large" in r.stderr
+
+
 def test_codex_and_grok_matchers_cover_mcp_tools():
     import re
     codex, grok = CLI.CODEX_GUARD_MATCHER, CLI.GROK_GUARD_MATCHER
@@ -121,7 +127,7 @@ def test_grok_hook_goes_to_its_own_folder(tmp_path):
     assert group["hooks"][0]["timeout"] == 10  # Grok's own default is 5 s
     r = subprocess.run([*cli, "uninstall"], env=env, capture_output=True, text=True, timeout=20)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert not config.exists() or not json.loads(config.read_text()).get("hooks", {}).get("PreToolUse")
+    assert not config.exists()
 
 
 @pytest.mark.parametrize("harness", ["claude", "codex", "gemini"])

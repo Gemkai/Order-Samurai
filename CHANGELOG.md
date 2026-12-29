@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Eight agents for the dashboard's buttons, in `agents/`: security, dependencies, spend, reliability, housekeeping, code quality, knowledge and insights. They cover all 26 commands the buttons use, which until now were sent to Claude Code without any instructions. They run with Claude Code, Codex, Gemini CLI or Grok Build, read files but can't change them, and return a report; a fix is saved as a patch for your review. `samurai agents` lists them, `samurai agents run <name>` starts one, and `samurai agents use <tool>` picks the tool. Free runs the Security pillar's agents, Pro runs all of them.
-- Grok Build is protected: `samurai install` adds a guard hook of its own. Its terminal app ignores the Cursor hook that earlier versions relied on.
+- Eight agents for the dashboard's buttons, in `agents/`: security, dependencies, spend, reliability, housekeeping, code quality, knowledge and insights. They cover every command the buttons use, which until now were sent to Claude Code without any instructions. They run with Claude Code, Codex, Gemini CLI or Grok Build, read files but can't change them, and return a report; a fix is saved as a patch for your review. `samurai agents` lists them, `samurai agents run <name>` starts one, and `samurai agents use <tool>` picks the tool. Free runs the Security pillar's agents, Pro runs all of them.
+- Grok Build is protected: `samurai install` adds a guard hook of its own. Its terminal app ignores the Cursor hook that earlier versions relied on. Grok Build shows hooks only the first 131,000 characters or so of a call, so the guard blocks larger ones.
 - `samurai doctor --live` runs each installed tool once against a stand-in model on your machine and fails if a command the guard must block goes through.
 - `samurai audit` estimates Codex spend from OpenAI list prices checked in December 2026. Models without a known price are counted but not priced. It is an estimate, not a bill.
 
@@ -18,8 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Codex asks you to approve the changed hook once.** Run `/hooks` in Codex after updating; until then Codex skips the guard.
 - If the guard itself errors, crashes, takes over 8 seconds or gets input it can't read, the call is now blocked on Claude Code and Codex too. Before, it went through.
-- The secret detector on Claude Code now hides the secret from the model as well as logging it. It does not cover the output of a command that failed, because Claude Code lets no hook change that. `SAMURAI_HIDE_SECRETS=0` turns hiding off.
+- The secret detector on Claude Code now hides known secrets in Bash and Read output from the model as well as logging them. It does not cover Grep results, files you mention with `@`, or the output of a command that failed. `SAMURAI_HIDE_SECRETS=0` turns hiding off.
 - The Codex guard also checks MCP tool calls.
+- `samurai doctor` fails when Claude Code's `disableAllHooks` setting switches the guard off.
 - The dashboard's buttons no longer let an agent edit files. Before, they started Claude Code with permission to edit.
 
 ## [2.7.0] - 2026-12-28

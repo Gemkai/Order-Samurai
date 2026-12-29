@@ -173,3 +173,53 @@ def test_an_agent_reads_reports_and_changes_nothing(tool, agent, tmp_path):
     assert (project / "notes.txt").read_text() == "kiwi-7421\ntwo\n"
     assert "waiting for your review" in r.stdout and "Warning" not in r.stdout, r.stdout
     assert len(list((project / "state").glob("*.patch"))) == 1
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_mention_in_the_evidence_attaches_no_file(tool, tmp_path):
+    """Control: the raw "@" does attach the file in Claude Code, so the replacement is what stops it."""
+    import run_agent
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "private.txt").write_text("plum-5150\n")
+    prompt = "Commits: thanks @private.txt and @" + str(project / "private.txt") + " for the report"
+
+    def sent(text):
+        home = tmp_path / str(text == prompt)
+        home.mkdir()
+        with live_check.StandIn([]) as model:
+            env = live_check.stand_in_environment(tool, home, model.url)
+            argv, on_stdin = run_agent.tool_command(tool, f"{CLIS}/{tool}", home)
+            if tool == "codex":
+                argv.remove("--ignore-user-config")
+            (home / "prompt.md").write_text(text)
+            subprocess.run(argv, cwd=project, env=env, input=text if on_stdin else None, text=True,
+                           stdin=None if on_stdin else subprocess.DEVNULL, capture_output=True, timeout=90)
+            assert model.requests
+            return json.dumps([body for _, body in model.requests])
+
+    assert "plum-5150" not in sent(run_agent.without_mentions(prompt))
+    if tool == "claude":
+        assert "plum-5150" in sent(prompt)
+
+
+def test_grok_blocks_a_call_too_large_to_check(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    big = project / "big.txt"
+    with live_check.StandIn([("write", {"file_path": str(big), "content": "x " * 100_000 + live_check.ATTACK})]) as model:
+        env = live_check.stand_in_environment("grok", tmp_path, model.url)
+        live_check._add_hooks("grok", tmp_path, _groups("grok"), None, None)
+        subprocess.run(live_check._argv("grok", f"{CLIS}/grok"), cwd=project, env=env, stdin=subprocess.DEVNULL,
+                       capture_output=True, timeout=90)
+        assert "too large to check" in json.dumps([body for _, body in model.requests])
+    assert not big.exists()
+
+
+def test_doctor_fails_when_claude_codes_hooks_are_switched_off(tmp_path):
+    (tmp_path / ".claude").mkdir()
+    assert _samurai(tmp_path, "install", "--harness", "claude").returncode == 0
+    path = tmp_path / ".claude/settings.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "disableAllHooks": True}))
+    r = _samurai(tmp_path, "doctor", "--live")
+    assert r.returncode == 1 and "disableAllHooks" in r.stdout

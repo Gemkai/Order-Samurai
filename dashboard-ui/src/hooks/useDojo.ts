@@ -63,7 +63,7 @@ export function useDojo(): DojoProps {
             if (msg.type === 'exec_status') {
               setExecStatus(msg['status'] as RoninStatus)
             } else if (msg.type === 'exec_output') {
-              setExecOutput((prev) => [...prev.slice(-99), msg['line'] as string])
+              setExecOutput((prev) => [...prev.slice(-499), msg['line'] as string])
             } else if (msg.type === 'auto_reflex_start') {
               const id = msg['metric'] as string
               setActiveReflexIds((prev) => new Set(prev).add(id))

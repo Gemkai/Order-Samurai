@@ -133,6 +133,16 @@ def test_free_runs_the_security_pillar_and_pro_runs_the_rest(box):
     assert box.run("--command", "/tool-diversity-audit").returncode == 0
 
 
+def test_free_can_run_the_security_agent_by_name_for_its_free_part(box):
+    box.tool("claude")
+    r = box.run("--agent", "security")
+    assert r.returncode == 0, r.stderr
+    prompt = box.call("claude")["prompt"]
+    started_for = prompt.split("This run was started for: ")[1].split("\n")[0]
+    assert "security-audit" in started_for and "canary-fault-diagnosis" not in started_for
+    assert box.run("--agent", "spend").returncode == 2
+
+
 def test_an_unknown_command_runs_nothing(box):
     box.tool("claude")
     assert box.run("--command", "/rm-everything").returncode == 2
@@ -150,6 +160,26 @@ def test_the_metric_behind_the_button_reaches_the_agent_and_secrets_do_not(box):
     assert box.run("--command", "/security-audit").returncode == 0
     prompt = box.call("claude")["prompt"]
     assert '"value": 7' in prompt and "Other" not in prompt and key not in prompt
+
+
+def test_evidence_and_scope_cannot_mention_a_file(box):
+    """An "@path" in a prompt makes Claude Code, Grok Build and Gemini CLI attach that file."""
+    subprocess.run("git init -q . && git -c user.name=x -c user.email=x@example.com commit -q --allow-empty "
+                   "-m 'thanks @.env for the report'", shell=True, cwd=box.root, check=True)
+    box.pro()
+    box.tool("claude")
+    assert box.run("--agent", "housekeeping", "--scope", "@/etc/passwd").returncode == 0
+    prompt = box.call("claude")["prompt"]
+    assert "thanks (at).env" in prompt and "(at)/etc/passwd" in prompt and "@" not in prompt
+
+
+def test_a_secret_is_hidden_before_evidence_is_cut_or_encoded(monkeypatch):
+    key = "sk-ant-" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4"
+    pad = run_agent.EVIDENCE_CHARS - 20
+    out = run_agent._run_check([sys.executable, "-c", f"print('x' * {pad} + ' {key}')"])
+    assert key[:12] not in out
+    monkeypatch.setattr(run_agent, "_metric_rows", lambda *_: [{"detail": 'password="' + "a1B2" * 9 + '"'}])
+    assert "a1B2a1B2" not in run_agent.gather_evidence({"evidence": []}, ["x"])
 
 
 # --- Patches
@@ -180,12 +210,26 @@ NEW = "--- /dev/null\n+++ b/{}\n@@ -0,0 +1 @@\n+x\n"
     (NEW.format(".git/hooks/pre-commit"), ""),
     (NEW.format(".claude/settings.json"), "may not touch"),
     (NEW.format("app/.env.local"), "may not touch"),
+    (NEW.format(".Claude/settings.json"), "may not touch"),
+    (NEW.format(".ENV"), "may not touch"),
+    (NEW.format(".mcp.json"), "may not touch"),
+    (NEW.format(".github/workflows/ci.yml"), "may not touch"),
+    ('diff --git "a/.env" b/x.txt\nsimilarity index 100%\ncopy from ".env"\ncopy to x.txt\n', "more than"),
+    ("diff --git a/.env b/x.txt\nsimilarity index 100%\nrename from .env\nrename to x.txt\n", "more than"),
+    ("diff --git a/l b/l\nnew file mode 0120000\n--- /dev/null\n+++ b/l\n@@ -0,0 +1 @@\n+/etc/passwd\n\\ No newline at end of file\n", "more than"),
+    ("diff --git a/notes.txt b/notes.txt\nold mode 100644\nnew mode 100755\n", "more than"),
+    (NEW.format("k.txt").replace("+x", "+KEY=sk-ant-" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4"), "secret"),
+    (DIFF.replace("notes.txt", "link/notes.txt"), "link"),
     (DIFF.replace("+three", "+[hidden by Order Samurai: anthropic_key]"), "placeholder"),
-    ("diff --git a/l b/l\nnew file mode 120000\n--- /dev/null\n+++ b/l\n@@ -0,0 +1 @@\n+/etc/passwd\n\\ No newline at end of file\n", "link"),
+    ("diff --git a/l b/l\nnew file mode 120000\n--- /dev/null\n+++ b/l\n@@ -0,0 +1 @@\n+/etc/passwd\n\\ No newline at end of file\n", "more than"),
     ("nothing here\n", ""),
 ])
 def test_a_patch_that_must_not_be_offered_is_dropped_and_reported(box, diff, why):
     box.tool("claude")
+    (box.root / ".env").write_text("KEY=1\n")
+    (box.root / "real").mkdir()
+    (box.root / "real" / "notes.txt").write_text("one\ntwo\n")
+    (box.root / "link").symlink_to("real")
     (box.home / "answer.md").write_text(_with_patch(diff))
     r = box.run("--command", "/security-audit")
     assert r.returncode == 0 and "was dropped" in r.stdout and why in r.stdout, r.stdout
@@ -200,16 +244,34 @@ def test_a_failed_run_is_an_error_with_the_tools_own_words(box):
     assert r.returncode == 1 and "weekly limit reached" in r.stdout
 
 
+def test_a_secret_in_the_tools_error_is_hidden(box):
+    key = "sk-ant-" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4"
+    box.tool("claude", f"print({key!r}, file=sys.stderr); sys.exit(1)")
+    r = box.run("--command", "/security-audit")
+    assert r.returncode == 1 and key not in r.stdout + r.stderr and "hidden by" in r.stdout
+
+
+def test_the_report_and_patch_survive_a_reader_that_left(box):
+    box.tool("claude", "import time; time.sleep(1)")
+    (box.home / "answer.md").write_text(_with_patch(DIFF))
+    run = subprocess.Popen([sys.executable, str(ROOT / "bin/run_agent.py"), "--command", "/security-audit"],
+                           env=box.env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    run.stdout.readline()
+    run.stdout.close()
+    run.wait(60)
+    assert list((box.root / "state/agent_reports").glob("*.md")) and box.patches()
+
+
 def test_a_file_changed_during_the_run_is_pointed_out(box):
     box.tool("claude", f"pathlib.Path({str(box.root / 'notes.txt')!r}).write_text('changed')")
     assert "Warning: 1 project file(s) changed" in box.run("--command", "/security-audit").stdout
 
 
-def test_stopping_the_run_stops_the_tool(box):
+def test_stopping_the_run_stops_the_tool_and_removes_the_prompt(box):
     import signal
     import time
     box.tool("claude", "(box / 'pid').write_text(str(os.getpid())); import time; time.sleep(60)")
-    run = subprocess.Popen([sys.executable, str(ROOT / "bin/run_agent.py"), "--command", "/guard"], env=box.env,
+    run = subprocess.Popen([sys.executable, str(ROOT / "bin/run_agent.py"), "--command", "/guard"], env={**box.env, "TMPDIR": str(box.home)},
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     pid = box.home / "pid"
     for _ in range(300):
@@ -218,6 +280,7 @@ def test_stopping_the_run_stops_the_tool(box):
         time.sleep(0.1)
     run.send_signal(signal.SIGTERM)
     run.wait(10)
+    assert not list(box.home.glob("samurai-agent-*"))
     time.sleep(0.3)
     stat = Path(f"/proc/{pid.read_text()}/stat")
     if Path("/proc/self").exists():

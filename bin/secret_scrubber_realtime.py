@@ -89,8 +89,11 @@ _LOG_ONLY = frozenset({"internal_ip", "internal_path"})
 _PLACEHOLDER = "[hidden by Order Samurai: {}]"
 _WITHHELD = "[output withheld by Order Samurai: the secret check failed or took too long]"
 _NOT_TEXT = frozenset({"base64", "type"})  # response fields the model does not read as text
-_CONTENT = frozenset({"stdout", "stderr", "content", "text", "output"})
-_HIDE_LIMIT_S = 7.0  # inside the hook's 10 s: Claude Code shows the original if we are killed
+_CONTENT = frozenset({"stdout", "stderr", "content", "text", "output", "source"})
+# Inside the hook's 10 s: Claude Code shows the original output if we are killed.
+_HIDE_LIMIT_S = 6.0
+_LOG_LIMIT_S = 9.0  # counted from the start, hiding included
+_STARTED = time.monotonic()
 
 _OUTBOUND_RE = re.compile(r"\bcurl\b|\bwget\b|\bInvoke-WebRequest\b|\bhttps?://")
 
@@ -249,6 +252,24 @@ def _hide_secrets(response) -> None:
     if document is not None:
         sys.stdout.write(json.dumps(document) + "\n")
         sys.stdout.flush()
+
+
+def _log_in_time() -> bool:
+    """Go on in a child process that is stopped before the hook's own limit, so that a slow scan
+    for the log can't cost us the answer already printed. True in the process that does the scan."""
+    try:
+        child = os.fork()
+    except OSError:
+        return True
+    if child == 0:
+        return True
+    while time.monotonic() - _STARTED < _LOG_LIMIT_S:
+        if os.waitpid(child, os.WNOHANG)[0]:
+            return False
+        time.sleep(0.01)
+    os.kill(child, signal.SIGKILL)
+    os.waitpid(child, 0)
+    return False
 
 
 def _read_until_closed(fd: int, limit_s: float) -> bytes:
@@ -470,6 +491,8 @@ def main() -> None:
     else:
         res = payload.get("tool_response") or payload.get("toolOutput") or ""
         _hide_secrets(res)
+        if not _log_in_time():
+            return
         text_to_scan = "\n".join(_strings(res))
         source_name = f"{tool_name} output"
 

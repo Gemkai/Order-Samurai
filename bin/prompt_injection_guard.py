@@ -339,6 +339,10 @@ _HIDDEN_SECRET = re.compile(r"\[hidden by Order Samurai: [a-z_]+\]")
 
 def _scan(payload: dict, harness: str | None) -> tuple[int, str]:
     """(exit code, reason) for one hook payload; 2 blocks."""
+    if payload.get("toolInputTruncated"):  # Grok Build cuts input over about 131,000 characters
+        detail = "the call is too large to check completely; split it into smaller ones"
+        sys.stderr.write(f"[ORDER SAMURAI] Blocked: {detail}\n")
+        return 2, detail
     tool_name = payload.get("tool_name") or payload.get("toolName") or ""
     tool_input = payload.get("tool_input") or payload.get("toolInput") or {}
 

@@ -69,7 +69,7 @@ def test_the_setting_goes_back_to_logging_only(tmp_path):
 def test_output_that_could_not_be_checked_is_withheld(fault, tmp_path):
     (tmp_path / "bin").mkdir()
     script = tmp_path / "bin" / HOOK.name
-    source = HOOK.read_text().replace("_HIDE_LIMIT_S = 7.0", "_HIDE_LIMIT_S = 0.5")
+    source = HOOK.read_text().replace("_HIDE_LIMIT_S = 6.0", "_HIDE_LIMIT_S = 0.5")
     head = "def _replacement(response) -> dict | None:\n"
     assert head in source
     script.write_text(source.replace(head, head + f"    {fault}\n"))
@@ -92,3 +92,23 @@ def test_the_guard_refuses_to_write_a_placeholder_over_the_real_value(tmp_path):
                        input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": ".env", "content": f"K={marker}"}}),
                        env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin", "SAMURAI_ROOT": str(tmp_path)}, timeout=20)
     assert r.returncode == 2 and "placeholder" in r.stderr
+
+
+def test_a_slow_scan_for_the_log_never_costs_the_answer(tmp_path):
+    source = HOOK.read_text()
+    slow = source.replace("_LOG_LIMIT_S = 9.0", "_LOG_LIMIT_S = 1.0").replace(
+        "    findings = _scan(text_to_scan, patterns_to_check)", "    time.sleep(30)\n    findings = []")
+    assert slow.count("time.sleep(30)") == 1 and "_LOG_LIMIT_S = 1.0" in slow
+    (tmp_path / "bin").mkdir()
+    script = tmp_path / "bin" / HOOK.name
+    script.write_text(slow)
+    started = time.monotonic()
+    assert KEY not in json.dumps(run(bash(KEY), tmp_path, script=script, PYTHONPATH=str(ROOT / "bin")))
+    assert time.monotonic() - started < 10
+
+
+def test_a_notebook_that_could_not_be_checked_is_withheld():
+    sys.path.insert(0, str(ROOT / "bin"))
+    import secret_scrubber_realtime as hook
+    cells = {"type": "notebook", "file": {"cells": [{"cell_type": "code", "source": KEY}]}}
+    assert KEY not in json.dumps(hook._withhold(cells))

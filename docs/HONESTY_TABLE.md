@@ -23,7 +23,7 @@ Order Samurai's core value proposition is **provenance-transparent governance**.
 ## Runtime Coverage & Telemetry Bounds
 
 ### Claude Code (Primary v1 Runtime)
-- **Hooks Active**: `PreToolUse` (prompt injection defense), `PostToolUse` (secret detector: logs, and hides the secret from the model; a failed command's output is not covered).
+- **Hooks Active**: `PreToolUse` (prompt injection defense), `PostToolUse` (secret detector: logs known secrets in Bash and Read output and hides them from the model; Grep results, `@` mentions and a failed command's output are not covered).
 - **Telemetry Captured**: Tool invocation types, parameters, execution status, secret detection counts, and budget ledger records.
 - **Gate failure behaviour**: Security hooks execute synchronously (`async: false`). `BUSHIDO_FAIL_OPEN=false` makes the reflex repair gate block on failure; it does not govern the prompt-injection guard. The prompt-injection guard is a separate hook: if it errors, crashes, runs past its own 8-second limit or receives input it can't read, the call is blocked (fails closed) on Claude Code, Codex, Gemini CLI, Grok Build and the Cursor desktop app. If Codex, Gemini CLI or Grok Build gives up on the hook itself (their own hook timeout), the call goes through.
 

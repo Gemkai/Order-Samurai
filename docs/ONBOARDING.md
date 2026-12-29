@@ -16,7 +16,7 @@ both, plus verification and troubleshooting.
 | Capability | Free (Apache-2.0) | Pro ($199 lifetime) |
 |---|---|---|
 | Prompt-injection guard: blocks tool calls that contain known injection phrases | ✅ | ✅ |
-| Secret detector on Claude Code: logs credentials seen in Bash and Read output and hides them from the model (not in the output of a command that failed) | ✅ | ✅ |
+| Secret detector on Claude Code: logs credentials seen in Bash and Read output and hides them from the model (not Grep results, `@` mentions or the output of a command that failed) | ✅ | ✅ |
 | Fail-closed reflex repair gate (the prompt-injection guard also blocks if it errors) | ✅ | ✅ |
 | Security pillar (Sword) in the web dashboard, with its agents | ✅ | ✅ |
 | `samurai audit` with spend estimate, newest report | ✅ | ✅ |
@@ -145,7 +145,8 @@ shell, MCP and `Write` call. Run a harmless command in Cursor after installing a
 still works, then confirm a command containing a known injection phrase is refused.
 
 **What the Grok Build guard covers.** It scans shell commands, file writes and edits, and MCP
-tool calls, and web fetches. It does **not** cover file reads or web search. Order Samurai writes no
+tool calls, and web fetches. It does **not** cover file reads or web search. Grok shows hooks only the first
+131,000 characters or so of a call, so the guard blocks larger ones. Order Samurai writes no
 secret-detector hook for Grok Build.
 
 **What the Gemini CLI guard covers.** It scans the arguments of the shell tool
@@ -244,8 +245,8 @@ newest report, Pro the full history. Every metric is labelled **MEASURED** or **
 real telemetry versus a calibration placeholder.
 
 That's it. Tool calls that contain known prompt-injection phrases are now blocked. On Claude
-Code, known credentials in command and file output are hidden from the model and logged to
-`~/.claude/data/`, except in the output of a command that failed (`SAMURAI_HIDE_SECRETS=0`
+Code, known credentials in Bash and Read output are hidden from the model and logged to
+`~/.claude/data/`. Grep results, `@` mentions and the output of a command that failed are not covered (`SAMURAI_HIDE_SECRETS=0`
 logs without hiding). New phrasings can get through, and destructive commands are not blocked.
 
 ---

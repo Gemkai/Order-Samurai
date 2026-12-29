@@ -1522,6 +1522,8 @@ def _registration_problem(harness, entry, paths):
         if current.get(record["event"]) != record["definition"]:
             return (f"registration mismatch: {record['event']} hook targets another install path; "
                     f"run 'samurai install'")
+    if harness == "claude" and doc.get("disableAllHooks"):
+        return f"hooks are switched off in {config} (disableAllHooks is true); the guard never runs"
     if harness == "grok" and _grok_disabled(entry):
         return "the guard is switched off in Grok Build; turn it on again in its /hooks screen"
     if harness == "gemini":
@@ -1946,6 +1948,8 @@ def _uninstall_harness(harness, entry, paths, manifest, force):
     _save_manifest(paths, manifest)
     _checkpoint("manifest_removing", harness=harness, path=config)
     _update_json_file(config, mutate, backup=(paths["backups"], CONFIG_BACKUP_LABELS[harness]))
+    if harness == "grok" and not any(_hooks_doc(config).get("hooks", {}).values()):
+        config.unlink()  # this file is only ever ours
     _checkpoint("config_removed", harness=harness, path=config)
     del manifest["harnesses"][harness]
     _save_manifest(paths, manifest)
