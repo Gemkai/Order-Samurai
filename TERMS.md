@@ -73,4 +73,4 @@ These Terms are governed by and construed in accordance with applicable laws, wi
 
 For legal inquiries, support, or refund requests:
 - **Email**: `support@agentica-llc.biz`
-- **Security**: `security@ordersamurai.ai`
+- **Security**: [GitHub private vulnerability reporting](https://github.com/Gemkai/Order-Samurai/security/advisories/new), or `support@agentica-llc.biz` if you cannot use GitHub

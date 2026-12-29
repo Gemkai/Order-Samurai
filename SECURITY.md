@@ -13,9 +13,9 @@ Order Samurai is designed to secure agentic coding workflows. We take the securi
 
 If you discover a potential security flaw, prompt-injection bypass, missed or logged-in-full credential, or security gate bypass in Order Samurai:
 
-1. **Email us directly** at `security@ordersamurai.ai` (or notify maintainers directly via GitHub private vulnerability reporting).
+1. **Report privately** through [GitHub private vulnerability reporting](https://github.com/Gemkai/Order-Samurai/security/advisories/new). If you cannot use GitHub, email `support@agentica-llc.biz`. Do not post vulnerability details or secrets in public issues.
 2. **Include details**: Steps to reproduce, agent runtime used (Claude Code, etc.), tool inputs/outputs, and sample logs if safe to share.
-3. **Response timeline**: We aim to acknowledge within 24–48 business hours. This is a target, not a staffed response guarantee; triage and patch timing depend on severity and investigation. Use GitHub private vulnerability reporting if email is unavailable.
+3. **Response timeline**: We aim to acknowledge within 24–48 business hours. This is a target, not a staffed response guarantee; triage and patch timing depend on severity and investigation.
 4. **Public Disclosure**: Please allow us to patch the issue before making public disclosures.
 
 ## Security Guarantees & Architecture

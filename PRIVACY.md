@@ -58,5 +58,5 @@ Because all data remains on your local filesystem, you have total control over y
 ## 5. Contact Us
 
 If you have any privacy questions or concerns:
-- **Email**: `privacy@ordersamurai.ai`
-- **Security**: `security@ordersamurai.ai`
+- **Email**: `support@agentica-llc.biz`
+- **Security**: [GitHub private vulnerability reporting](https://github.com/Gemkai/Order-Samurai/security/advisories/new), or `support@agentica-llc.biz` if you cannot use GitHub
