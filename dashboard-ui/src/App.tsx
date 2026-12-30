@@ -281,18 +281,17 @@ function Reports({ payload, isDemo }: { payload: WIDPayload; isDemo: boolean }) 
             <h3 className="mono" style={{ margin: "0 0 10px", fontSize: "0.85rem", letterSpacing: 1.5, textTransform: "uppercase", color: "var(--foreground)" }}>Composite & Headline Metrics</h3>
             <p className="mono" style={{ margin: "0 0 14px", fontSize: "0.75rem", lineHeight: 1.7, color: "var(--muted-foreground)" }}>
               The hero numbers on the Overview cards (Est. Agent Time Saved, Kill Chains Disrupted, …) are
-              <strong style={{ color: "var(--foreground)" }}> computed independently by scouts — they do NOT feed the pillar status</strong>.
+              <strong style={{ color: "var(--foreground)" }}> computed separately — they do NOT feed the pillar status</strong>.
               Pillar status is only the worst-tier rollup of the graded metrics above (no blended score exists). Composites below are themselves
               single metrics: some graded (Architecture Grade, Vault Health), some informational (Subagent ROI, the Est. savings trio).
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 10 }}>
               {[
-                { n: "Est. Agent Hours Saved (Bow hero, calibration-gated)", f: "Completed, explicitly approved backlog items, each timed started→completed and weighted by task-kind coefficients. Until 20 real samples calibrate it, the hero slot falls back to Complexity-Weighted Throughput (real data)." },
-                { n: "Cost Savings (Brush hero, measured)", f: "Cost-per-task improvement vs last week × this week's task volume — real spend telemetry. A raw spend drop is NOT counted (less work ≠ savings). The old estimated routing-savings component ($0.05/run, no sample source) was removed; this is now a measured metric. Falls back to Cost per Task only if there's no prior-week baseline." },
-                { n: "Craft Improvements (Arts hero, measured)", f: "Real count of discrete craft wins this week — skill promotions plus completed arts backlog items. Replaced the former synthetic 'Est. Human Hours Saved' (real deltas × hours coefficients with no sample source). Vibe-alignment and doc-parity deltas appear in the breakdown and as their own metrics. Falls back to Knowledge Vault Health only if the source is unavailable." },
+                { n: "Est. Agent Hours Saved (Bow hero, calibration-gated)", f: "Completed, explicitly approved backlog items, each timed started→completed and weighted by task-kind coefficients. Until 5 real samples of each task kind (or 4 weeks of samples) calibrate it, the hero slot falls back to Complexity-Weighted Throughput (real data)." },
+                { n: "Cost Savings (Brush hero, estimate)", f: "Cost-per-task improvement vs last week × this week's task volume — built from recorded token use at list prices, so it is an estimate, not your bill. A raw spend drop is NOT counted (less work ≠ savings). Falls back to Cost per Task only if there's no prior-week baseline." },
+                { n: "Craft Improvements (Arts hero, measured)", f: "Real count of discrete craft wins this week — skill promotions plus completed arts backlog items. Est. Human Time Saved is a separate number that is always an estimate. Vibe-alignment and doc-parity deltas appear in the breakdown and as their own metrics. Falls back to Knowledge Vault Health only if the source is unavailable." },
                 { n: "Subagent ROI Index (graded, w2)", f: "100 × (successful sessions ÷ subagent spawns) × cost penalty. Penalty kicks in when avg cost per spawn exceeds the $0.10 benchmark. Capped at 100." },
                 { n: "Architecture Grade (graded, w3)", f: "Weighted category rubric from architecture_scorecard.json — structure, boundaries, doc parity, hygiene categories each scored and weight-averaged." },
-                { n: "Security Posture Score (graded, w2)", f: "Weighted checklist across scanning, supply chain, skill vetting, and PII handling." },
                 { n: "Knowledge Vault Health (graded, w2)", f: "100 minus penalties for pending raw notes, orphaned articles, stale articles, and empty topic domains." },
                 { n: "Metric Coverage (informational)", f: "Graded-and-live metrics ÷ total gradeable, per pillar. Low coverage = the pillar status rests on thin data." },
               ].map((c) => (

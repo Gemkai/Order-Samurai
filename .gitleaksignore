@@ -1,0 +1,5 @@
+# Made-up values in tests, and a detection pattern. One finding per line; never a path or a rule.
+5c2abcdf47c52ad1fa2e608ed7daf60f4dcdbe04:tests/test_secret_formats.py:private-key:52
+7560a99ff6d2345fb4959fa1465ecb8e91099a01:tests/test_public_only_visibility.py:generic-api-key:279
+3f256f8c9a340703a1cce8fb2c0793ab80eee9b9:execution/repo_auditor.py:private-key:57
+983f4a3b7107531326e2e0eeb251a41cc07ae7eb:tests/test_secret_scrub.py:generic-api-key:122

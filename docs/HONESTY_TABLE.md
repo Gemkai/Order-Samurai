@@ -1,39 +1,31 @@
-# Order Samurai — Public Metric Honesty Table
+# Where the headline numbers come from
 
-_Version 1.0.0 · Published: 2026-07-13_
+Applies to version 2.8 and later. Each dashboard number carries one of these states:
 
-Order Samurai's core value proposition is **provenance-transparent governance**. We do not present unvalidated estimates or synthetic scores as facts. Every metric displayed on the CLI or Dashboard carries an explicit status:
+- **Measured**: counted from logs or files on your machine.
+- **Estimate**: real counts multiplied by an assumed value per item. The dashboard marks it as an estimate.
+- **No data**: the source file is missing or unreadable. The dashboard says so instead of showing a healthy zero.
 
-- **`MEASURED`**: Derived directly from system execution logs, atomic ledger files, or real-time security hook events.
-- **`SIMULATED`**: Benchmark placeholder displayed during the calibration phase (until 20 sample measurements or 4 weeks of continuous telemetry accumulate).
+## Headline metrics
 
----
+| Pillar | Metric | State | Source | What to know |
+|---|---|---|---|---|
+| Sword | Attack Chains Disrupted | Measured | `state/kill_chain_events.jsonl` | Counts chains with at least one block this week. Only chain 13 (prompt injection) is blocked today; chain 14 (output exfiltration) is logged, which doesn't count. So it can't go above 1. |
+| Bow | Est. Agent Time Saved | Estimate until calibrated | `state/MEDITATION_STATE.json` | Finished backlog items multiplied by minutes per kind of task. A kind counts as calibrated after 5 timed items, or once timing has run for 4 weeks ([policy](../config/calibration_policy.json)). |
+| Brush | Cost Savings | Always an estimate | Usage logs, priced at list prices | Change in cost per task against last week, times this week's tasks. A negative number means tasks got dearer. It is not your bill. |
+| Arts | Craft Improvements | Measured | `state/MEDITATION_STATE.json` | Count of skill promotions and finished quality items this week. |
+| Arts | Est. Human Time Saved | Always an estimate | `state/calibration_coefficients.json` | Uses assumed hours per item that nothing can check. |
 
-## Metric Honesty Matrix
+Bow, Brush and Arts need Pro. The website demo runs on made-up data.
 
-| Pillar | Metric | Telemetry Status (v1) | Data Source File | Calibration Trigger | Auditability |
-|---|---|---|---|---|---|
-| 🗡️ **SWORD** | **Kill Chains Disrupted** | **`MEASURED`** (Day 0) | `state/kill_chain_events.jsonl` | Immediately calibrated (count-based) | Append-only event log with timestamp, hook source, and confidence score |
-| 🏹 **BOW** | **Estimated Agent Time Saved** | **`MEASURED`** (timed) / **`SIMULATED`** (placeholder) | `state/DOJO_STATE.json` (`started_at`, `completed_at`) | 20 completed backlog items with wall-clock timing | Task duration × task-kind coefficient from `state/calibration_coefficients.json` |
-| 🎨 **BRUSH** | **Estimated Cost Savings** | **`MEASURED`** (actual spend) + **`SIMULATED`** (routing delta) | `state/budget_ledger.json` & `autonomic_events.jsonl` | 14 daily ledger entries for actual spend; 20 routing events for delta | Direct USD delta vs prior week + Anthropic list price math |
-| 🎭 **ARTS** | **Estimated Human Time Saved** | **`SIMULATED`** (calibrating) | `state/DOJO_STATE.json` & `autonomic_events.jsonl` | 20 documentation/craft alignment signals | Sum of Vibe alignment delta, doc parity latency reduction, and skill promotions |
+## Where the security data comes from
 
----
+| Tool | Injection guard | Secret detector |
+|---|---|---|
+| Claude Code | Yes | Yes, Bash and Read output only |
+| Codex, Gemini CLI, Grok Build, Cursor desktop app | Yes | No |
 
-## Runtime Coverage & Telemetry Bounds
-
-### Claude Code (Primary v1 Runtime)
-- **Hooks Active**: `PreToolUse` (prompt injection defense), `PostToolUse` (secret detector: logs known secrets in Bash and Read output and hides them from the model; Grep results, `@` mentions and a failed command's output are not covered).
-- **Telemetry Captured**: Tool invocation types, parameters, execution status, secret detection counts, and budget ledger records.
-- **Gate failure behaviour**: Security hooks execute synchronously (`async: false`). `BUSHIDO_FAIL_OPEN=false` makes the reflex repair gate block on failure; it does not govern the prompt-injection guard. The prompt-injection guard is a separate hook: if it errors, crashes, runs past its own 8-second limit or receives input it can't read, the call is blocked (fails closed) on Claude Code, Codex, Gemini CLI, Grok Build and the Cursor desktop app. If Codex, Gemini CLI or Grok Build gives up on the hook itself (their own hook timeout), the call goes through.
-
-### Other Agent Runtimes (Codex / Custom Agents)
-- **Status in v1**: Adapter interface supported via `runtime_paths.py` & standard JSONL schema. Metrics render `SIMULATED` until native adapter hooks are initialized.
-
----
-
-## Calibration Rules & Transition Invariants
-
-1. **Threshold**: A metric transitions from `SIMULATED` to `MEASURED` automatically when **20 distinct verified telemetry events** or **4 continuous weeks of log data** are recorded.
-2. **Badge Invariant**: Any UI view or API response MUST include `"calibrated": false` and display the visual benchmark badge whenever benchmark placeholders are in use. Removing or hiding the calibration badge is strictly forbidden.
-3. **Stale Data Guard**: If 0 real events are recorded during an active week, the reducer sets `"data_gap": true` and displays a data warning rather than reporting false zero savings.
+If the guard itself errors, crashes, runs past 8 seconds or gets input it can't read, the call is blocked
+(on Cursor, the 8-second stop relies on Cursor's `failClosed` setting and is untested).
+If Codex, Gemini CLI or Grok Build gives up on the hook first (their own hook timeout), the call goes through.
+[THREAT_MODEL.md](THREAT_MODEL.md) lists what each guard misses.

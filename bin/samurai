@@ -24,7 +24,7 @@ import importlib.util
 import getpass
 from pathlib import Path
 
-SAMURAI_VERSION = "2.8.0"
+SAMURAI_VERSION = "2.8.1"
 SUPPORT_EMAIL = "support@agentica-llc.biz"  # single support and feedback address
 
 # Tool patterns the guard and scrubber are scoped to. Claude Code matches these
@@ -1679,14 +1679,18 @@ def cmd_doctor(args):
 
     # Check 2: Taxonomy File
     tax_ok = paths["taxonomy"].exists()
+    covered = 0
     if tax_ok:
         try:
             with open(paths["taxonomy"]) as f:
                 data = json.load(f)
-                tax_ok = len(data.get("chains", [])) == 14
+                chains = data.get("chains", [])
+                tax_ok = len(chains) == 14
+                covered = sum(1 for c in chains if c.get("status") in ("shipped", "partial"))
         except Exception:
             tax_ok = False
-    check("Kill Chain Taxonomy", tax_ok, f"{paths['taxonomy']} (14 chains)")
+    check("Kill Chain Taxonomy", tax_ok,
+          f"{paths['taxonomy']} (14 chains listed, {covered} with a working detection)")
 
     # Check 3: Fail-Closed Posture
     fail_open = os.environ.get("BUSHIDO_FAIL_OPEN", "false").lower() == "true"

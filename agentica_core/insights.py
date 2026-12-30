@@ -282,7 +282,7 @@ METRIC_CONFIG: dict[str, dict] = {
     "Wiki_Orphans":             {"skill": "wiki",                         "command": "/wiki",                                "dir": "lower",  "warn": 2,     "fail": 10, "weight": 1.0, "maturity": "DRY-RUN-GRADED", "mechanism": {"script": "wiki_link.py", "args": ["--json"], "read_only": True, "timeout_s": 120}},
     # OKF / <BRAND>³ knowledge health (scouts.knowledge_signals -> arts/Knowledge group).
     # Thresholds mirror verify_knowledge.py constants — change both together.
-    "OKF_Conformance":          {"skill": "wiki",                         "command": "python3 Knowledge/okf/okf_tools.py validate Knowledge/vault --list 20", "dir": "higher", "warn": 95, "fail": 80, "auto_remediable": False, "weight": 1.0},  # validate lists offenders; fixing frontmatter is editorial
+    "OKF_Conformance":          {"skill": "wiki",                         "command": "/wiki", "dir": "higher", "warn": 95, "fail": 80, "auto_remediable": False, "weight": 1.0},  # fixing frontmatter is editorial
     "Orphan_Concepts":          {},  # informational until a baseline exists — threshold once history accumulates
     # SOJI: vault link-integrity scanner (scouts.knowledge_signals reads Data/soji/memory.findings.json,
     # written by Execution/soji_scan.py, scheduled as com.agentica.soji-cycle). DETECT-ONLY findings —
@@ -292,7 +292,7 @@ METRIC_CONFIG: dict[str, dict] = {
     # DEMOTE 2026-07-19 (Part C): consolidate-memory is 0/12 lifetime — advisory
     # for both metrics it maps to until it demonstrates efficacy.
     "Archive_Ratio":            {"skill": "consolidate-memory",           "command": "/consolidate-memory",                  "dir": "lower",  "warn": 75,    "fail": 90, "weight": 0.5, "auto_remediable": False},
-    "Index_Drift":              {"skill": "wiki",                         "command": "python3 Knowledge/okf/okf_tools.py index Knowledge/vault/me --root", "dir": "lower", "warn": 1, "fail": 10, "weight": 1.0},  # command regenerates the index -> actually fixes drift
+    "Index_Drift":              {"skill": "wiki",                         "command": "/wiki", "dir": "lower", "warn": 1, "fail": 10, "weight": 1.0},
     "Knowledge_Staleness_Days": {"skill": "consolidate-memory",           "command": "/consolidate-memory",                  "dir": "lower",  "warn": 60,    "fail": 180, "weight": 1.0, "auto_remediable": False},  # DEMOTE 2026-07-19: see Archive_Ratio
     # Meta — informational, not scored (no dir). Shows pillar instrumentation depth.
     "Instrumentation_Coverage": {"skill": "audit-mechanisms",             "command": "/audit-mechanisms", "auto_remediable": False},  # F4 (remediation-loops, 2026-08-24): 0/8 lifetime improved

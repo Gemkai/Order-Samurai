@@ -109,11 +109,10 @@ const REFLEX_CODE_APPROVAL_MS = parseInt(process.env['REFLEX_CODE_APPROVAL_MS'] 
  *  Runtime-read on process start; rollback = unset/false + restart, no rebuild. */
 const REFLEX_REQUIRE_GRANT = (process.env['REFLEX_REQUIRE_GRANT'] ?? 'false').toLowerCase() === 'true'
 
-/** Bushido fail-open policy (R8). When 'true' (default — Phase 2 rollout safety),
- *  a Python error from bushido_check.py allows execution. When 'false' (recommended
- *  for production once stable), a Python error for non-readonly skills blocks
- *  execution. Readonly skills are always allowed even when fail-closed. */
-const BUSHIDO_FAIL_OPEN = (process.env['BUSHIDO_FAIL_OPEN'] ?? 'true').toLowerCase() !== 'false'
+/** Bushido fail-open policy (R8). By default a Python error from bushido_check.py blocks
+ *  a non-readonly skill. Only an explicit BUSHIDO_FAIL_OPEN=true allows it, and then
+ *  `samurai doctor` fails its Security Posture check. Readonly skills are always allowed. */
+const BUSHIDO_FAIL_OPEN = (process.env['BUSHIDO_FAIL_OPEN'] ?? 'false').toLowerCase() === 'true'
 
 /** Cache TTL for Bushido decisions — applied ONLY to `auto` and `hard_stop`
  *  decisions. `queue` / `hitl` are NEVER cached (R3) so a human approval in
@@ -723,9 +722,8 @@ export class ReflexEngine extends EventEmitter {
    *
    * - Cache (60 s) covers only auto / hard_stop. Queue/hitl never cached so a
    *   human approval in state/hitl_queue.json takes effect on the next check.
-   * - On Python error: honors BUSHIDO_FAIL_OPEN env var (R8). Default true
-   *   (Phase 2 rollout): allow execution. Set to false in production to block
-   *   non-readonly skills when Bushido is unhealthy.
+   * - On Python error: honors BUSHIDO_FAIL_OPEN env var (R8). By default a
+   *   non-readonly skill is blocked while Bushido is unhealthy.
    * - Stores any returned queue_id keyed by `${id}::${command}` so _afterRun()
    *   can call `--complete` after a consumed-approval skill finishes.
    */

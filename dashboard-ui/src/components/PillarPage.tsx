@@ -250,14 +250,16 @@ function UnlockedPillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProp
                     })()}
                   </div>
 
-                  {!m.env.is_simulated && (m.env.calibrated === false || m.env.data_gap) && (
+                  {!m.env.is_simulated && (m.env.calibrated === false || m.env.estimate_by_design || m.env.data_gap) && (
                     <div style={{ display: "flex", gap: 5, marginTop: 5 }}>
-                      {m.env.calibrated === false && (
+                      {(m.env.calibrated === false || m.env.estimate_by_design) && (
                         <span className="mono"
-                          data-tip="Estimate from benchmark coefficients — not yet calibrated against measured samples"
+                          data-tip={m.env.estimate_by_design
+                            ? "Always an estimate: it uses assumed values that no measurement can check"
+                            : "Estimate from benchmark coefficients — not yet calibrated against measured samples"}
                           style={{ fontSize: "var(--text-caption)", fontWeight: 700, letterSpacing: 0.5, color: "#facc15",
                             background: "#facc1514", border: "1px solid #facc1538",
-                            borderRadius: 4, padding: "1px 5px" }}>EST · UNCALIBRATED</span>
+                            borderRadius: 4, padding: "1px 5px" }}>{m.env.estimate_by_design ? "ESTIMATE" : "EST · UNCALIBRATED"}</span>
                       )}
                       {m.env.data_gap && (
                         <span className="mono"

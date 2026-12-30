@@ -80,7 +80,7 @@ export function ScoreNumber({ score, grade, graded, total, color, big, calibrate
     : { color: gradeColor(grade, color), textShadow: grade ? `0 0 28px ${gradeColor(grade, color)}55, 0 0 56px ${gradeColor(grade, color)}22` : undefined }
 
   const tooltipText = isUncalibrated
-    ? "Industry benchmark — replaces with real data after 20 measurements or 4 weeks"
+    ? "Estimate from an assumed value, until enough real samples are recorded"
     : `Score: ${score}/100`
 
   if (big) {
@@ -108,7 +108,7 @@ export function ScoreNumber({ score, grade, graded, total, color, big, calibrate
     ? { color: "var(--muted-foreground)", fontStyle: "italic" as const }
     : { color: gradeColor(grade, color), textShadow: grade ? `0 0 18px ${gradeColor(grade, color)}50, 0 0 36px ${gradeColor(grade, color)}20` : undefined }
   const compactTooltip = isUncalibrated
-    ? "Industry benchmark — replaces with real data after 20 measurements or 4 weeks"
+    ? "Estimate from an assumed value, until enough real samples are recorded"
     : `Score: ${score}/100${coverageLabel ? ` · ${coverageLabel}` : ""}`
 
   return (

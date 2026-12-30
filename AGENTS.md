@@ -46,8 +46,8 @@ The install's tier is a runtime fact of this machine, not a build variant:
   registries. The daily update check (`agentica_core/update_check.py`, opt out with
   `SAMURAI_NO_UPDATE_CHECK=1`) fetches only the public build-record.json. Third-party AI review requires explicit opt-in and redaction. Do not
   enable transmission merely because credentials or a provider CLI are available.
-- Honesty invariant: every metric is labelled **MEASURED** or **SIMULATED**. Never present
-  simulated data as measured.
+- Honesty invariant: estimates and missing data are marked as such in the dashboard. Never
+  present simulated or estimated data as measured.
 - No blended pillar scores: pillar status is a worst-tier rollup — a hard FAIL is never
   averaged away.
 - Never commit secrets, license keys, or anything from `~/.samurai/`.
@@ -74,4 +74,4 @@ The install's tier is a runtime fact of this machine, not a build variant:
   workflow patterns), organized by category with YAML frontmatter (`module`, `tags`,
   `problem_type`). Relevant when implementing or debugging in documented areas.
 - User-facing docs: `README.md`, `docs/ONBOARDING.md` (Free + Pro walkthrough),
-  `docs/HONESTY_TABLE.md`, `SECURITY.md`, `TERMS.md` / `PRIVACY.md` / `EULA.md`.
+  `docs/THREAT_MODEL.md`, `docs/HONESTY_TABLE.md`, `SECURITY.md`, `TERMS.md` / `PRIVACY.md` / `EULA.md`.

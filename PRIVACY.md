@@ -8,7 +8,7 @@ At **Order Samurai**, privacy is not a feature — it is a core architectural in
 
 ## 1. Local-First Analysis, No Telemetry to Order Samurai
 
-- **100% On-Device Storage**: All telemetry, metric snapshots, agent session logs, secret detection events, and Dojo state files are stored locally in your filesystem (`~/.samurai/`, `~/.claude/data/` or project-relative `.tmp/`).
+- **100% On-Device Storage**: All telemetry, metric snapshots, agent session logs, secret detection events, and dashboard state files are stored locally in your filesystem (`~/.samurai/`, `~/.claude/data/` or project-relative `.tmp/`).
 - **Optional Session Recorder**: Off unless you run `samurai recorder on`. When a Claude Code session ends, it updates the dashboard and adds
   one line to `~/.claude/telemetry/telemetry.jsonl` with the time, the project folder's name, session id, model, token counts, an
   estimated cost, the names of the tools and skills used, counts of calls, errors, prompts, subagents and words, labels worked out from these, and how often certain words (such as "again" or "not working") appeared. It reads the
