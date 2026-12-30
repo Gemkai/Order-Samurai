@@ -10,7 +10,7 @@
     "test:run": "vitest run"
   },
   "dependencies": {
-    "ajv": "^6.12.6",
+    "ajv": "^8.21.0",
     "chokidar": "^4.0.1",
     "cors": "^2.8.5",
     "dotenv": "^17.4.2",
