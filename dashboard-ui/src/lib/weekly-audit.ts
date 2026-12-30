@@ -2,6 +2,7 @@
  *  reviews it, so everything it says can be traced to a metric, its limits and its weekly readings. */
 import { METRIC_DOCS, flatten, metricLabel } from "@/lib/data"
 import { isPillarUnlocked, num } from "@/lib/metrics"
+import { metricReading, reportedMetric } from "@/lib/metric-policy"
 import { metricStatus } from "@/lib/slo"
 import { PILLARS, type MetricEnvelope, type PillarKey, type WIDPayload } from "@/types"
 
@@ -64,6 +65,7 @@ export function weeklyAudit(payload: WIDPayload): AuditPillar[] {
     const meta = { key: p.key, label: p.label, category: p.category, accent: p.accent, unlocked }
     if (!unlocked) return { ...meta, findings: [] }
     const findings = flatten(payload.pillars, p.key).flatMap(({ group, key, env }): (Finding & { weight: number })[] => {
+      if (!reportedMetric(p.key, key) || !metricReading(env)) return []
       const slo = metricStatus(env)
       if (slo === "INFO" || slo === "NODATA") return []
       const perSession = env.rule?.per === "session" && sessions > 0

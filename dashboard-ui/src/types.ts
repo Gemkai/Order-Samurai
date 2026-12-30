@@ -20,6 +20,10 @@ export interface MetricEnvelope {
   /** Human-readable component breakdown for composite metrics (e.g. the Arts
    *  Craft_Improvements hero: "Vibe +6 · Doc-parity +3d · 2 promos · 1 arts item"). */
   detail?: string
+  /** Coding tools whose reading failed, when the producer names them. */
+  failure_platforms?: string[]
+  /** The metric's own count split into shares; a null count was not measured. */
+  mitigation_levers?: { share: string; count: number | null }[]
   /** Effective (post-calibration) grading rule — present only on graded metrics. */
   rule?: { dir: "lower" | "higher"; warn: number; fail: number; weight: number; per?: string | null }
   /** Per-metric SLO status — "OK" | "WARN" | "FAIL" | "needs:human". Set server-side (insights.annotate)
@@ -45,6 +49,10 @@ export type PillarKey = "bow" | "sword" | "brush" | "arts"
 export interface TierMix {
   backing: string
   slices: string | null
+  attribution?: string
+  excluded_empty_records?: number
+  /** Model names behind each tier, when the producer lists them. */
+  models?: Record<string, string>
 }
 
 export interface DojoStatePillar {
@@ -107,6 +115,8 @@ export interface WIDPayload {
   by_tier?: Record<string, Pillars>
   by_tier_scores?: Record<string, Record<PillarKey, CategoryScore>>
   reflexes: Reflex[]
+  /** Metrics past a limit that no repair can move: shown for investigation, never with a run button. */
+  advisory_reflexes?: Reflex[]
   remediation_efficacy: {
     applied: number; improved: number; regressed: number; flat: number
     /** Every exec_log run, whatever its outcome (incl. no_change/error/timeout) —
@@ -203,16 +213,17 @@ export interface PillarMeta {
 }
 
 export const PILLARS: PillarMeta[] = [
-  { key: "bow",   label: "Bow",   category: "Operations",   glyph: "🎯", accent: "var(--bow)",   headline: "Estimated_Agent_Time_Saved",
-    headlineLabel: "Agent Hours Saved",
-    headlineDesc: "Estimated hours for the backlog items agents finished this week, from minutes per kind of task." },
-  { key: "sword", label: "Sword", category: "Security",     glyph: "🗡️", accent: "var(--sword)", headline: "Kill_Chains_Disrupted",
-    headlineLabel: "Kill Chains Disrupted",
-    headlineDesc: "Distinct attack chains with at least one block this week. Only prompt-injection phrases are blocked today; logged secrets don't count." },
-  { key: "brush", label: "Brush", category: "Architecture", glyph: "🌸", accent: "var(--brush)", headline: "Estimated_Cost_Savings",
-    headlineLabel: "Cost Savings",
-    headlineDesc: "Estimated: the change in cost per task against last week, times this week's tasks. Not your bill." },
-  { key: "arts",  label: "Arts",  category: "Craft",        glyph: "👺", accent: "var(--arts)",  headline: "Craft_Improvements",
-    headlineLabel: "Craft Improvements",
-    headlineDesc: "Recorded skill promotions and completed craft deliverables this period; not an estimate of human hours saved." },
+  { key: "bow",   label: "Bow",   category: "Operations",   glyph: "🎯", accent: "var(--bow)",   headline: "Scheduled_Job_Failures",
+    headlineLabel: "Scheduled job failures",
+    headlineDesc: "Scheduled jobs whose last recorded run failed. No record means no reading, not zero failures.",
+    fallback: { key: "Governance_Pass_Rate", label: "Verifier Pass Rate", desc: "Share of the governance checks that passed at the last refresh. Shown when no scheduled job has been recorded." } },
+  { key: "sword", label: "Sword", category: "Security",     glyph: "🗡️", accent: "var(--sword)", headline: "Secrets_Detected",
+    headlineLabel: "Hardcoded Secrets Found",
+    headlineDesc: "Credentials in a known format found in the files Order Samurai scans. Lower is better. Zero means no known format was found, not that no secret exists." },
+  { key: "brush", label: "Brush", category: "Architecture", glyph: "🌸", accent: "var(--brush)", headline: "Total_Cost",
+    headlineLabel: "Estimated cost (partial coverage)",
+    headlineDesc: "Estimated from session logs at list prices. Usage without a known price is left out. Not your provider's bill." },
+  { key: "arts",  label: "Arts",  category: "Craft",        glyph: "👺", accent: "var(--arts)",  headline: "Doc_Parity_Issues",
+    headlineLabel: "Documentation gaps",
+    headlineDesc: "Code changed without a matching document, plus broken references when a file audit supplies them. It counts coverage, and does not check that a document is right." },
 ]

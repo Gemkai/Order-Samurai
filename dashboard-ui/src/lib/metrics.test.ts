@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { num, volatility, vizScores, assignViz, ringMax, scoreMap, topMovers, platformMetricVal, reflexMetric, resolveHero, isProEntitled } from "./metrics"
+import { num, scoreMap, topMovers, reflexMetric, resolveHero, isProEntitled, visibleAttention, visibleReflexes } from "./metrics"
 import type { FlatMetric } from "@/lib/data"
 import type { WIDPayload, Pillars, Reflex } from "@/types"
 
@@ -17,41 +17,6 @@ describe("num", () => {
   })
 })
 
-describe("volatility", () => {
-  it("0 for flat or <2 points", () => {
-    expect(volatility([5, 5, 5])).toBe(0)
-    expect(volatility([5])).toBe(0)
-  })
-  it(">0 for varied series", () => {
-    expect(volatility([10, 20, 30])).toBeGreaterThan(0)
-  })
-})
-
-describe("vizScores", () => {
-  it("scores percent/grade metrics toward gauge", () => {
-    const s = vizScores(fm("Governance_Pass_Rate", { is_percent: true }))
-    expect(s.gauge).toBeGreaterThan(s.bars)
-  })
-  it("scores mix metrics toward sankey", () => {
-    expect(vizScores(fm("Model_Tier_Mix")).sankey).toBeGreaterThan(0)
-  })
-})
-
-describe("assignViz diversifies", () => {
-  it("avoids assigning every event-y metric the same chart", () => {
-    const sword = ["Open_CVEs", "Gate_Fires", "Rule_Violations", "Boundary_Violations"]
-      .map((k) => fm(k, { is_count: true }))
-    const kinds = new Set([...assignViz(sword).values()])
-    expect(kinds.size).toBeGreaterThan(1)   // not all collapsed to scatter
-  })
-})
-
-describe("ringMax", () => {
-  it("is current value vs historical peak", () => {
-    expect(ringMax(fm("X", { val: "5", history: [2, 8, 3] }))).toBe(8)
-  })
-})
-
 describe("scoreMap", () => {
   it("picks window vs lifetime", () => {
     const w = { worst: "PASS", passing: 1, graded: 1 }
@@ -65,19 +30,18 @@ describe("scoreMap", () => {
 const emptyPillars = (): Pillars => ({ bow: {}, sword: {}, brush: {}, arts: {} })
 
 describe("topMovers", () => {
-  it("returns metrics sorted by absolute delta, biggest first", () => {
+  it("returns reported metrics with a real trend, biggest move first", () => {
+    const h = { history: [1, 2, 3] }
     const pillars: Pillars = {
       bow: { G: {
-        Error_Rate: { ...fm("Error_Rate").env, delta: "+5", val: "5" },
-        Latency_P50: { ...fm("Latency_P50").env, delta: "+1", val: "1" },
-        Latency_P95: { ...fm("Latency_P95").env, delta: "-8", val: "8" },
+        Error_Rate: { ...fm("Error_Rate").env, ...h, delta: "+50", val: "50" }, // retired
+        Mechanism_Orphans: { ...fm("Mechanism_Orphans").env, ...h, delta: "+1", val: "1" },
+        Stale_Branch_Count: { ...fm("Stale_Branch_Count").env, ...h, delta: "-8", val: "8" },
+        MCP_Smoke_Fails: { ...fm("MCP_Smoke_Fails").env, history: [1, 9], delta: "+8", val: "9" }, // two points
       }},
       sword: {}, brush: {}, arts: {},
     }
-    const movers = topMovers(pillars, "bow", 2)
-    expect(movers).toHaveLength(2)
-    expect(movers[0].key).toBe("Latency_P95")   // |−8| > |+5|
-    expect(movers[1].key).toBe("Error_Rate")
+    expect(topMovers(pillars, "bow").map((m) => m.key)).toEqual(["Stale_Branch_Count", "Mechanism_Orphans"])
   })
 
   it("excludes simulated metrics", () => {
@@ -96,28 +60,6 @@ describe("topMovers", () => {
       sword: {}, brush: {}, arts: {},
     }
     expect(topMovers(pillars, "bow")).toHaveLength(0)
-  })
-})
-
-describe("platformMetricVal", () => {
-  it("returns numeric value for a live metric", () => {
-    const pillars: Pillars = {
-      bow: { G: { Error_Rate: { ...fm("Error_Rate").env, val: "3.5" } } },
-      sword: {}, brush: {}, arts: {},
-    }
-    expect(platformMetricVal(pillars, "Error_Rate")).toBeCloseTo(3.5)
-  })
-
-  it("returns 0 for a simulated metric", () => {
-    const pillars: Pillars = {
-      bow: { G: { Error_Rate: { ...fm("Error_Rate").env, val: "3.5", is_simulated: true } } },
-      sword: {}, brush: {}, arts: {},
-    }
-    expect(platformMetricVal(pillars, "Error_Rate")).toBe(0)
-  })
-
-  it("returns 0 for missing metric key", () => {
-    expect(platformMetricVal(emptyPillars(), "Nonexistent")).toBe(0)
   })
 })
 
@@ -183,5 +125,22 @@ describe("isProEntitled", () => {
     expect(isProEntitled({ license: { tier: "pro" } } as WIDPayload)).toBe(true)
     expect(isProEntitled({ license: { tier: "free" } } as WIDPayload)).toBe(false)
     expect(isProEntitled({} as WIDPayload)).toBe(false)
+  })
+})
+
+describe("what the Overview shows", () => {
+  const reflex = (id: string) => ({ id, tier: "HIGH", source: "metric", message: "" }) as Reflex
+  const payload = {
+    license: { tier: "pro" },
+    reflexes: [reflex("metric:bow:Error_Rate"), reflex("metric:bow:Governance_Pass_Rate"), reflex("kill_chain:13")],
+    advisory_reflexes: [reflex("metric:arts:Doc_Parity_Issues")],
+    needs_attention: { count: 2, items: [{ metric: "Error_Rate", pillar: "bow" }, { metric: "Doc_Parity_Issues", pillar: "arts" }] },
+  } as unknown as WIDPayload
+
+  it("leaves out retired metrics and never offers a run button for an advisory one", () => {
+    expect(visibleReflexes(payload).map((r) => [r.id, r.auto_remediable])).toEqual([
+      ["metric:bow:Governance_Pass_Rate", undefined], ["kill_chain:13", undefined], ["metric:arts:Doc_Parity_Issues", false],
+    ])
+    expect(visibleAttention(payload)).toMatchObject({ count: 1 })
   })
 })

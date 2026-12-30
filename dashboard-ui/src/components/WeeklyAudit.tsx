@@ -127,6 +127,7 @@ function PillarSection({ p, isDemo }: { p: AuditPillar; isDemo: boolean }) {
 export function WeeklyAudit({ payload, isDemo = false }: { payload: WIDPayload; isDemo?: boolean }) {
   const pillars = weeklyAudit(payload), open = pillars.filter((p) => p.unlocked), actions = actionsInOrder(pillars)
   const findings = open.flatMap((p) => p.findings), days = payload.window?.days ?? 7
+  const period = days === 7 ? "This week" : `Last ${days} days`
   const records = payload.window?.records ?? 0
   const end = new Date(payload.timestamp), start = new Date(end.getTime() - days * 86_400_000)
   const day = (d: Date) => (Number.isNaN(d.getTime()) ? "unknown" : weekLabel(d.toISOString()))
@@ -141,8 +142,8 @@ export function WeeklyAudit({ payload, isDemo = false }: { payload: WIDPayload; 
         </div>
       </header>
 
-      <section className="audit-verdict-strip glass" aria-label="This week">
-        <div className="audit-tally"><h3>This week</h3><span className="t-lbl">{`${findings.length} findings`}</span><StatusChips t={tally(findings)} /></div>
+      <section className="audit-verdict-strip glass" aria-label={period}>
+        <div className="audit-tally"><h3>{period}</h3><span className="t-lbl">{`${findings.length} findings`}</span><StatusChips t={tally(findings)} /></div>
         <nav className="audit-scoreboard" aria-label="Pillar scoreboard">{pillars.map((p) => {
           const PillarIcon = ICONS[p.key]
           return <a key={p.key} href={`#audit-pillar-${p.key}`} className={`audit-score glass-${p.key}`}
@@ -156,7 +157,7 @@ export function WeeklyAudit({ payload, isDemo = false }: { payload: WIDPayload; 
 
       <section className="audit-exec glass" aria-label="Actions, in order">
         <div className="audit-sec-title"><h3>Actions, in order</h3><span className="audit-rule" /></div>
-        {actions.length === 0 ? <p className="audit-none">Nothing needs action this week.</p>
+        {actions.length === 0 ? <p className="audit-none">Nothing needs action.</p>
           : <ol className="audit-remed">{actions.map((f, i) => (
             <li key={f.id}><span className="n mono">{String(i + 1).padStart(2, "0")}</span>
               <div><b>{f.name}</b>{`: ${f.display}${f.unit === "%" ? "%" : f.unit ? ` ${f.unit}` : ""}. ${f.headline}.`}

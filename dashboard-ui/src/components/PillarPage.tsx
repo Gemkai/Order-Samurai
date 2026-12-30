@@ -1,22 +1,20 @@
 import { useState } from "react"
-import { motion } from "motion/react"
-import { MetricViz } from "@/components/MetricViz"
+import { SlimMeter } from "@/components/PillarWidgets"
 import { PILLARS, type PillarKey, type WIDPayload } from "@/types"
 import { flatten, metricLabel, type FlatMetric } from "@/lib/data"
-import { num, assignViz, resolveHero, ringMax, scoreMap, isPillarUnlocked } from "@/lib/metrics"
-import { ScoreNumber, PillarStatus, TierMixMini, TrendBadge, StatusBadge } from "@/components/helpers"
-import { ThresholdSparkline } from "@/components/ThresholdSparkline"
-import { metricStatus } from "@/lib/slo"
-import { ReflexPanel, type ReflexProps } from "@/components/ReflexList"
-import { ArchitecturePanel } from "@/components/ArchitecturePanel"
-import { PillarProjects } from "@/components/ProjectRadars"
-import type { DojoProps } from "@/hooks/useDojo"
-import { IconShuriken, IconKatana, IconFan, IconArmor } from "@/components/SamuraiIcons"
+import { isPillarUnlocked, num, resolveHero } from "@/lib/metrics"
+import { activeMetrics, attachDetails, bySeverity, cardState, formatReading, thresholdDistance, type CardState } from "@/lib/metric-detail"
+import { displayScore, metricPolicy, metricReading, retiredMetric } from "@/lib/metric-policy"
+import { ScoreNumber, ScoreDelta, PillarStatus, TierMixMini, TrendBadge, StatusBadge } from "@/components/helpers"
+import { NavIcon } from "@/components/NavIcon"
+import { pillarBrief } from "@/lib/pillar-brief"
+import { metricStatus, needsAttention } from "@/lib/slo"
+import { tint } from "@/components/helper-values"
 
-/** What a Free user sees on a Pro pillar: its name, its metrics by name, and the way to unlock it. No values. */
+/** What a Free install sees in place of a Pro pillar: what the pillar covers, and no readings. */
 function ProPillar({ payload, pk }: { payload: WIDPayload; pk: PillarKey }) {
   const meta = PILLARS.find((p) => p.key === pk)!
-  const names = flatten(payload.pillars, pk).map((m) => metricLabel(m.key))
+  const names = activeMetrics(payload.pillars, pk).map((m) => metricLabel(m.key)).sort()
   return (
     <section className="page-enter">
       <div className={`glass-${pk} pro-pillar`}>
@@ -31,9 +29,8 @@ function ProPillar({ payload, pk }: { payload: WIDPayload; pk: PillarKey }) {
 }
 
 type PillarPageProps = {
-  payload: WIDPayload; pk: PillarKey; reflexProps: ReflexProps
-  onSelectMetric: (s: { metric: FlatMetric; color: string }) => void
-  dojoProps?: DojoProps
+  payload: WIDPayload; pk: PillarKey
+  onSelectMetric: (s: { metric: FlatMetric; color: string; related?: FlatMetric[] }) => void
 }
 
 export function PillarPage(props: PillarPageProps) {
@@ -42,10 +39,8 @@ export function PillarPage(props: PillarPageProps) {
     : <ProPillar payload={props.payload} pk={props.pk} />
 }
 
-function UnlockedPillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProps }: PillarPageProps) {
+function UnlockedPillarPage({ payload, pk, onSelectMetric }: PillarPageProps) {
   const [selectedTier, setSelectedTier] = useState<string | null>(null)
-  const [selectedProject, setSelectedProject] = useState<string | null>(null)
-
 
   const meta = PILLARS.find((p) => p.key === pk)!
 
@@ -53,291 +48,216 @@ function UnlockedPillarPage({ payload, pk, reflexProps, onSelectMetric, dojoProp
   const tierPillars = selectedTier ? payload.by_tier?.[selectedTier] : undefined
   const activePillars = tierPillars ?? payload.pillars
 
-  // Project filter: override metric values with per-project data where available
-  const projInfo = selectedProject ? payload.by_project?.[selectedProject] : undefined
-  const baseMetrics = flatten(activePillars, pk)
-  const metrics = projInfo?.metrics
-    ? baseMetrics.map((m) => {
-        const pv = (projInfo.metrics as Record<string, number>)[m.key]
-        if (pv !== undefined) {
-          return { ...m, env: { ...m.env, val: String(pv), is_simulated: false, delta: "" as const, trend: "neutral" as const, history: [] } }
-        }
-        return { ...m, env: { ...m.env, is_simulated: true } }
-      })
-    : baseMetrics
+  const metrics = flatten(activePillars, pk)
 
   const baseSc = (selectedTier ? payload.by_tier_scores?.[selectedTier]?.[pk] : undefined)
-    ?? scoreMap(payload, "window")[pk]
-  const sc = projInfo
-    ? { graded_count: undefined, total_gradeable: undefined, coverage_pct: null as number | null, flags: [] as { name: string; val: string; grade: string }[] }
-    : baseSc
+    ?? payload.category_scores[pk]
+  const sc = displayScore(metrics, pk, baseSc)
 
   const tierMix = payload.tier_mix?.[pk]
   const hero = resolveHero(activePillars[pk], meta)
-  const vizByMetric = assignViz(metrics)
 
-  const groupMap = new Map<string, FlatMetric[]>()
-  for (const m of metrics) {
-    if (!groupMap.has(m.group)) groupMap.set(m.group, [])
-    groupMap.get(m.group)!.push(m)
-  }
-  const subCategories = [...groupMap.entries()]
-    .map(([group, items]) => ({ group, items }))
-    .sort((a, b) => b.items.length - a.items.length)
+  const historical = metrics.filter((m) => retiredMetric(pk, m.key))
+  const { cards: unordered, related } = attachDetails(activeMetrics(activePillars, pk), pk)
+  const cards = bySeverity(unordered)
+  const brief = pillarBrief(metrics, pk)
+  const extras = !!hero.delta || !!hero.estimate || (!hero.fallbackActive && !!hero.detail)
+  const select = (metric: FlatMetric) => onSelectMetric({ metric, color: meta.accent, related: related.get(metric.key) ?? [] })
 
   return (
     <section key={pk} className="page-enter">
-      <div
-        className={`glass-${pk}`}
-        style={{ borderRadius: 14, padding: "22px 24px", marginBottom: 24, overflow: "hidden" }}
-      >
-        <div style={{ display: "flex", gap: 32, alignItems: "stretch", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 18, paddingRight: 24, borderRight: "1px solid rgba(255,255,255,0.07)",
-            backgroundImage: `radial-gradient(circle at 50% 45%, ${meta.accent}0e 0%, transparent 65%)` }}>
-            {(() => {
-              return (
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                  <div className="mono tip-wide" data-tip={hero.desc}
-                    style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6,
-                      cursor: hero.desc ? "help" : undefined,
-                      borderBottom: hero.desc ? "1px dotted rgba(255,255,255,0.25)" : undefined, paddingBottom: 1 }}>
-                    {hero.label || `${meta.category} Status`}{hero.fallbackActive && " · interim"}
-                  </div>
-                  <ScoreNumber score={hero.val} color={meta.accent} calibrated={hero.calibrated} big />
-                  <div style={{ marginTop: 10 }}>
-                    {/* Pillar STATUS only (worst-metric tier + passing fraction). The
-                        weighted-mean "drift" rollup grade is dropped per the de-aggregation
-                        plan — status-first, no pillar score. */}
-                    <PillarStatus rollup={sc.rollup} />
-                  </div>
-                </div>
-              )
-            })()}
-            {tierMix?.slices && (
-              <TierMixMini
-                mix={tierMix}
-                accent={meta.accent}
-                selectedTier={selectedTier}
-                onSelect={payload.by_tier ? setSelectedTier : undefined}
-              />
-            )}
-          </div>
-
-          <div style={{ flex: "1 1 420px", minWidth: "min(100%, 320px)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
-              {pk === "bow"   ? <IconShuriken size={44} style={{ color: meta.accent, flexShrink: 0 }} /> :
-               pk === "sword" ? <IconKatana   size={44} style={{ color: meta.accent, flexShrink: 0 }} /> :
-               pk === "brush" ? <IconFan      size={44} style={{ color: meta.accent, flexShrink: 0 }} /> :
-                                <IconArmor    size={44} style={{ color: meta.accent, flexShrink: 0 }} />}
-              <div>
-                <h2 style={{ fontSize: "1.4rem", margin: 0, color: meta.accent, textTransform: "uppercase", letterSpacing: 2, textShadow: `0 0 40px ${meta.accent}44` }}>Way of the {meta.label}</h2>
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: 10, alignItems: "stretch" }}>
-              <p style={{
-                fontSize: "var(--text-body)", color: "rgba(255,255,255,0.82)", lineHeight: 1.75,
-                margin: 0, padding: "12px 14px", flex: 1,
-                background: "rgba(0,0,0,0.22)", borderRadius: 12,
-                borderLeft: `3px solid ${meta.accent}`,
-              }}>
-                {payload.summaries[pk]}
-              </p>
-            </div>
-          </div>
+      {/* Title, then the hero reading, what the pillar comes to, and the state of its metrics. */}
+      <div className={`glass-${pk} pillar-overview`} data-testid="pillar-overview-card"
+        style={{ borderRadius: "var(--corner-l)", padding: "14px 20px", marginBottom: 14 }}>
+        <div data-testid="pillar-overview-title" className="pillar-overview-title">
+          <NavIcon k={pk} size={24} color={meta.accent} />
+          <h2 style={{ fontSize: "1.15rem", margin: 0, color: meta.accent }}>Way of the {meta.label}</h2>
+          <span style={{ marginLeft: "auto" }}>
+            {/* Worst-metric tier + passing fraction: there is no blended pillar score. */}
+            <PillarStatus rollup={sc.rollup} />
+          </span>
         </div>
+
+        <div data-testid="pillar-overview-measure" className="pillar-overview-measure">
+          <div className="tip-wide" data-tip={hero.desc} tabIndex={hero.desc ? 0 : undefined} aria-description={hero.desc}
+            style={{ width: "fit-content", fontSize: "var(--text-caption)", color: "var(--muted-foreground)", marginBottom: 6,
+              cursor: hero.desc ? "help" : undefined,
+              borderBottom: hero.desc ? "1px dotted var(--line-strong)" : undefined, paddingBottom: 1 }}>
+            {hero.label || `${meta.category} Status`}{hero.fallbackActive && " · interim"}
+          </div>
+          <ScoreNumber score={hero.val} color="var(--foreground)" calibrated={hero.calibrated} />
+          {extras && (
+            <div data-testid="pillar-hero-extras" className="mono"
+              style={{ marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 8px",
+                fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>
+              {!!hero.delta && <ScoreDelta delta={hero.delta} lowerIsBetter={hero.lowerIsBetter ?? pk === "sword"} />}
+              {hero.estimate && <span className="estimate-mark">ESTIMATE</span>}
+              {/* A short detail reads inline; a long methodology note goes behind a focusable "method" tip. */}
+              {hero.detail && !hero.fallbackActive && (hero.detail.length <= 60
+                ? <span>{hero.detail}</span>
+                : <span className="tip-wide" data-tip={hero.detail} tabIndex={0} aria-label={hero.detail}
+                    style={{ cursor: "help", borderBottom: "1px dotted var(--line-strong)" }}>method</span>)}
+            </div>
+          )}
+        </div>
+
+        <p data-testid="pillar-executive-summary" className="pillar-overview-summary"
+          style={{ margin: 0, fontSize: "var(--text-body)", lineHeight: 1.55, color: "var(--text-soft)" }}>
+          <span style={{ color: "var(--foreground)" }}>{brief.bluf}</span>{brief.also && ` ${brief.also}`}
+        </p>
+
+        <MetricStates cards={cards} />
+
+        {/* The tier split explains spend, so only Brush carries it. */}
+        {pk === "brush" && tierMix?.slices && (
+          <TierMixMini mix={tierMix} selectedTier={selectedTier} onSelect={payload.by_tier ? setSelectedTier : undefined} />
+        )}
       </div>
-
-      <ReflexPanel reflexes={(payload.reflexes ?? []).filter((r) => r.id.startsWith(`metric:${pk}:`))} {...reflexProps} dojoProps={dojoProps} />
-
-      {pk === "brush" && (
-        <div style={{ margin: "0 0 22px" }}>
-          <ArchitecturePanel arch={payload.architecture} />
-        </div>
-      )}
 
       {selectedTier && (
         <div className="mono" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16,
-          padding: "7px 14px", borderRadius: 10, background: "rgba(255,255,255,0.04)",
-          border: `1px solid ${meta.accent}44`, fontSize: "0.75rem" }}>
-          <span style={{ color: meta.accent }}>⬡ TIER FILTER: {selectedTier}</span>
-          <span style={{ color: "var(--muted-foreground)" }}>— metrics show only sessions using this model tier. Scout/security metrics are unaffected (point-in-time).</span>
+          padding: "7px 14px", borderRadius: "var(--corner-m)", background: "var(--surface-1)",
+          border: `1px solid ${tint(meta.accent, 27)}`, fontSize: "var(--text-caption)" }}>
+          <span style={{ color: meta.accent }}>Tier filter: {selectedTier}</span>
+          <span style={{ color: "var(--muted-foreground)" }}>— metrics show only sessions using this model tier. Security scans are point-in-time and stay the same.</span>
           <button
             data-tip="Clear tier filter — show all model tiers"
             onClick={() => setSelectedTier(null)}
             style={{ marginLeft: "auto", background: "none", border: "none", cursor: "pointer",
-              color: "var(--muted-foreground)", fontSize: "0.75rem", padding: "2px 6px" }}>
+              color: "var(--muted-foreground)", fontSize: "var(--text-caption)", padding: "2px 6px" }}>
             ✕ clear
           </button>
         </div>
       )}
 
-      {selectedProject && (
-        <div className="mono" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16,
-          padding: "7px 14px", borderRadius: 10, background: "rgba(255,255,255,0.04)",
-          border: `1px solid ${meta.accent}44`, fontSize: "0.75rem" }}>
-          <span style={{ color: meta.accent }}>◉ PROJECT FILTER: {selectedProject}</span>
-          <span style={{ color: "var(--muted-foreground)" }}>
-            — metrics show values for this project only.{" "}
-            {projInfo ? `${projInfo.records} records · ${projInfo.platform}` : ""}
-            {" "}Metrics not tracked for this project are greyed out.
-          </span>
-          <button
-            data-tip="Clear project filter — show all projects combined"
-            onClick={() => setSelectedProject(null)}
-            style={{ marginLeft: "auto", background: "none", border: "none", cursor: "pointer",
-              color: "var(--muted-foreground)", fontSize: "0.75rem", padding: "2px 6px" }}>
-            ✕ clear
-          </button>
-        </div>
-      )}
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))", gap: 22, alignItems: "start" }}>
-      {subCategories.map((sec) => {
-        // Under a project filter, is_simulated means "not tracked for this project —
-        // greyed out" (see the metrics override above), so keep everything visible there.
-        const shown = sec.items
-        return (
-        <div key={sec.group}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: 1.8, textTransform: "uppercase", color: meta.accent }}>
-              <span style={{ fontSize: "var(--text-caption)", opacity: 0.5, marginRight: 5, verticalAlign: "middle" }}>◆</span>{sec.group}
-            </span>
-            <span style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${meta.accent}28, rgba(255,255,255,0.04))` }} />
-            <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>
-              {shown.length} {shown.length === 1 ? "metric" : "metrics"}
-            </span>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))", gap: 14 }}>
-            {shown.map((m, j) => {
-              const kind = vizByMetric.get(`${m.group}::${m.key}`) ?? "line"
-              const graded = !!m.env.is_graded
-              const isActiveExec = dojoProps?.execCommand != null && dojoProps.execCommand === m.env.mitigation_command
-              const execRunning = isActiveExec && dojoProps?.execStatus === 'running'
-              const execDone    = isActiveExec && dojoProps?.execStatus === 'done'
-              const execError   = isActiveExec && dojoProps?.execStatus === 'error'
-              return (
-                <div key={`${m.group}::${m.key}`} style={{ position: "relative", borderRadius: 14, overflow: "hidden" }}>
-                  <motion.div
-                    className={`glass-${pk}-card${graded ? " graded" : ""}`}
-                    data-tip={`Inspect telemetry detail for ${metricLabel(m.key)}`}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: m.env.is_simulated ? 0.45 : 1, y: 0 }}
-                    transition={{ duration: 0.22, delay: j * 0.035, ease: "easeOut" }}
-                    whileHover={{ scale: 1.025, opacity: 1, boxShadow: `0 6px 28px ${meta.accent}1e`, transition: { duration: 0.15, delay: 0 } }}
-                    onClick={() => onSelectMetric({ metric: m, color: meta.accent })}
-                    style={{
-                      padding: "14px 16px", cursor: "pointer",
-                      borderLeft: m.env.flagged ? `2px solid ${meta.accent}` : "2px solid transparent",
-                      transition: "border-left-color 0.2s ease",
-                    }}
-                  >
-                  <div style={{ fontSize: "0.85rem", marginBottom: 6, textTransform: "capitalize", letterSpacing: 0.3 }}>{metricLabel(m.key)}</div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", minWidth: 0,
-                    background: `linear-gradient(135deg, ${meta.accent}0d, transparent)`,
-                    borderRadius: 8, padding: "2px 6px 2px 4px", margin: "0 -4px" }}>
-                    {/* minWidth 0 + overflowWrap: a 9-digit value must wrap INSIDE the card —
-                        without it the flex row overflows and the tier badge (marginLeft auto)
-                        renders on top of the neighboring card (2026-07-19 layout sweep). */}
-                    <span className="mono" style={{ fontSize: "1.4rem", fontWeight: 700, color: meta.accent, minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.15 }}>
-                      {m.env.is_simulated ? "—" : m.env.val}{!m.env.is_simulated && m.env.is_percent ? "%" : ""}
-                    </span>
-                    {/* SLO status badge — the status-first surface (Phase 1). Shown for graded
-                        metrics (OK/WARN/FAIL); hidden for informational ones and when
-                        the metric is simulated (the "—" value already reads as no-data). */}
-                    {!m.env.is_simulated && (() => {
-                      const st = metricStatus(m.env)
-                      return st === "NODATA" || st === "INFO" ? null : <StatusBadge status={st} />
-                    })()}
-                  </div>
-
-                  {!m.env.is_simulated && (m.env.calibrated === false || m.env.estimate_by_design || m.env.data_gap) && (
-                    <div style={{ display: "flex", gap: 5, marginTop: 5 }}>
-                      {(m.env.calibrated === false || m.env.estimate_by_design) && (
-                        <span className="mono"
-                          data-tip={m.env.estimate_by_design
-                            ? "Always an estimate: it uses assumed values that no measurement can check"
-                            : "Estimate from benchmark coefficients — not yet calibrated against measured samples"}
-                          style={{ fontSize: "var(--text-caption)", fontWeight: 700, letterSpacing: 0.5, color: "#facc15",
-                            background: "#facc1514", border: "1px solid #facc1538",
-                            borderRadius: 4, padding: "1px 5px" }}>{m.env.estimate_by_design ? "ESTIMATE" : "EST · UNCALIBRATED"}</span>
-                      )}
-                      {m.env.data_gap && (
-                        <span className="mono"
-                          data-tip="No source events this period — value may reflect a dead producer, not a real reading"
-                          style={{ fontSize: "var(--text-caption)", fontWeight: 700, letterSpacing: 0.5, color: "var(--sword)",
-                            background: "rgba(255,80,80,0.08)", border: "1px solid rgba(255,80,80,0.25)",
-                            borderRadius: 4, padding: "1px 5px" }}>DATA GAP</span>
-                      )}
-                    </div>
-                  )}
-
-                  {Number.parseFloat(m.env.delta || "0") !== 0 && <div style={{ marginTop: 4, marginBottom: 6 }}><TrendBadge env={m.env} /></div>}
-
-                  {!m.env.is_simulated && (m.env.history?.length ?? 0) >= 2 && (
-                    <div style={{ marginTop: 4, color: meta.accent }}>
-                      {/* Graded metrics get the 30-day trend with warn/fail lines drawn in
-                          (distance-to-breach visible); informational metrics keep the
-                          auto-assigned viz since they have no threshold to draw. */}
-                      {m.env.rule
-                        ? <ThresholdSparkline history={m.env.history} rule={m.env.rule} color={meta.accent} height={40} />
-                        : <MetricViz kind={kind} history={m.env.history} value={num(m.env.val)} max={ringMax(m)} color={meta.accent} height={kind === "gauge" || kind === "ring" ? 46 : 40} />}
-                    </div>
-                  )}
-
-                  {m.env.mitigation_command && (
-                    <button
-                      data-tip={execRunning ? "The agent is working…" : `Run the agent for ${m.env.mitigation_command}. It reports what it finds and proposes a fix for your review.`}
-                      onClick={(e) => { e.stopPropagation(); if (dojoProps && !execRunning) dojoProps.exec(m.env.mitigation_command!) }}
-                      disabled={execRunning}
-                      className="mono"
-                      style={{
-                        marginTop: 8, display: "block", width: "100%", textAlign: "left",
-                        fontSize: "var(--text-caption)",
-                        color: execRunning ? "rgba(255,255,255,0.35)" : execDone ? "#4ade80" : execError ? "var(--sword)" : m.env.flagged ? meta.accent : "var(--muted-foreground)",
-                        background: "none",
-                        border: `1px solid ${execRunning ? "rgba(255,255,255,0.08)" : execDone ? "#4ade8044" : execError ? "var(--sword)44" : "rgba(255,255,255,0.1)"}`,
-                        borderRadius: 5, padding: "3px 7px",
-                        cursor: execRunning ? "not-allowed" : "pointer",
-                        opacity: execRunning ? 0.7 : m.env.flagged ? 0.9 : 0.65,
-                        whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-                      }}
-                    >
-                      {execRunning ? `⏳ running…` : execDone ? `✓ done` : execError ? `✗ failed — retry?` : m.env.flagged ? `⚑ fix: ${m.env.mitigation_command}` : `🛠 ${m.env.mitigation_command}`}
-                    </button>
-                  )}
-                  {isActiveExec && dojoProps!.execOutput.length > 0 && (
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      style={{
-                        marginTop: 6, background: "rgba(0,0,0,0.35)",
-                        border: `1px solid ${meta.accent}25`, borderRadius: 6,
-                        padding: "5px 8px", maxHeight: 280, overflowY: "auto",
-                      }}
-                    >
-                      {dojoProps!.execOutput.map((line, i) => (
-                        <div key={i} style={{ fontSize: "var(--text-caption)", color: meta.accent, opacity: 0.85, lineHeight: 1.6, fontFamily: "JetBrains Mono, monospace" }}>
-                          {line}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </motion.div>
-              </div>
-            )
-            })}
-          </div>
-        </div>
-        )
-      })}
+      <div data-testid="metric-grid" className="metric-grid">
+        {cards.map((m) => (
+          <MetricCard key={`${m.group}::${m.key}`} metric={m} related={related.get(m.key)} pk={pk} onSelect={select} />
+        ))}
       </div>
 
-      <PillarProjects
-        payload={payload}
-        pk={pk}
-        accent={meta.accent}
-        selectedProject={selectedProject}
-        onProjectSelect={setSelectedProject}
-      />
+      {historical.length > 0 && <HistoricalMetrics pk={pk} metrics={historical}
+        onSelect={(metric) => onSelectMetric({ metric, color: meta.accent })} />}
     </section>
+  )
+}
+
+const STATES: { state: "failing" | "warning" | CardState; label: string; color: string }[] = [
+  { state: "failing", label: "failing", color: "var(--sword)" },
+  { state: "warning", label: "on warning", color: "var(--warn)" },
+  { state: "ok", label: "OK", color: "var(--good)" },
+  { state: "untargeted", label: "no target", color: "var(--text-soft)" },
+  { state: "unavailable", label: "unavailable", color: "var(--surface-3)" },
+]
+
+/** How many of the page's cards are in each state, as a thin bar and its legend. */
+function MetricStates({ cards }: { cards: FlatMetric[] }) {
+  const stateOf = ({ env }: FlatMetric) => {
+    const state = cardState(env)
+    return state === "attention" ? (env.status === "WARN" ? "warning" : "failing") : state
+  }
+  const parts = STATES.map((s) => ({ ...s, count: cards.filter((m) => stateOf(m) === s.state).length })).filter((s) => s.count > 0)
+  return (
+    <div data-testid="metric-counts" className="mono" style={{ width: 150, fontSize: "var(--text-caption)", color: "var(--text-soft)" }}>
+      <div aria-hidden="true" style={{ display: "flex", gap: 2, height: 6, marginBottom: 8 }}>
+        {parts.map((s) => <span key={s.state} style={{ flex: s.count, borderRadius: 2, background: s.color }} />)}
+      </div>
+      {parts.map((s) => <div key={s.state} style={{ lineHeight: 1.5 }}>{`${s.count} ${s.label}`} </div>)}
+    </div>
+  )
+}
+
+/** One reading: name and status, value and distance to its threshold, and what else belongs to it. */
+function MetricCard({ metric, related = [], pk, onSelect }: {
+  metric: FlatMetric; related?: FlatMetric[]; pk: PillarKey
+  onSelect: (metric: FlatMetric) => void
+}) {
+  const { key, env } = metric
+  const available = metricReading(env)
+  const label = metricLabel(key)
+  const status = metricStatus(env)
+  return (
+    <div className={`glass-${pk}-card metric-card${available && env.flagged ? " flagged" : ""}`}
+      data-testid={`metric-card-${pk}.${key}`} aria-label={`${label} ${available ? "inspect evidence" : "unavailable"}`} role="group"
+      // Pointer convenience only: the title button below is the keyboard and screen-reader way in.
+      onClick={() => onSelect(metric)}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <button onClick={(e) => { e.stopPropagation(); onSelect(metric) }}
+          style={{ fontSize: "var(--text-label)", lineHeight: 1.35, background: "none", border: 0, color: "inherit", padding: 0, textAlign: "left", cursor: "pointer" }}>
+          {label}
+        </button>
+        {available && status !== "INFO" && status !== "NODATA" && <StatusBadge status={status} />}
+      </div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", minWidth: 0 }}>
+        {/* overflowWrap: a long value wraps inside the card instead of running over its neighbour. */}
+        <span className="mono" style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--foreground)", minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.15 }}>
+          {available ? formatReading(env) : <span data-testid={`metric-unavailable-${metricPolicy(pk, key)?.id ?? `${pk}.${key}`}`}>Unavailable</span>}
+        </span>
+        {available && num(env.delta) !== 0 && <TrendBadge env={env} />}
+        {available && <span style={{ marginLeft: "auto", fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>
+          {thresholdDistance(env) ?? (env.rule?.per ? `Graded per ${env.rule.per}` : "No target")}
+        </span>}
+      </div>
+      <SlimMeter metric={metric} />
+      {available && env.calibrated === false && (
+        <span className="mono" tabIndex={0} onClick={(e) => e.stopPropagation()}
+          data-tip={env.estimate_by_design
+            ? "An estimate by design: it is modeled, with no measured samples to check it against."
+            : "Not yet validated against measured samples; see metric evidence for its source and limits"}
+          style={{ alignSelf: "flex-start", fontSize: "var(--text-caption)", fontWeight: 700, letterSpacing: 0.5, color: "var(--warn)",
+            background: "var(--warn-bg)", border: "1px solid var(--warn-border)", borderRadius: "var(--corner-s)", padding: "1px 5px" }}>
+          {env.estimate_by_design ? "ESTIMATE" : "UNCALIBRATED"}</span>
+      )}
+      {related.map((r) => <RelatedReading key={r.key} metric={r} pk={pk} onSelect={onSelect} />)}
+    </div>
+  )
+}
+
+/** Opens its own evidence, like a card. */
+function RelatedReading({ metric, pk, onSelect }: { metric: FlatMetric; pk: PillarKey; onSelect: (metric: FlatMetric) => void }) {
+  const { key, env } = metric
+  const alert = metricReading(env) && (env.flagged || needsAttention(env))
+  return (
+    <div data-metric-id={`${pk}.${key}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>
+      <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(metric) }}
+        style={{ background: "none", border: 0, padding: 0, color: "inherit", fontSize: "inherit", textAlign: "left", textDecoration: "underline", textDecorationColor: "var(--line-strong)", textUnderlineOffset: 3, cursor: "pointer" }}>
+        {metricLabel(key)}
+      </button>
+      <span className="mono" style={{ color: alert ? "var(--sword)" : "var(--foreground)" }}>
+        {alert && <span data-testid="related-alert" role="img" aria-label="needs attention">⚠ </span>}
+        {metricReading(env) ? formatReading(env) : "Unavailable"}
+      </span>
+    </div>
+  )
+}
+
+/** Retired readings, behind one collapsed control. Each row opens its original evidence. */
+function HistoricalMetrics({ pk, metrics, onSelect }: { pk: PillarKey; metrics: FlatMetric[]; onSelect: (metric: FlatMetric) => void }) {
+  const [open, setOpen] = useState(false)
+  const id = `metric-history-${pk}`
+  return (
+    <div data-testid={id} style={{ marginTop: 14, borderTop: "1px solid var(--line)" }}>
+      <button type="button" aria-expanded={open} aria-controls={`${id}-rows`} aria-label="Show historical metrics" onClick={() => setOpen((value) => !value)}
+        style={{ background: "none", border: 0, padding: "10px 0", color: "var(--muted-foreground)", fontSize: "var(--text-caption)", textAlign: "left", cursor: "pointer" }}>
+        <span aria-hidden>{open ? "▾" : "▸"}</span> Historical metrics · {metrics.length} retired
+      </button>
+      <div id={`${id}-rows`} hidden={!open}>
+        <p style={{ margin: "0 0 8px", fontSize: "var(--text-caption)", color: "var(--muted-foreground)", lineHeight: 1.5 }}>
+          Retired from active reporting. These historical proxies do not establish productivity, savings or system health. Original evidence remains available.
+        </p>
+        {metrics.map((m) => {
+          const policy = metricPolicy(pk, m.key)
+          const available = metricReading(m.env)
+          return <div key={m.key} data-historical-metric-id={`${pk}.${m.key}`} style={{ padding: "5px 0", borderTop: "1px solid var(--line)" }}>
+            <button type="button" onClick={() => onSelect(m)}
+              style={{ display: "flex", justifyContent: "space-between", gap: 12, width: "100%", background: "none", border: 0, color: "var(--foreground)", fontSize: "var(--text-label)", textAlign: "left", cursor: "pointer", padding: "3px 0" }}>
+              <span>{metricLabel(m.key)}</span>
+              {open && <span data-testid={available ? undefined : `metric-unavailable-${policy?.id ?? `${pk}.${m.key}`}`}>{available ? formatReading(m.env) : "Unavailable"}</span>}
+            </button>
+            {open && <span style={{ display: "block", fontSize: "var(--text-caption)", color: "var(--muted-foreground)", lineHeight: 1.5 }}>{policy?.note}</span>}
+          </div>
+        })}
+      </div>
+    </div>
   )
 }

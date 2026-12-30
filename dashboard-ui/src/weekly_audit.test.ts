@@ -20,7 +20,7 @@ const payload = (tier: "free" | "pro", over: Partial<WIDPayload> = {}) => ({
     brush: { Health: { Unmeasured: env({ is_simulated: true }) } },
     arts: {
       Docs: { Doc_Parity_Issues: env({ val: "30", status: "FAIL", mitigation_command: "/doc-sync run" }) },
-      Interaction: { Rework_Loops: env({ val: "10", rule: { dir: "lower", warn: 1, fail: 3, weight: 2, per: "session" } }) },
+      Interaction: { Rework_Loops: env({ status: "FAIL" }), Sample_Rate: env({ val: "10", rule: { dir: "lower", warn: 1, fail: 3, weight: 2, per: "session" } }) },
     },
   },
   ...over,
@@ -29,9 +29,20 @@ const render = (p: WIDPayload, isDemo = false) => renderToStaticMarkup(createEle
 const find = (p: WIDPayload, metric: string) => weeklyAudit(p).flatMap((x) => x.findings).find((f) => f.metric === metric)!
 
 describe("weekly audit findings", () => {
-  it("leaves out metrics with no target or no reading", () => {
+  it("leaves out metrics with no target, no reading, or that are retired", () => {
     expect(weeklyAudit(payload("pro")).flatMap((p) => p.findings).map((f) => f.metric))
-      .toEqual(["Open_CVEs", "Doc_Parity_Issues", "Rework_Loops"])
+      .toEqual(["Open_CVEs", "Doc_Parity_Issues", "Sample_Rate"])
+  })
+
+  it("leaves out a metric whose source is missing, which its pillar page calls unavailable", () => {
+    const p = payload("pro")
+    p.pillars.sword.Vulnerability.Open_CVEs.data_gap = true
+    expect(find(p, "Open_CVEs")).toBeUndefined()
+  })
+
+  it("names the period the numbers cover", () => {
+    expect(render(payload("pro"))).toContain("This week")
+    expect(render(payload("pro", { window: { days: 30, records: 20 } } as Partial<WIDPayload>))).toContain("Last 30 days")
   })
 
   it("names the metric's own command in the next step", () => {
@@ -41,7 +52,7 @@ describe("weekly audit findings", () => {
   it("states the limit a metric crossed, and grades per-session metrics per session", () => {
     expect(find(payload("pro"), "Doc_Parity_Issues").headline).toBe("Past its fail limit of 25")
     expect(find(payload("pro"), "Open_CVEs").headline).toBe("Past its warning limit of 5")
-    expect(find(payload("pro"), "Rework_Loops")).toMatchObject({ reading: 0.5, unit: "per session", headline: "Within its limit of 1" })
+    expect(find(payload("pro"), "Sample_Rate")).toMatchObject({ reading: 0.5, unit: "per session", headline: "Within its limit of 1" })
   })
 
   it("puts failing metrics before warnings in the action list", () => {

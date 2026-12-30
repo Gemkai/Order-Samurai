@@ -1,3 +1,4 @@
+import { tint } from "@/components/helper-values"
 import { useState } from "react"
 import { AlertTriangle, ChevronDown, ChevronRight } from "lucide-react"
 import type { WIDPayload, StuckRemediation } from "@/types"
@@ -11,7 +12,7 @@ function Stat({ label, val, color }: { label: string; val: number | string; colo
   return (
     <div>
       <div className="mono" style={{ fontSize: "1.8rem", fontWeight: 700, color: color ?? "var(--foreground)" }}>{val}</div>
-      <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 1 }}>{label}</div>
+      <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>{label}</div>
     </div>
   )
 }
@@ -19,23 +20,22 @@ function Stat({ label, val, color }: { label: string; val: number | string; colo
 function ImpactBar({ rate }: { rate: number | null }) {
   if (rate === null) return <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>no data</span>
   const pct = Math.round(rate * 100)
-  const color = pct === 0 ? "var(--sword)" : pct < 50 ? "rgba(251,146,60,0.8)" : "var(--bow)"
+  const color = pct === 0 ? "var(--sword)" : pct < 50 ? "var(--attention)" : "var(--bow)"
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-      <div style={{ width: 60, height: 4, background: "rgba(255,255,255,0.1)", borderRadius: 2 }}>
-        <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 2, boxShadow: `0 0 10px color-mix(in srgb, ${color} 73%, transparent)` }} />
+      <div style={{ width: 60, height: 4, background: "var(--surface-2)", borderRadius: "var(--corner-s)" }}>
+        <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: "var(--corner-s)" }} />
       </div>
       <span className="mono" style={{ fontSize: "var(--text-caption)", color }}>{pct}%</span>
     </div>
   )
 }
 
-// Hex (not rgba) so call sites can suffix alpha digits: `${color}18`, `${color}55`.
 const FAILURE_MODE_META: Record<string, { label: string; color: string; title: string }> = {
-  audit_only:   { label: "audit only",   color: "#93c5fd", title: "Skill diagnoses and reports — the actual fix requires a human action or sprint." },
-  accumulation: { label: "accumulation", color: "#fb923c", title: "Skill improves the metric, but new instances regenerate between runs faster than the skill can resolve them." },
-  behavioral:   { label: "behavioral",   color: "#c4b5fd", title: "Metric reflects human workflow choices that no skill can change autonomously." },
-  auto_fixable: { label: "investigate",  color: "#9ca3af", title: "Skill modifies code or config directly. Root cause may have changed or the skill needs updating." },
+  audit_only:   { label: "audit only",   color: "var(--text-soft)", title: "Skill diagnoses and reports — the actual fix requires a human action or sprint." },
+  accumulation: { label: "accumulation", color: "var(--attention)", title: "Skill improves the metric, but new instances regenerate between runs faster than the skill can resolve them." },
+  behavioral:   { label: "behavioral",   color: "var(--text-soft)", title: "Metric reflects human workflow choices that no skill can change autonomously." },
+  auto_fixable: { label: "investigate",  color: "var(--text-soft)", title: "Skill modifies code or config directly. Root cause may have changed or the skill needs updating." },
 }
 
 function StuckCard({ entry }: { entry: StuckRemediation }) {
@@ -43,16 +43,16 @@ function StuckCard({ entry }: { entry: StuckRemediation }) {
   const pillarColor = PILLAR_COLOR[entry.pillar] ?? "var(--muted-foreground)"
   const statusColor = entry.last_status === "done" ? "var(--bow)"
     : entry.last_status === "error" ? "var(--sword)"
-    : entry.last_status === "timeout" ? "rgba(251,146,60,0.8)"
+    : entry.last_status === "timeout" ? "var(--attention)"
     : "var(--muted-foreground)"
   const modeMeta = FAILURE_MODE_META[entry.failure_mode] ?? FAILURE_MODE_META.auto_fixable
 
   return (
     <div style={{
-      background: "rgba(255,255,255,0.03)",
-      border: "1px solid rgba(255,255,255,0.08)",
+      background: "var(--surface-1)",
+      border: "1px solid var(--line)",
       borderLeft: `3px solid ${pillarColor}`,
-      borderRadius: 10,
+      borderRadius: "var(--corner-m)",
       overflow: "hidden",
     }}>
       {/* Header row — always visible */}
@@ -63,18 +63,18 @@ function StuckCard({ entry }: { entry: StuckRemediation }) {
         <span style={{ color: pillarColor, flexShrink: 0 }}>
           {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
         </span>
-        <span className="mono" style={{ fontSize: "var(--text-caption)", fontWeight: 700, color: pillarColor, minWidth: 30, textTransform: "uppercase" }}>{entry.pillar}</span>
+        <span className="mono" style={{ fontSize: "var(--text-caption)", fontWeight: 700, color: pillarColor, minWidth: 30 }}>{entry.pillar}</span>
         <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--foreground)", flex: 1 }}>
           {metricLabel(entry.metric)}
           {entry.reflex_id.startsWith("trajectory:") && (
-            <span style={{ marginLeft: 6, fontSize: "var(--text-caption)", color: "rgba(251,146,60,0.7)", background: "rgba(251,146,60,0.1)", border: "1px solid rgba(251,146,60,0.3)", borderRadius: 3, padding: "1px 4px" }}>trajectory</span>
+            <span style={{ marginLeft: 6, fontSize: "var(--text-caption)", color: "var(--attention)", background: "var(--warn-bg)", border: "1px solid var(--warn-border)", borderRadius: "var(--corner-s)", padding: "1px 4px" }}>trajectory</span>
           )}
         </span>
         <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", minWidth: 100 }}>{entry.command}</span>
         <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", minWidth: 52 }}>{entry.runs_attempted}× attempted</span>
         <span className="mono" title={modeMeta.title}
-          style={{ fontSize: "var(--text-caption)", color: modeMeta.color, background: `${modeMeta.color}18`,
-                   border: `1px solid ${modeMeta.color}55`, borderRadius: 3, padding: "1px 5px",
+          style={{ fontSize: "var(--text-caption)", color: modeMeta.color, background: tint(modeMeta.color, 9),
+                   border: `1px solid ${tint(modeMeta.color, 33)}`, borderRadius: "var(--corner-s)", padding: "1px 5px",
                    whiteSpace: "nowrap", flexShrink: 0 }}>
           {modeMeta.label}
         </span>
@@ -88,26 +88,26 @@ function StuckCard({ entry }: { entry: StuckRemediation }) {
 
       {/* Expanded detail */}
       {open && (
-        <div style={{ padding: "0 12px 12px 12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <div style={{ padding: "0 12px 12px 12px", borderTop: "1px solid var(--line)" }}>
           {/* Run stats row */}
           <div style={{ display: "flex", gap: 20, paddingTop: 10, paddingBottom: 10, flexWrap: "wrap" }}>
             <div>
-              <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 1 }}>Runs</div>
+              <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>Runs</div>
               <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 700 }}>{entry.runs_attempted}</div>
             </div>
             <div>
-              <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 1 }}>Improved</div>
+              <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>Improved</div>
               <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 700, color: entry.improved_count > 0 ? "var(--bow)" : "var(--sword)" }}>{entry.improved_count}</div>
             </div>
             <div>
-              <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 1 }}>Impact rate</div>
-              <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 700, color: (entry.impact_rate ?? 0) === 0 ? "var(--sword)" : "rgba(251,146,60,0.9)" }}>
+              <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>Impact rate</div>
+              <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 700, color: (entry.impact_rate ?? 0) === 0 ? "var(--sword)" : "var(--attention)" }}>
                 {entry.impact_rate === null ? "—" : `${Math.round(entry.impact_rate * 100)}%`}
               </div>
             </div>
             {entry.last_run_at && (
               <div>
-                <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 1 }}>Last run</div>
+                <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>Last run</div>
                 <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", paddingTop: 4 }}>
                   {new Date(entry.last_run_at).toLocaleString()}
                 </div>
@@ -117,16 +117,16 @@ function StuckCard({ entry }: { entry: StuckRemediation }) {
 
           {/* Recommendation */}
           <div style={{
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.07)",
-            borderRadius: 7,
+            background: "var(--surface-1)",
+            border: "1px solid var(--line)",
+            borderRadius: "var(--corner-m)",
             padding: "9px 11px",
             marginBottom: 9,
           }}>
-            <div className="mono" style={{ fontSize: "var(--text-caption)", color: pillarColor, textTransform: "uppercase", letterSpacing: 1, marginBottom: 5 }}>
+            <div className="mono" style={{ fontSize: "var(--text-caption)", color: pillarColor, marginBottom: 5 }}>
               Recommendation
             </div>
-            <div style={{ fontSize: "var(--text-caption)", color: "rgba(255,255,255,0.75)", lineHeight: 1.55 }}>
+            <div style={{ fontSize: "var(--text-caption)", color: "var(--text-strong)", lineHeight: 1.55 }}>
               {entry.recommendation}
             </div>
           </div>
@@ -134,11 +134,11 @@ function StuckCard({ entry }: { entry: StuckRemediation }) {
           {/* Unstick callout */}
           <div style={{
             display: "flex", alignItems: "center", gap: 8,
-            background: `${pillarColor}0d`, border: `1px solid ${pillarColor}33`,
-            borderRadius: 6, padding: "6px 10px",
+            background: tint(pillarColor, 5), border: `1px solid ${tint(pillarColor, 20)}`,
+            borderRadius: "var(--corner-s)", padding: "6px 10px",
           }}>
-            <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 1 }}>Unstick after manual fix:</span>
-            <code style={{ fontSize: "var(--text-caption)", color: pillarColor, background: "rgba(0,0,0,0.3)", padding: "2px 6px", borderRadius: 4 }}>
+            <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>Unstick after manual fix:</span>
+            <code style={{ fontSize: "var(--text-caption)", color: pillarColor, background: "var(--well)", padding: "2px 6px", borderRadius: "var(--corner-s)" }}>
               {entry.unstick_endpoint}
             </code>
           </div>
@@ -166,11 +166,11 @@ export function RemediationPanel({ eff }: { eff: WIDPayload["remediation_efficac
 
       {/* ── Summary stats + event log ── */}
       {eff.applied === 0 && attempted === 0 ? (
-        <div className="glass" style={{ borderRadius: 16, padding: 18, fontSize: "0.75rem", color: "var(--muted-foreground)" }}>
+        <div className="glass" style={{ borderRadius: "var(--corner-l)", padding: 18, fontSize: "var(--text-label)", color: "var(--muted-foreground)" }}>
           No repair attempts in this window — not evaluated.
         </div>
       ) : (
-        <div className="glass" style={{ borderRadius: 18, padding: "20px 22px" }}>
+        <div className="glass" style={{ borderRadius: "var(--corner-l)", padding: "20px 22px" }}>
           <div style={{ display: "flex", gap: 28, marginBottom: 16, flexWrap: "wrap" }}>
             <Stat label="Attempted" val={attempted} />
             <Stat label="Completed" val={completed} />
@@ -188,24 +188,24 @@ export function RemediationPanel({ eff }: { eff: WIDPayload["remediation_efficac
               return (
                 <div key={`${e.metric}-${e.before}-${e.after}-${idx}`} className="mono" style={{ fontSize: "var(--text-caption)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                   <span style={{ color: oc(e.outcome), minWidth: 70 }}>{e.outcome}</span>
-                  <span style={{ minWidth: 180 }}>{metricLabel(e.metric)}</span>
+                  <span style={{ flex: "0 1 180px" }}>{metricLabel(e.metric)}</span>
                   <span style={{ color: "var(--muted-foreground)" }}>{e.before} → {e.after}</span>
                   <span style={{ color: "var(--muted-foreground)", fontSize: "var(--text-caption)" }}>{dateStr} {timeStr}</span>
                   {e.actor && (
                     <span style={{
-                      fontSize: "var(--text-caption)", padding: "1px 5px", borderRadius: 3,
-                      color: isRonin ? "var(--bow)" : "rgba(255,255,255,0.45)",
-                      background: isRonin ? "rgba(250,204,21,0.1)" : "rgba(255,255,255,0.06)",
-                      border: `1px solid ${isRonin ? "rgba(250,204,21,0.3)" : "rgba(255,255,255,0.15)"}`,
+                      fontSize: "var(--text-caption)", padding: "1px 5px", borderRadius: "var(--corner-s)",
+                      color: isRonin ? "var(--bow)" : "var(--text-soft)",
+                      background: isRonin ? "var(--warn-bg)" : "var(--surface-2)",
+                      border: `1px solid ${isRonin ? "var(--warn-border)" : "var(--surface-2)"}`,
                     }}>
                       {isRonin ? "⚡ automatic" : "👤 human"}
                     </span>
                   )}
                   {e.kind === "mechanism" && (
                     <span style={{
-                      fontSize: "var(--text-caption)", padding: "1px 5px", borderRadius: 3,
-                      color: "var(--bow)", background: "rgba(34,197,94,0.1)",
-                      border: "1px solid rgba(34,197,94,0.3)",
+                      fontSize: "var(--text-caption)", padding: "1px 5px", borderRadius: "var(--corner-s)",
+                      color: "var(--bow)", background: "var(--good-bg)",
+                      border: "1px solid var(--good)",
                     }}>
                       ⚡ code fix ($0)
                     </span>
@@ -223,7 +223,7 @@ export function RemediationPanel({ eff }: { eff: WIDPayload["remediation_efficac
         <div style={{ marginTop: 28 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
             <AlertTriangle size={15} style={{ color: "var(--sword)", flexShrink: 0 }} />
-            <h3 style={{ fontSize: "0.82rem", margin: 0, letterSpacing: 2, textTransform: "uppercase", color: "var(--sword)" }}>
+            <h3 style={{ fontSize: "var(--text-body)", margin: 0, color: "var(--sword)" }}>
               No-Impact Skills — Requires Human Review
             </h3>
             <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>
