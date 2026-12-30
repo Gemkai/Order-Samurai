@@ -380,6 +380,7 @@ One address for questions, bug reports, refunds and feedback: **support@agentica
 ## Reference
 
 - Install / CLI: [README.md](../README.md)
+- What is and isn't protected: [docs/THREAT_MODEL.md](THREAT_MODEL.md)
 - Metric provenance: [docs/HONESTY_TABLE.md](HONESTY_TABLE.md)
 - Terms & refunds: [TERMS.md](../TERMS.md) · [EULA.md](../EULA.md)
 - Privacy (zero telemetry): [PRIVACY.md](../PRIVACY.md)

@@ -1,0 +1,11 @@
+# Keeps the commit-pinned actions and the npm lockfiles current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directories: [/, /api, /dashboard-ui]
+    schedule: { interval: weekly }
+    groups:
+      npm: { patterns: ["*"], update-types: [minor, patch] }

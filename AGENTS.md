@@ -74,4 +74,4 @@ The install's tier is a runtime fact of this machine, not a build variant:
   workflow patterns), organized by category with YAML frontmatter (`module`, `tags`,
   `problem_type`). Relevant when implementing or debugging in documented areas.
 - User-facing docs: `README.md`, `docs/ONBOARDING.md` (Free + Pro walkthrough),
-  `docs/HONESTY_TABLE.md`, `SECURITY.md`, `TERMS.md` / `PRIVACY.md` / `EULA.md`.
+  `docs/THREAT_MODEL.md`, `docs/HONESTY_TABLE.md`, `SECURITY.md`, `TERMS.md` / `PRIVACY.md` / `EULA.md`.

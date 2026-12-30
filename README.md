@@ -23,7 +23,8 @@ python3 ~/.samurai/core/bin/samurai uninstall   # remove it
 **What it does not do.** It is not a sandbox: it does not block destructive commands or cap
 spending. It hides known secrets from the agent only on Claude Code, in Bash and Read output. It
 matches known injection phrases, so new wording can get through, and text that quotes those phrases
-can be blocked. See the [onboarding guide](docs/ONBOARDING.md) for what each tool gets.
+can be blocked. See the [threat model](docs/THREAT_MODEL.md) for each risk and what
+covers it, and the [onboarding guide](docs/ONBOARDING.md) for what each tool gets.
 
 The rest of this file is for contributors working from a checkout.
 
@@ -107,7 +108,7 @@ One address for support, bug reports and feedback: **support@agentica-llc.biz**.
 ## Recent Major Advancements
 
 - **Repair scope (September 23, 2026)**: Broad autonomous LLM repair and auto-apply are retired. Order Samurai supports diagnosis, staged patches for explicit human review and approval, and existing bounded deterministic maintenance. A passing check alone does not authorize applying a repair.
-- **Fail-closed reflex gate**: `BUSHIDO_FAIL_OPEN=false`, `REFLEX_REQUIRE_GRANT=true` enforced deterministically. These settings govern the reflex repair gate. The prompt-injection guard is a separate hook: if it errors, crashes, runs past its own 8-second limit or receives input it can't read, the call is blocked (fails closed) on Claude Code, Codex, Gemini CLI, Grok Build and the Cursor desktop app. If Codex, Gemini CLI or Grok Build gives up on the hook itself (their own hook timeout), the call goes through.
+- **Fail-closed reflex gate**: if the approval check behind the reflex repair gate errors, a skill that can change something does not run. Only setting `BUSHIDO_FAIL_OPEN=true` yourself changes that, and `samurai doctor` then fails. The prompt-injection guard is a separate hook: if it errors, crashes, runs past its own 8-second limit or receives input it can't read, the call is blocked (fails closed) on Claude Code, Codex, Gemini CLI, Grok Build and the Cursor desktop app. If Codex, Gemini CLI or Grok Build gives up on the hook itself (their own hook timeout), the call goes through.
 - **9 Live Knowledge Retrieval Measurements**: Real-time tracking of embedding cache hit rates, p50/p95 latency, collection search failures, and prompt cache reuse across Claude and Codex.
 
 ## Commercial Tiering (Strictly 2 Tiers — Zero Subscriptions)

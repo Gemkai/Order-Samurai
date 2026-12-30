@@ -1,0 +1,57 @@
+# Threat model
+
+What Order Samurai protects, how, and what gets past it. It covers what `samurai install` turns on by
+default, as of the version in [CHANGELOG.md](../CHANGELOG.md).
+
+**In short:** it is a tripwire for known patterns, not a sandbox. It raises the cost of careless attacks and
+accidents. It does not stop a determined attacker, and it should sit on top of your coding tool's own
+permissions and sandbox, not replace them.
+
+## What is being protected
+
+Your source code, the credentials on your machine, and the actions your coding agent can take in your name.
+The attacker is anyone who can put text in front of the agent (a web page, an issue, a dependency, a file in a
+repository) or who can get it to run a command. Someone who already controls your user account is out of
+scope: they can edit the hooks.
+
+## The guards
+
+| Guard | Where it runs | What it does | What gets past it |
+|---|---|---|---|
+| **G1. Injection guard** `bin/prompt_injection_guard.py` | Before shell, write and MCP calls; the exact list [differs by tool](ONBOARDING.md). Claude Code: Bash, Write, Edit, MultiEdit, WebFetch, not MCP | Blocks a call whose input contains one of 21 known phrases, such as "ignore previous instructions". Blocks if it fails itself | Any other wording, other languages, encoded text. It reads what the agent is about to **do**, never the page, e-mail or tool result it just **read** |
+| **G2. Secret detector** `bin/secret_scrubber_realtime.py` | Claude Code only, after Bash and Read | Logs known credential formats and hides them from the model | Unknown formats, Grep results, `@` mentions, output of failed commands, every other tool |
+| **G3. Read-only agents** `bin/run_agent.py` | The dashboard's own agents | They get file-reading tools only (Codex: its read-only sandbox). They can't write, browse or use MCP | What they read goes to your model provider |
+| **G4. Patch review** `bin/review_pending_patch.py` | Fixes proposed by those agents | A fix is saved as a file. Nothing is applied until you run the command | A bad patch that you approve |
+| **G5. Repair gate** `api/src/reflex-engine.ts` | Repairs started by the dashboard | Asks an approval policy first. If that check errors, a skill that can change something does not run | Anything you start outside the dashboard |
+
+## OWASP Top 10 for Agentic Applications (2026)
+
+| Risk | Coverage | Guard | The gap |
+|---|---|---|---|
+| ASI01 Agent Goal Hijack | Partial | G1 | Known phrases in tool input only. Instructions hidden in fetched content are not seen |
+| ASI02 Tool Misuse and Exploitation | **None** for your own agent | G3 to G5, for the product's agents only | `rm -rf`, `terraform destroy`, database wipes and force pushes are not blocked |
+| ASI03 Identity and Privilege Abuse | Partial | G2 | Hides some credentials from the model. Does not limit what the agent's own accounts may do |
+| ASI04 Agentic Supply Chain Vulnerabilities | **None** | | New packages, MCP servers, plugins and skills are not checked before use |
+| ASI05 Unexpected Code Execution | **None** | | The agent can run any code your tool lets it run |
+| ASI06 Memory and Context Poisoning | **None** beyond G1's phrases | | Memory and instruction files are not checked when they are loaded |
+| ASI07 Insecure Inter-Agent Communication | **None** | | Messages between agents are not signed or checked |
+| ASI08 Cascading Failures | **None** for your own agent | G4, G5, for the product's repairs only | No spending cap and no stop switch for a runaway agent |
+| ASI09 Human-Agent Trust Exploitation | Partial | G4 | You see the full change before it is applied, but nothing tells you if the agent's explanation is wrong |
+| ASI10 Rogue Agents | **None** | | Blocks and detections are logged on your machine. There is no behaviour monitoring |
+
+Source for the risk names: [OWASP GenAI Security Project](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/), December 2025.
+
+## Attack chains
+
+[`state/kill_chain_taxonomy.json`](../state/kill_chain_taxonomy.json) lists 14 attack chains with their MITRE
+ATT&CK techniques. **Two are partly detected** (13, prompt injection, by G1; 14, output exfiltration, by G2).
+**Twelve are planned**: listed for reference, with nothing in the product that detects them.
+
+## The product itself
+
+- **Installer:** the download's SHA-256 is checked, but the checksum comes from the same site, and releases are not signed. It catches a damaged download, not a compromised site.
+- **Dashboard:** listens on this machine only (127.0.0.1) unless you change `DOJO_BIND_HOST`, and rejects requests from other web pages.
+- **Data:** no telemetry. Logs stay on your machine, and the text of a blocked call is redacted before it is logged.
+- **Build:** every change runs CodeQL, a secret scan of the full git history and an npm advisory check. GitHub Actions are pinned to exact commits.
+
+Found something this page gets wrong? [Report it privately](../SECURITY.md).

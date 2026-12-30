@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-30
+
+### Added
+
+- `docs/THREAT_MODEL.md`: what each guard does, what gets past it, and how that maps to the OWASP Top 10 for Agentic Applications.
+- Every change to the repository now runs CodeQL code scanning, a secret scan of the full git history and an npm advisory check. GitHub Actions are pinned to exact commits.
+
+### Changed
+
+- The list of 14 attack chains no longer calls them all "active". Two are partly detected (13, prompt injection, and 14, output exfiltration) and twelve are planned: nothing in the product detects them yet. `samurai doctor` now says how many have a working detection.
+- `docs/HONESTY_TABLE.md` is rewritten for the current version.
+
+### Fixed
+
+- The repair gate blocks when its approval check errors, as the documentation said. Until now the dashboard let the repair go ahead in that case unless `BUSHIDO_FAIL_OPEN=false` was set. Only `BUSHIDO_FAIL_OPEN=true` allows it now, and `samurai doctor` fails when it is set.
+- The dashboard named the wrong number of samples needed to calibrate the time-saved estimate.
+- `minimatch`, a development dependency of the dashboard, is updated past a moderate denial-of-service advisory (GHSA-p9q2-3w37-w9wr).
+
+### Removed
+
+- `docs/PRODUCTION_READINESS.md`, a release checklist for 2.0.1 that was out of date.
+
 ## [2.8.0] - 2026-12-29
 
 ### Added
