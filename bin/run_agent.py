@@ -224,6 +224,16 @@ def rival_candidates(setting: str, author: str) -> tuple[list[str], str]:
     return [setting], ""
 
 
+def _codex_no_web(binary: str) -> list[str]:
+    """Codex got --web-search after 0.166; that version rejects it, and newer ones call the setting deprecated."""
+    try:
+        listed = subprocess.run([binary, "exec", "--help"], capture_output=True, text=True, errors="replace",
+                                stdin=subprocess.DEVNULL, timeout=20).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        listed = ""
+    return ["--web-search", "disabled"] if "--web-search" in listed else ["-c", 'web_search="disabled"']
+
+
 def tool_command(tool: str, binary: str, scratch: Path) -> tuple[list[str], bool]:
     """(command, whether the prompt goes in on stdin). Each tool is held to reading: no write or
     shell tool, no web tool, and no MCP server, whose tools could change things."""
@@ -233,7 +243,7 @@ def tool_command(tool: str, binary: str, scratch: Path) -> tuple[list[str], bool
                 "--strict-mcp-config", "--no-session-persistence"], True
     if tool == "codex":  # the user's config is skipped for its MCP servers; the sign-in still applies
         return [binary, "exec", "--sandbox", "read-only", "--ignore-user-config", "--ephemeral",
-                "--skip-git-repo-check", "--color", "never", "--web-search", "disabled", "-o", str(report_file), "-"], True
+                "--skip-git-repo-check", "--color", "never", *_codex_no_web(binary), "-o", str(report_file), "-"], True
     if tool == "gemini":
         # Plan mode alone would still allow writing plan files and searching the web.
         policy_file.write_text(GEMINI_POLICY, encoding="utf-8")

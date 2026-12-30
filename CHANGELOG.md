@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The agents number their findings. The dashboard stops a run after 10 minutes instead of 5, to leave time for the rival.
 
+### Fixed
+
+- The agents start in Codex 0.166. They passed `--web-search`, which that version rejects, so every Codex run failed there.
+
 ## [2.9.0] - 2026-12-30
 
 ### Changed

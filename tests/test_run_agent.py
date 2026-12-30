@@ -44,6 +44,8 @@ def box(tmp_path):
             path.write_text(f"""#!{sys.executable}
 import json, os, pathlib, sys
 args = sys.argv[1:]
+if "--help" in args:
+    sys.exit(print(os.environ.get("CODEX_HELP", "")))
 box = pathlib.Path({str(tmp_path)!r})
 prompt = pathlib.Path(args[args.index("--prompt-file") + 1]).read_text() if "--prompt-file" in args else sys.stdin.read()
 (box / "{name}.json").write_text(json.dumps({{"args": args, "prompt": prompt}}))
@@ -114,6 +116,16 @@ def test_the_chosen_tool_is_used_and_a_missing_one_is_never_replaced(box):
     subprocess.run([*samurai, "gemini"], env=box.env, check=True, capture_output=True)
     r = box.run("--command", "/guard")
     assert r.returncode != 0 and "Gemini CLI" in r.stderr and not box.call("claude")
+
+
+@pytest.mark.parametrize("help_text,expected", [("  --web-search <MODE>", ["--web-search", "disabled"]),
+                                                ("  --color <COLOR>", ["-c", 'web_search="disabled"'])])
+def test_web_search_is_off_in_codex_versions_with_and_without_the_flag(box, help_text, expected):
+    box.tool("codex")
+    assert box.run("--command", "/guard", CODEX_HELP=help_text).returncode == 0
+    args = box.call("codex")["args"]
+    assert args[args.index(expected[0]):][:2] == expected
+    assert ("--web-search" in args) is (expected[0] == "--web-search")
 
 
 def test_no_tool_installed_says_what_is_needed(box):
