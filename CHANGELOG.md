@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The dashboard's and API's npm packages are updated, including ajv 8, dotenv 18 and concurrently 10. Every change to the repository now also type-checks, builds and tests both.
+
 ## [2.8.1] - 2026-12-30
 
 ### Added

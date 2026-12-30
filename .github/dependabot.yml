@@ -9,3 +9,7 @@ updates:
     schedule: { interval: weekly }
     groups:
       npm: { patterns: ["*"], update-types: [minor, patch] }
+    ignore:
+      # typescript-eslint, which lints the dashboard, supports TypeScript below 6.1 only.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]

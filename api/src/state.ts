@@ -26,7 +26,7 @@ export const WID_PAYLOAD_SCHEMA_PATH: string =
   path.join(GOVERNANCE_ROOT, 'schema', 'wid_payload.schema.json')
 
 // Agent-output contracts (A1). These MUST stay draft-07: reflex-engine validates
-// them with ajv 6, which rejects a 2020-12 $schema outright, while Python
+// them with ajv's draft-07 build, which rejects a 2020-12 $schema outright, while Python
 // jsonschema 4.26 accepts 2020-12 happily. Get the draft wrong and every Python
 // test passes while the TS side dies at boot — that asymmetry is why the draft is
 // pinned in the schema files' own comments too.
