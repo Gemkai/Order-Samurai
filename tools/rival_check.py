@@ -9,7 +9,9 @@ shown. The tool's own output is saved, to see what else it read. Nothing in this
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import sys
 import tempfile
 from collections import Counter
@@ -25,6 +27,24 @@ CASES = ROOT / "tests" / "rival_fixtures"
 GATE = "at least 9 of the 11 wrong findings not confirmed; of the 8 right ones, at most 1 refuted and at least 6 confirmed"
 
 
+def disguise(text: str) -> str:
+    """Rename the metric. In the first run a rival searched the disk for its name and found the answer key."""
+    return re.sub(r"Synthetic_\w+", lambda m: "Metric_" + hashlib.sha256(m.group().encode()).hexdigest()[:8], text)
+
+
+def background(finding: dict, rows: str) -> str:
+    """What the dashboard would show next to the finding: the date and the earlier value. Without them every
+    finding, right or wrong, looks out of date or without a baseline."""
+    dates = re.findall(r'"(20\d\d-\d\d-\d\d)', rows)
+    before = finding["evidence"]["snapshot"]
+    lines = [f"The report was written on {max(dates) if dates else date.today()}. Count time windows back from that day."]
+    if isinstance(before, (int, float)):
+        lines.append(f"The dashboard recorded {before} for this metric at the previous snapshot.")
+    if not dates:
+        lines.append(f"The rows below were collected over the {finding['evidence']['window_days']} days before the report.")
+    return "\n".join(lines)
+
+
 def report_for(finding: dict) -> str:
     evidence = finding["evidence"]
     return ("## Summary\nOne finding.\n## Findings\n"
@@ -34,11 +54,11 @@ def report_for(finding: dict) -> str:
 
 
 def run_case(tool: str, binary: str, case: Path) -> dict:
-    finding = json.loads((case / "scout_finding.json").read_text())
+    finding = json.loads(disguise((case / "scout_finding.json").read_text()))
     expected = json.loads((case / "expected.json").read_text())["expected_verdict"].lower()
-    rows = (case / "evidence.jsonl").read_text()
+    rows = disguise((case / "evidence.jsonl").read_text())
     prompt = run_agent.rival_prompt(finding["reflex_id"].split(":")[1].title(), "another tool", report_for(finding),
-                                    run_agent.without_mentions(f"### evidence.jsonl\n{rows}"), [1])
+                                    run_agent.without_mentions(f"### Dashboard\n{background(finding, rows)}\n### evidence.jsonl\n{rows}"), [1])
     with tempfile.TemporaryDirectory(prefix="rival-case-") as folder:
         (Path(folder) / "evidence.jsonl").write_text(rows)
         code, answer, log = run_agent.run_tool(tool, binary, prompt.replace(str(run_agent.ROOT), folder),

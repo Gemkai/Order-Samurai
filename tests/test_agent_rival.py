@@ -157,3 +157,23 @@ def test_the_dashboard_waits_long_enough_for_an_agent_and_its_rival():
     source = (ROOT / "api/src/server.ts").read_text()
     minutes = int(source.split("EXEC_TIMEOUT_MINUTES = ")[1].split()[0])
     assert run_agent.EVIDENCE_LIMIT_S + run_agent.RUN_LIMIT_S + run_agent.RIVAL_LIMIT_S < minutes * 60
+
+
+def test_the_tools_get_none_of_the_users_other_tools_instructions(duel):
+    duel.rival("grok", body="(box / 'env').write_text(json.dumps(dict(os.environ)))")
+    duel.turn("grok")
+    assert duel.run("--agent", "security").returncode == 0
+    env = json.loads((duel.home / "env").read_text())
+    assert env["GROK_CLAUDE_RULES_ENABLED"] == env["GROK_CLAUDE_AGENTS_ENABLED"] == "false"
+    assert "GROK_CLAUDE_HOOKS_ENABLED" not in env  # the guard may be one of them
+    assert "do not open files they point to" in duel.call("grok")["prompt"]
+
+
+def test_the_seeded_check_shows_no_answer_and_no_searchable_name():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import rival_check
+    for case in rival_check.CASES.iterdir():
+        finding = json.loads(rival_check.disguise((case / "scout_finding.json").read_text()))
+        rows = rival_check.disguise((case / "evidence.jsonl").read_text())
+        shown = rival_check.report_for(finding) + rival_check.background(finding, rows) + rows
+        assert "Synthetic_" not in shown and "expected" not in shown and case.name not in shown
