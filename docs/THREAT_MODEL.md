@@ -27,6 +27,20 @@ only matter when you use the dashboard's agents and repairs.
 | **G4. Patch review** `bin/review_pending_patch.py` | Fixes proposed by those agents | A fix is saved as a file. Nothing is applied until you run the command | A bad patch that you approve |
 | **G5. Repair gate** `api/src/reflex-engine.ts` | Repairs started by the dashboard | Asks an approval policy first. If that check errors, a skill that can change something does not run | Anything you start outside the dashboard |
 
+## What it can't see: your coding tool's own app
+
+Order Samurai runs inside your coding tool, as hooks on the calls the **agent** makes. It does not watch the
+tool itself. If the vendor's app reads your hardware details, scans running programs or sends data home, no hook
+runs, so nothing is blocked or logged. The same goes for a tampered update of that app.
+
+This has happened. In December 2026, Claude Desktop shipped an undisclosed device check, known as "Umber Finch",
+that Anthropic said was a fraud test and [then removed](https://www.macrumors.com/2026/12/29/anthropic-removes-claude-spyware/).
+Order Samurai would not have caught it: it does not inspect app files, watch other programs or monitor network traffic.
+
+To limit what a vendor's app can learn, run it in a virtual machine or on a separate computer, or use the
+vendor's website instead of its desktop app. An outbound firewall shows which servers an app contacts, but it can't tell
+one encrypted request from another to a server the app already uses.
+
 ## OWASP Top 10 for Agentic Applications (2026)
 
 | Risk | Coverage | Guard | The gap |
