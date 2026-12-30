@@ -21,7 +21,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "bin")]
 import run_agent  # noqa: E402
 
 CASES = ROOT / "tests" / "rival_fixtures"
-GATE = "at least 9 of the 11 wrong findings not confirmed, and at most 1 of the 8 right ones refuted"
+# The last part stops a rival that answers "suspect" to everything from passing.
+GATE = "at least 9 of the 11 wrong findings not confirmed; of the 8 right ones, at most 1 refuted and at least 6 confirmed"
 
 
 def report_for(finding: dict) -> str:
@@ -56,7 +57,8 @@ def summary(tool: str, rows: list[dict]) -> str:
     if len(rows) == 25:
         # A case the rival did not finish is no catch.
         missed = table["refuted", "confirmed"] + table["refuted", "unchecked"]
-        lines.append(f"Gate ({GATE}): {'passed' if missed <= 2 and table['confirmed', 'refuted'] <= 1 else 'MISSED'}")
+        passed = missed <= 2 and table["confirmed", "refuted"] <= 1 and table["confirmed", "confirmed"] >= 6
+        lines.append(f"Gate ({GATE}): {'passed' if passed else 'MISSED'}")
     return "\n".join(lines)
 
 
