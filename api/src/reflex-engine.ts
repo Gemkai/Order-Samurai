@@ -3,10 +3,13 @@ import path from 'path'
 import { spawn, spawnSync } from 'child_process'
 import { EventEmitter } from 'events'
 import chokidar, { type FSWatcher } from 'chokidar'
-import Ajv from 'ajv'
+import { Ajv, type ValidateFunction } from 'ajv'
 import { WID_PAYLOAD_PATH, WID_PAYLOAD_SCHEMA_PATH, ORDER_SAMURAI_ROOT, GOVERNANCE_ROOT } from './state.js'
 import { resolvePythonBin } from './python-bin.js'
 import type { VerdictRecord, VerdictMapEntry } from './types.js'
+
+// The agent-output schemas use union types (for example string or null) on purpose.
+export const AJV_OPTIONS = { allErrors: true, allowUnionTypes: true }
 
 // ---------------------------------------------------------------------------
 // Types
@@ -228,7 +231,7 @@ function validateWidPayloadAtStartup(): void {
     return
   }
   const schema = JSON.parse(fs.readFileSync(WID_PAYLOAD_SCHEMA_PATH, 'utf8')) as object
-  const ajv = new Ajv({ allErrors: true })
+  const ajv = new Ajv(AJV_OPTIONS)
   const validate = ajv.compile(schema)
   const payload: unknown = JSON.parse(raw)
   if (!validate(payload)) {
@@ -1902,7 +1905,7 @@ export class ReflexEngine extends EventEmitter {
  *
  *  Compiled validators are cached per schema path: ajv.compile is the expensive part
  *  and the schemas are build artifacts, not live state. */
-const _validators = new Map<string, Ajv.ValidateFunction | null>()
+const _validators = new Map<string, ValidateFunction | null>()
 
 export function checkWarnOnly(
   artifact: string, schemaPath: string, instance: unknown, context: Record<string, unknown> = {},
@@ -1910,15 +1913,15 @@ export function checkWarnOnly(
   let validate = _validators.get(schemaPath)
   if (validate === undefined) {
     try {
-      validate = new Ajv({ allErrors: true }).compile(
+      validate = new Ajv(AJV_OPTIONS).compile(
         JSON.parse(fs.readFileSync(schemaPath, 'utf8')) as object,
       )
     } catch (err) {
-      // ajv 6.15.0 is draft-07 ONLY. A schema re-authored as 2020-12 throws HERE and
+      // ajv's default export is draft-07 ONLY. A schema re-authored as 2020-12 throws HERE and
       // nowhere in the Python tests (jsonschema 4.26 accepts 2020-12) — so name that
       // cause explicitly instead of swallowing the compile error.
       console.error(
-        `[schema] ${artifact} failed to compile under ajv 6 (draft-07 only — is $schema ` +
+        `[schema] ${artifact} failed to compile under ajv (draft-07 only — is $schema ` +
         `set to 2020-12?): ${String(err)}`,
       )
       validate = null

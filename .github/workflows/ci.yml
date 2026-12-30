@@ -194,6 +194,26 @@ jobs:
           echo "checking ${#scripts[@]} tracked shell scripts"
           shellcheck --severity=warning "${scripts[@]}"
 
+  web:
+    name: dashboard and API (type check, tests, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: API
+        working-directory: api
+        run: |
+          npm ci --no-fund --no-audit
+          npx tsc --noEmit
+          npm run test:run
+
+      - name: Dashboard
+        working-directory: dashboard-ui
+        run: |
+          npm ci --no-fund --no-audit
+          npm run build
+          npm run test:run
+
   packaging:
     name: public export pack integrity
     runs-on: ubuntu-latest
