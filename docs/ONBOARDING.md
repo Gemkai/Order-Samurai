@@ -23,7 +23,7 @@ both, plus verification and troubleshooting.
 | Patch review before anything is applied | ✅ | ✅ |
 | **Bow, Brush and Arts pillars, with their agents** | — | ✅ |
 | **Full report and repair history** | — | ✅ |
-| Honesty invariant (MEASURED vs SIMULATED labels) | ✅ | ✅ |
+| Estimates and missing data are marked as such | ✅ | ✅ |
 | 14-day money-back guarantee | — | ✅ |
 
 Free is not a trial — it is a complete, supported product. Pro adds the other three pillars and full history.
@@ -241,8 +241,8 @@ npm run dev
 Open `http://localhost:5173` for live Security metrics and active
 reflexes; Pro adds the Bow, Brush and Arts pillars. The **Reports** tab lists reports written by `samurai audit` (full audit:
 health checks, estimated agent spend, weekly telemetry) newest first; Free includes the
-newest report, Pro the full history. Every metric is labelled **MEASURED** or **SIMULATED** so you always know what is
-real telemetry versus a calibration placeholder.
+newest report, Pro the full history. The dashboard marks estimates and missing data
+as such ([details](HONESTY_TABLE.md)).
 
 That's it. Tool calls that contain known prompt-injection phrases are now blocked. On Claude
 Code, known credentials in Bash and Read output are hidden from the model and logged to

@@ -16,9 +16,12 @@ scope: they can edit the hooks.
 
 ## The guards
 
+G1 and G2 are on after `samurai install`; Codex also needs you to approve the hook once with `/hooks`. G3 to G5
+only matter when you use the dashboard's agents and repairs.
+
 | Guard | Where it runs | What it does | What gets past it |
 |---|---|---|---|
-| **G1. Injection guard** `bin/prompt_injection_guard.py` | Before shell, write and MCP calls; the exact list [differs by tool](ONBOARDING.md). Claude Code: Bash, Write, Edit, MultiEdit, WebFetch, not MCP | Blocks a call whose input contains one of 21 known phrases, such as "ignore previous instructions". Blocks if it fails itself | Any other wording, other languages, encoded text. It reads what the agent is about to **do**, never the page, e-mail or tool result it just **read** |
+| **G1. Injection guard** `bin/prompt_injection_guard.py` | Before shell, write and MCP calls; the exact list [differs by tool](ONBOARDING.md). Claude Code: Bash, Write, Edit, MultiEdit, WebFetch, not MCP | Blocks a call whose input contains one of 21 known phrases, such as "ignore previous instructions". Blocks if it fails itself. 9 vaguer phrases are only logged | Any other wording, other languages, encoded text. It reads what the agent is about to **do**, never the page, e-mail or tool result it just **read**. On Cursor, the 8-second self-stop relies on Cursor's own `failClosed` setting, which we have not tested |
 | **G2. Secret detector** `bin/secret_scrubber_realtime.py` | Claude Code only, after Bash and Read | Logs known credential formats and hides them from the model | Unknown formats, Grep results, `@` mentions, output of failed commands, every other tool |
 | **G3. Read-only agents** `bin/run_agent.py` | The dashboard's own agents | They get file-reading tools only (Codex: its read-only sandbox). They can't write, browse or use MCP | What they read goes to your model provider |
 | **G4. Patch review** `bin/review_pending_patch.py` | Fixes proposed by those agents | A fix is saved as a file. Nothing is applied until you run the command | A bad patch that you approve |
@@ -30,14 +33,14 @@ scope: they can edit the hooks.
 |---|---|---|---|
 | ASI01 Agent Goal Hijack | Partial | G1 | Known phrases in tool input only. Instructions hidden in fetched content are not seen |
 | ASI02 Tool Misuse and Exploitation | **None** for your own agent | G3 to G5, for the product's agents only | `rm -rf`, `terraform destroy`, database wipes and force pushes are not blocked |
-| ASI03 Identity and Privilege Abuse | Partial | G2 | Hides some credentials from the model. Does not limit what the agent's own accounts may do |
+| ASI03 Identity and Privilege Abuse | Partial, Claude Code only | G2 | Hides some credentials from the model. Does not limit what the agent's own accounts may do |
 | ASI04 Agentic Supply Chain Vulnerabilities | **None** | | New packages, MCP servers, plugins and skills are not checked before use |
 | ASI05 Unexpected Code Execution | **None** | | The agent can run any code your tool lets it run |
 | ASI06 Memory and Context Poisoning | **None** beyond G1's phrases | | Memory and instruction files are not checked when they are loaded |
 | ASI07 Insecure Inter-Agent Communication | **None** | | Messages between agents are not signed or checked |
 | ASI08 Cascading Failures | **None** for your own agent | G4, G5, for the product's repairs only | No spending cap and no stop switch for a runaway agent |
-| ASI09 Human-Agent Trust Exploitation | Partial | G4 | You see the full change before it is applied, but nothing tells you if the agent's explanation is wrong |
-| ASI10 Rogue Agents | **None** | | Blocks and detections are logged on your machine. There is no behaviour monitoring |
+| ASI09 Human-Agent Trust Exploitation | **None** for your own agent | G4, for the product's proposed fixes only | Nothing checks what the agent tells you |
+| ASI10 Rogue Agents | **None** | | Blocks and detections are logged on your machine. There is no behaviour monitoring, and nothing stops an agent from editing its own hook settings |
 
 Source for the risk names: [OWASP GenAI Security Project](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/), December 2025.
 
@@ -45,12 +48,13 @@ Source for the risk names: [OWASP GenAI Security Project](https://genai.owasp.or
 
 [`state/kill_chain_taxonomy.json`](../state/kill_chain_taxonomy.json) lists 14 attack chains with their MITRE
 ATT&CK techniques. **Two are partly detected** (13, prompt injection, by G1; 14, output exfiltration, by G2).
-**Twelve are planned**: listed for reference, with nothing in the product that detects them.
+**Twelve are planned**: listed for reference, and no installed hook logs them. G2 may hide a credential that
+an attack in chain 1 or 8 would expose, but it does not recognise the attack.
 
 ## The product itself
 
 - **Installer:** the download's SHA-256 is checked, but the checksum comes from the same site, and releases are not signed. It catches a damaged download, not a compromised site.
-- **Dashboard:** listens on this machine only (127.0.0.1) unless you change `DOJO_BIND_HOST`, and rejects requests from other web pages.
+- **Dashboard:** listens on this machine only (127.0.0.1) unless you change `DOJO_BIND_HOST`, and rejects requests from other web pages. Any program running as you can reach it.
 - **Data:** no telemetry. Logs stay on your machine, and the text of a blocked call is redacted before it is logged.
 - **Build:** every change runs CodeQL, a secret scan of the full git history and an npm advisory check. GitHub Actions are pinned to exact commits.
 

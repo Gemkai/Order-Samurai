@@ -144,7 +144,6 @@ export const METRIC_LABELS: Record<string, string> = {
   Rule_Violations_Lifetime: "Principle Rule Violations (Lifetime)",
   Canary_Failures: "Secret Canary Trips",
   Gate_Canary_Fault: "Security Gate Self-Test Fault",
-  Security_Scorecard: "Security Posture Score",
   Skill_Safety_Findings: "Skill Supply-Chain Findings",
   Deprecated_Deps: "Outdated Dependencies",
   Governance_Review_Findings: "Governance Review Findings",
@@ -213,7 +212,6 @@ export const METRIC_DOCS: Record<string, { what: string; fix: string }> = {
   Rule_Violations: { what: "Logged violations of CLAUDE.md principle rules.", fix: "/policy-enforcement-audit triages and closes the recurring violations." },
   Canary_Failures: { what: "Failed secret-canary tripwires — a fail can mean exfil or a broken detector.", fix: "/security-audit investigates the regression and treats it as a live exposure." },
   Gate_Canary_Fault: { what: "Security-gate self-test: 1 if the gate failed its last canary or the canary is stale (a stale all-clear isn't an all-clear).", fix: "/guard re-runs the gate canary and repairs the gate if it stopped blocking." },
-  Security_Scorecard: { what: "Weighted security posture score (0–100): scanning, supply chain, vetting, PII.", fix: "/security-audit raises the lowest-scoring security category." },
   Skill_Safety_Findings: { what: "Critical+warning findings from the red-team safety scan of installed skills.", fix: "Advisory only — no deterministic auto-fix (supply-chain-risk-auditor audits dependency packages, not installed skills). Manually review the flagged skills for injection/secret/subprocess risk." },
   Deprecated_Deps: { what: "Outdated dependency packages (supply-chain drift). The actionable core is the CVE subset — the raw count is dominated by the pinned ML stack.", fix: "/pip-safe-upgrade dry-runs and applies safe upgrades — CVEs first, ML-constraint aware." },
   // Brush — architecture & efficiency
@@ -242,12 +240,12 @@ export const METRIC_DOCS: Record<string, { what: string; fix: string }> = {
   Kill_Chains_Detected: { what: "Distinct attack kill-chains with any observed event this week, including log-only detections not yet remediated. Detected minus disrupted = open exposure.", fix: "/guard reviews detected chains and drives them to disruption (block/patch/quarantine)." },
   Pending_Chain_Proposals: { what: "Kill-chain proposals queued for operator approval — chains the autonomic layer identified but has not yet acted on.", fix: "/guard reviews and approves (or rejects) the pending proposals." },
   // Bow — autonomic
-  Estimated_Agent_Time_Saved: { what: "Approximate hours saved this week by autonomous reflex execution instead of manual intervention (calibrated from dojo task benchmarks).", fix: "/audit-mechanisms ensures the dojo and reflex engine are calibrated and operational." },
+  Estimated_Agent_Time_Saved: { what: "Estimated hours for the backlog items agents finished this week, from minutes per kind of task.", fix: "/audit-mechanisms ensures the dojo and reflex engine are calibrated and operational." },
   // Brush — token efficiency
-  Estimated_Cost_Savings: { what: "Dollars saved this week: cost-per-task improvement vs prior week at this week's task volume — real spend telemetry, measured (not estimated). The former routing-efficiency component ($0.05/run, no sample source) was removed.", fix: "/cost-breakdown-audit attributes spend across model tiers and tasks to find the highest-ROI routing change." },
+  Estimated_Cost_Savings: { what: "Dollars saved this week: cost-per-task improvement vs prior week at this week's task volume — an estimate from recorded token use at list prices, not your bill.", fix: "/cost-breakdown-audit attributes spend across model tiers and tasks to find the highest-ROI routing change." },
   Chain_Depth_Avg: { what: "Median Agent/Task tool-call count per session (orchestration load). High values signal sessions that lean heavily on subagents instead of inline work — correlates with latency and cost overhead.", fix: "/subagent-audit identifies sessions that over-orchestrate and proposes inline alternatives." },
   // Arts — craft
-  Craft_Improvements: { what: "Real count of discrete craft wins this week — skill promotions plus completed arts backlog items. Replaced the synthetic 'Est. Human Time Saved' (real deltas × hours coefficients with no sample source). Vibe-alignment and doc-parity deltas are tracked as their own metrics and shown in the hero breakdown.", fix: "/improve-system accelerates the learning loop that drives this metric higher." },
+  Craft_Improvements: { what: "Real count of discrete craft wins this week — skill promotions plus completed arts backlog items. Vibe-alignment and doc-parity deltas are tracked as their own metrics and shown in the hero breakdown.", fix: "/improve-system accelerates the learning loop that drives this metric higher." },
   // Arts — Knowledge vault (cross-component: Knowledge → Governance)
   Wiki_Health_Score: { what: "0–100 composite health of the Knowledge vault: penalties for pending raw notes, orphaned articles, stale articles, and empty topic domains.", fix: "/wiki compiles pending raw notes, fixes orphaned articles, and updates stale content." },
   Wiki_Article_Count: { what: "Total curated wiki articles across all topic domains in the Knowledge vault. Informational — not a graded metric.", fix: "/wiki runs the compile step to process raw notes into curated articles." },

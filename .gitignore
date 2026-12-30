@@ -71,7 +71,6 @@ state/logs/
 !state/skill_tiers.json
 !state/vibe_alignment.json
 !state/budget_ledger.json
-!state/demo_dataset.json
 # charters/ is content (pillar definitions), keep all of it
 !state/charters/**
 

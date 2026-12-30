@@ -2,7 +2,7 @@
   "status_meaning": {
     "shipped": "A hook that `samurai install` registers detects this chain in full and logs it. No chain has this status today.",
     "partial": "An installed hook detects part of this chain; `coverage` says which part.",
-    "planned": "Nothing in this product detects this chain. `planned_detection_points` names guards that are not shipped."
+    "planned": "No installed hook recognises or logs this chain. `planned_detection_points` names guards that are not shipped."
   },
   "chains": [
     {

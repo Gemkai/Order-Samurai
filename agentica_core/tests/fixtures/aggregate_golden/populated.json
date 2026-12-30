@@ -7749,7 +7749,7 @@
           "is_graded": true,
           "is_percent": false,
           "is_simulated": false,
-          "mitigation_command": "python3 Knowledge/okf/okf_tools.py index Knowledge/vault/me --root",
+          "mitigation_command": "/wiki",
           "mitigation_kind": "auto_fix",
           "mitigation_skill": "wiki",
           "rule": {

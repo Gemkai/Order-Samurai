@@ -14,6 +14,8 @@ export interface MetricEnvelope {
   mitigation_skill?: string
   mitigation_command?: string
   calibrated?: boolean
+  /** An estimate that no sample can ever calibrate. */
+  estimate_by_design?: boolean
   data_gap?: boolean
   /** Human-readable component breakdown for composite metrics (e.g. the Arts
    *  Craft_Improvements hero: "Vibe +6 · Doc-parity +3d · 2 promos · 1 arts item"). */
@@ -196,20 +198,20 @@ export interface PillarMeta {
   headlineDesc?: string  // hover description explaining the metric methodology
   /** Real measured metric shown as the hero WHILE the headline estimate is
    *  uncalibrated (env.calibrated === false). Calibration is the promotion gate:
-   *  the estimate earns the hero slot the moment its 20-sample gate passes. */
+   *  the estimate earns the hero slot the moment its sample gate (config/calibration_policy.json) passes. */
   fallback?: { key: string; label: string; desc: string }
 }
 
 export const PILLARS: PillarMeta[] = [
   { key: "bow",   label: "Bow",   category: "Operations",   glyph: "🎯", accent: "var(--bow)",   headline: "Estimated_Agent_Time_Saved",
     headlineLabel: "Agent Hours Saved",
-    headlineDesc: "Agent developer hours returned via automated workflows & unattended runs this week." },
+    headlineDesc: "Estimated hours for the backlog items agents finished this week, from minutes per kind of task." },
   { key: "sword", label: "Sword", category: "Security",     glyph: "🗡️", accent: "var(--sword)", headline: "Kill_Chains_Disrupted",
     headlineLabel: "Kill Chains Disrupted",
-    headlineDesc: "Distinct attack paths the security hooks recorded: known prompt-injection phrases they blocked, and secrets they logged." },
+    headlineDesc: "Distinct attack chains with at least one block this week. Only prompt-injection phrases are blocked today; logged secrets don't count." },
   { key: "brush", label: "Brush", category: "Architecture", glyph: "🌸", accent: "var(--brush)", headline: "Estimated_Cost_Savings",
     headlineLabel: "Cost Savings",
-    headlineDesc: "USD saved this week via token optimization, local model routing, and runaway spend prevention." },
+    headlineDesc: "Estimated: the change in cost per task against last week, times this week's tasks. Not your bill." },
   { key: "arts",  label: "Arts",  category: "Craft",        glyph: "👺", accent: "var(--arts)",  headline: "Craft_Improvements",
     headlineLabel: "Craft Improvements",
     headlineDesc: "Recorded skill promotions and completed craft deliverables this period; not an estimate of human hours saved." },
