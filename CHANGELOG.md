@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- `docs/PRODUCTION_READINESS.md`, a release checklist for 2.0.1 that was out of date, `docs/ronin-decisions.md`, which described retired automatic repairs, and three data files that no code read.
+- `docs/PRODUCTION_READINESS.md`, a release checklist for 2.0.1 that was out of date, `docs/ronin-decisions.md`, which described retired automatic repairs, three data files that no code read, and maintainer notes that had no use outside the maintainer's machine.
 
 ## [2.8.0] - 2026-12-29
 

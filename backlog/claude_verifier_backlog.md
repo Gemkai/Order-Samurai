@@ -29,7 +29,7 @@ Make Order Samurai able to score, gate, and continuously re-verify Claude's runt
 
 ## Target Runtime
 
-- Runtime root: `~/.claude` (originally authored against the Windows host's `~/.claude`)
+- Runtime root: `~/.claude`
 - Source report: `reports/2026-04-12-claude-architecture-hardening-report.md`
 - Scorecard: `config/claude_architecture_scorecard.json`
 - Policy set:

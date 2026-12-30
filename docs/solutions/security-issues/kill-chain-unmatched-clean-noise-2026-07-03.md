@@ -63,7 +63,7 @@ elif confidence > 0:
 
 Only suspicious-but-unconfirmed events (0 < confidence < 0.7, e.g. the 0.5
 "pattern matched but semantic check denied" class) reach the unmatched log. All 7
-self-tests pass. After the fix lands on the Windows host, truncate the old file
+self-tests pass. After the fix is installed, truncate the old file
 (preserving the 6 real events if desired) so the scout reads signal.
 
 ## Why This Works
