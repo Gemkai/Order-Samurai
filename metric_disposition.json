@@ -6,78 +6,78 @@
       "id": "bow.Error_Rate",
       "pillar": "bow",
       "metric": "Error_Rate",
-      "decision": "keep",
-      "destination": "Errors",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Service reliability",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Known failures/eligible sessions; missing source unavailable."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "bow.Latency_P95",
       "pillar": "bow",
       "metric": "Latency_P95",
-      "decision": "keep",
-      "destination": "Latency",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Service reliability",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "P95 recomputes; workload/platform explicit."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "bow.Complexity_Weighted_Throughput",
       "pillar": "bow",
       "metric": "Complexity_Weighted_Throughput",
       "decision": "retire",
-      "destination": "Activity label now; display retirement later",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "bow",
-      "note": "Formula rewards more tool calls and output tokens as \u201ccomplexity.\u201d"
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "bow.Tool_Calls",
       "pillar": "bow",
       "metric": "Tool_Calls",
-      "decision": "merge",
-      "destination": "Session activity",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Session activity",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Totals reconcile with source/window."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "bow.Session_Count",
       "pillar": "bow",
       "metric": "Session_Count",
-      "decision": "keep",
-      "destination": "Session activity",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Session activity",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Unique eligible sessions reconcile."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "bow.Avg_Session_Turns",
       "pillar": "bow",
       "metric": "Avg_Session_Turns",
-      "decision": "merge",
-      "destination": "Session activity",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Session activity",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Pre-July-12-2026 row-count fallback labeled; denominators reconcile."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "bow.Estimated_Agent_Time_Saved",
       "pillar": "bow",
       "metric": "Estimated_Agent_Time_Saved",
       "decision": "retire",
-      "destination": "Legacy claim; Bow uses job failures",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "bow",
-      "note": "Self-timed activity lacks a without-automation baseline. Removing the hero claim does not validate saved hours."
+      "note": "Modeled from assumed values, with no measured baseline to check it against."
     },
     {
       "id": "bow.MCP_Smoke_Fails",
@@ -88,73 +88,73 @@
       "family": "Service reliability",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Failures identify integration/run/freshness."
+      "note": "MCP servers that failed the latest connection check."
     },
     {
       "id": "bow.Self_Correction_Rate",
       "pillar": "bow",
       "metric": "Self_Correction_Rate",
-      "decision": "merge",
-      "destination": "Efficacy outcomes",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Remediation outcomes",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Engine improvement/attempts; no independent-acceptance claim."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Remediation_Delta",
       "pillar": "bow",
       "metric": "Remediation_Delta",
-      "decision": "merge",
-      "destination": "Efficacy changes",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Remediation outcomes",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Before/after units retained; incompatible changes never summed."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Mitigation_Route_Validity",
       "pillar": "bow",
       "metric": "Mitigation_Route_Validity",
-      "decision": "keep",
-      "destination": "Efficacy routes",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Remediation outcomes",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Invalid reasons visible; routing never implies efficacy."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Mean_Time_To_Heal",
       "pillar": "bow",
       "metric": "Mean_Time_To_Heal",
-      "decision": "merge",
-      "destination": "Efficacy recovery",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Remediation outcomes",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Incident boundaries explicit; unresolved age separate."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Mechanism_Liveness",
       "pillar": "bow",
       "metric": "Mechanism_Liveness",
-      "decision": "merge",
-      "destination": "Expected producers",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Mechanism findings",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Expected producer activity with distinct intentional-idle, failure and unavailable evidence states."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Daemon_Restart_Count",
       "pillar": "bow",
       "metric": "Daemon_Restart_Count",
-      "decision": "merge",
-      "destination": "Service recovery",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Service reliability",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Successful/failed/repeated restarts distinguished."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Stale_Branch_Count",
@@ -165,40 +165,40 @@
       "family": "Architecture findings",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Age/merge/PR evidence; no automatic deletion."
+      "note": "Branches to review. Nothing is deleted automatically."
     },
     {
       "id": "bow.Lane_Pending_Age",
       "pillar": "bow",
       "metric": "Lane_Pending_Age",
-      "decision": "merge",
-      "destination": "Stalled lanes",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Approved work",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Label overdue count; actual ages separate."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Approved_Unexecuted_HITL",
       "pillar": "bow",
       "metric": "Approved_Unexecuted_HITL",
-      "decision": "keep",
-      "destination": "Approved queue",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Approved work",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Queue/approval timestamp/age visible."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Agent_Process_Count",
       "pillar": "bow",
       "metric": "Agent_Process_Count",
-      "decision": "merge",
-      "destination": "Process diagnostics",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Service reliability",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Identity retained; count alone never failure."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Mechanism_Orphans",
@@ -209,7 +209,7 @@
       "family": "Mechanism findings",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Producer-consumer evidence per runtime finding."
+      "note": "Registered hooks and scripts that no longer run."
     },
     {
       "id": "bow.Scheduled_Job_Failures",
@@ -220,106 +220,106 @@
       "family": "Service reliability",
       "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Positive explicit findings retained; empty/missing/malformed/older audit cannot establish zero. Real zero envelopes remain displayable by UI, but this producer has no successful-check receipt."
+      "note": "Jobs whose last recorded run failed. No audit means unavailable, not zero."
     },
     {
       "id": "bow.Static_Wiring_Orphans",
       "pillar": "bow",
       "metric": "Static_Wiring_Orphans",
-      "decision": "merge",
-      "destination": "Static candidates",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Mechanism findings",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Static provenance; never counted as runtime failures."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Lesson_Graduation_Rate",
       "pillar": "bow",
       "metric": "Lesson_Graduation_Rate",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "bow",
-      "note": "Graduation measures a workflow transition more directly than better behavior."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Governance_Pass_Rate",
       "pillar": "bow",
       "metric": "Governance_Pass_Rate",
-      "decision": "merge",
+      "decision": "keep",
       "destination": "Verifier findings",
       "family": "Governance findings",
-      "surface": "family_detail",
+      "surface": "metric_card",
       "runtime_pillar": "bow",
-      "note": "Failures visible despite aggregate passing percentage."
+      "note": "Share of verifier checks that pass."
     },
     {
       "id": "bow.Config_Drift_Rate",
       "pillar": "bow",
       "metric": "Config_Drift_Rate",
-      "decision": "merge",
-      "destination": "Configuration changes",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Governance findings",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Observed changes distinguished from unauthorized drift."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "sword.Rule_Violations",
       "pillar": "sword",
       "metric": "Rule_Violations",
-      "decision": "keep",
-      "destination": "Rule violations",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Governance findings",
       "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Rule/severity/event/evidence per violation."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "sword.Skill_Routing_Adherence",
       "pillar": "sword",
       "metric": "Skill_Routing_Adherence",
-      "decision": "merge",
-      "destination": "Routing compliance",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Governance findings",
       "surface": "family_detail",
       "runtime_pillar": "sword",
-      "note": "Eligible detected skill prompts followed by invocation in the same session. Invocation does not establish correct execution."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "sword.Governance_Work_Volume",
       "pillar": "sword",
       "metric": "Governance_Work_Volume",
-      "decision": "merge",
-      "destination": "Routing denominator",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Governance findings",
       "surface": "family_detail",
       "runtime_pillar": "sword",
-      "note": "Eligible detected governance suggestions; contextual volume, not successful work."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "sword.Governance_Review_Findings",
       "pillar": "sword",
       "metric": "Governance_Review_Findings",
-      "decision": "keep",
-      "destination": "Review findings",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Governance findings",
       "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Open/resolved/severity/review freshness visible."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "sword.Kill_Chains_Disrupted",
       "pillar": "sword",
       "metric": "Kill_Chains_Disrupted",
-      "decision": "merge",
-      "destination": "Closed/disrupted incidents",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Security incidents",
       "surface": "family_detail",
       "runtime_pillar": "sword",
-      "note": "Disruption evidence; no assumed independent verification."
+      "note": "Replaced by Attack Chains Open, which shows what still needs a response."
     },
     {
       "id": "sword.Kill_Chains_Open",
@@ -330,40 +330,40 @@
       "family": "Security incidents",
       "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Each chain links evidence/status."
+      "note": "Attack chains detected this week with no block yet."
     },
     {
       "id": "sword.Pending_Chain_Proposals",
       "pillar": "sword",
       "metric": "Pending_Chain_Proposals",
-      "decision": "merge",
-      "destination": "Incident proposals",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Security incidents",
       "surface": "family_detail",
       "runtime_pillar": "sword",
-      "note": "Unresolved chain proposals awaiting review; proposals are not confirmed incidents."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "sword.Verifier_Falsifiability",
       "pillar": "sword",
       "metric": "Verifier_Falsifiability",
-      "decision": "keep",
-      "destination": "Verifier probes",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Security checks",
       "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Known-bad probes and detected/eligible counts inspectable."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "sword.Boundary_Violations",
       "pillar": "sword",
       "metric": "Boundary_Violations",
-      "decision": "keep",
-      "destination": "Boundary-labeled verifier findings",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Security checks",
       "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Boundary-labeled verifier findings. A label match does not establish a realized breach."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "sword.Secrets_Detected",
@@ -374,7 +374,7 @@
       "family": "Security checks",
       "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Files with candidate secret-pattern matches. Matches require review; the scan does not establish exhaustive coverage or confirmed exposure."
+      "note": "Files matching a secret pattern. A match needs review; the scan is not exhaustive."
     },
     {
       "id": "sword.Gate_Canary_Fault",
@@ -385,7 +385,7 @@
       "family": "Security checks",
       "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Fault distinguished from stale/missing canary."
+      "note": "A fault or an outdated self-test of the security gate."
     },
     {
       "id": "sword.Open_CVEs",
@@ -396,7 +396,7 @@
       "family": "Dependency findings",
       "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Component/severity/applicability/status retained."
+      "note": "Known vulnerabilities in installed dependencies."
     },
     {
       "id": "sword.Vulnerability_Window_Days",
@@ -407,18 +407,19 @@
       "family": "Dependency findings",
       "surface": "family_detail",
       "runtime_pillar": "sword",
-      "note": "Oldest-open age recomputes; matching label."
+      "note": "Age of the oldest open vulnerability. Shown with Open CVEs, with no status of its own.",
+      "merge_into": "sword.Open_CVEs"
     },
     {
       "id": "sword.Deprecated_Deps",
       "pillar": "sword",
       "metric": "Deprecated_Deps",
-      "decision": "merge",
+      "decision": "keep",
       "destination": "Maintenance findings",
       "family": "Dependency findings",
-      "surface": "family_detail",
+      "surface": "metric_card",
       "runtime_pillar": "sword",
-      "note": "Version drift separate from security exposure."
+      "note": "Dependencies with a newer release."
     },
     {
       "id": "brush.Total_Cost",
@@ -429,128 +430,128 @@
       "family": "Cost and usage",
       "surface": "metric_card",
       "runtime_pillar": "brush",
-      "note": "Claude estimated dollars; Codex unavailable placeholder; coverage incomplete."
+      "note": "Estimated from token counts and list prices. Coverage is partial, and this is not a bill."
     },
     {
       "id": "brush.Token_Spend",
       "pillar": "brush",
       "metric": "Token_Spend",
-      "decision": "merge",
-      "destination": "Cost breakdown",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Cost and usage",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Model/cache/workload subtotals reconcile."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "brush.Cost_Per_Task",
       "pillar": "brush",
       "metric": "Cost_Per_Task",
-      "decision": "merge",
-      "destination": "Estimated cost-bearing sessions",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Cost and usage",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Denominator explicit; cost provenance qualified by platform."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Cost_Per_Outcome",
       "pillar": "brush",
       "metric": "Cost_Per_Outcome",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "brush",
-      "note": "Retire spend per commit as an outcome claim. Commits are not accepted outcomes; cost coverage is incomplete."
+      "note": "Modeled from assumed values, with no measured baseline to check it against."
     },
     {
       "id": "brush.Token_Execution_Density",
       "pillar": "brush",
       "metric": "Token_Execution_Density",
-      "decision": "merge",
-      "destination": "Session size",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Cost and usage",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Task/platform explicit; size never efficiency."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Local_Routing_Share",
       "pillar": "brush",
       "metric": "Local_Routing_Share",
-      "decision": "merge",
-      "destination": "Model distribution",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Model and context",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Declared denominator reconciles; no universal target."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Cache_Hit_Rate",
       "pillar": "brush",
       "metric": "Cache_Hit_Rate",
-      "decision": "keep",
-      "destination": "Brush hero: input cache reuse",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Input cache reuse",
       "surface": "metric_card",
       "runtime_pillar": "brush",
-      "note": "Cached input tokens divided by total input tokens in the observed sample. Unknown usage is excluded. Reuse does not establish savings or quality."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Context_Cliff_Events",
       "pillar": "brush",
       "metric": "Context_Cliff_Events",
       "decision": "retire",
-      "destination": "Retired heuristic display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "brush",
-      "note": "Configurable threshold defaults to 140k tokens; it remains model/window agnostic and does not establish a real context cliff."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Compaction_Events",
       "pillar": "brush",
       "metric": "Compaction_Events",
-      "decision": "merge",
-      "destination": "Context diagnostics",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Model and context",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Actual compactions distinguished from inferred pressure."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "brush.Estimated_Cost_Savings",
       "pillar": "brush",
       "metric": "Estimated_Cost_Savings",
       "decision": "retire",
-      "destination": "Legacy claim; Brush uses cache reuse",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "brush",
-      "note": "Retire attributable savings claim. Modeled week-to-week session cost comparison is retained as legacy arithmetic only."
+      "note": "Modeled from assumed values, with no measured baseline to check it against."
     },
     {
       "id": "brush.Revision_Ratio",
       "pillar": "brush",
       "metric": "Revision_Ratio",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "brush",
-      "note": "\u201cCLOBBER versus SURGICAL\u201d edits poorly represent quality or avoidable rework."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Dead_Rule_Count",
       "pillar": "brush",
       "metric": "Dead_Rule_Count",
-      "decision": "merge",
-      "destination": "Rule-review diagnostics",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Governance findings",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "No violations triggers review only; safeguards remain active."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Unbounded_Wait_Count",
@@ -561,139 +562,139 @@
       "family": "Architecture findings",
       "surface": "metric_card",
       "runtime_pillar": "brush",
-      "note": "Location/evidence/exception disposition inspectable."
+      "note": "Calls and loops in the running code with no time limit."
     },
     {
       "id": "brush.Hardcoded_Path_Incidents",
       "pillar": "brush",
       "metric": "Hardcoded_Path_Incidents",
-      "decision": "merge",
-      "destination": "Portability findings",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Architecture findings",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Deduplicate location/rule; retain affected paths."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Root_Hygiene_Issues",
       "pillar": "brush",
       "metric": "Root_Hygiene_Issues",
-      "decision": "merge",
-      "destination": "Boundary findings",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Architecture findings",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Real boundary problems separate from cosmetics."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Subagent_Efficiency_Index",
       "pillar": "brush",
       "metric": "Subagent_Efficiency_Index",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "brush",
-      "note": "A cost-ratio diagnostic exists, but does not isolate marginal per-spawn-type cost or accepted value."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.MCP_vs_CLI_Ratio",
       "pillar": "brush",
       "metric": "MCP_vs_CLI_Ratio",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "brush",
-      "note": "Connection method alone does not establish efficiency, correctness, or necessity."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Chain_Depth_Avg",
       "pillar": "brush",
       "metric": "Chain_Depth_Avg",
-      "decision": "merge",
-      "destination": "Orchestration diagnostics",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Session activity",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Label median calls/session; no nesting-depth claim."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Architecture_Scorecard_Grade",
       "pillar": "brush",
       "metric": "Architecture_Scorecard_Grade",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "brush",
-      "note": "Historical weighted composite. Use the underlying category findings to decide what needs action."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "brush.Embedding_Cache_Hits",
       "pillar": "brush",
       "metric": "Embedding_Cache_Hits",
-      "decision": "merge",
-      "destination": "Embedding cache",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Embedding cache",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Hits reconcile with eligible lookups."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Embedding_Cache_Misses",
       "pillar": "brush",
       "metric": "Embedding_Cache_Misses",
-      "decision": "merge",
-      "destination": "Embedding cache",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Embedding cache",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Misses reconcile with eligible lookups."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Embedding_Cache_Errors",
       "pillar": "brush",
       "metric": "Embedding_Cache_Errors",
-      "decision": "keep",
-      "destination": "Cache failures",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Embedding cache",
       "surface": "metric_card",
       "runtime_pillar": "brush",
-      "note": "Recovered cache errors separate from retrieval failures."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Embedding_Cache_Hit_Rate",
       "pillar": "brush",
       "metric": "Embedding_Cache_Hit_Rate",
-      "decision": "keep",
-      "destination": "Embedding cache",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Embedding cache",
       "surface": "metric_card",
       "runtime_pillar": "brush",
-      "note": "Hits/(hits+misses); errors separate; prompt cache excluded."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Retrieval_Observations",
       "pillar": "brush",
       "metric": "Retrieval_Observations",
-      "decision": "merge",
-      "destination": "Sample coverage",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Retrieval diagnostics",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Every statistic names actual denominator."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "brush.Retrieval_Latency_P50_ms",
       "pillar": "brush",
       "metric": "Retrieval_Latency_P50_ms",
-      "decision": "merge",
-      "destination": "Latency distribution",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Retrieval diagnostics",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "P50 recomputes; same window as P95."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Retrieval_Latency_P95_ms",
@@ -704,18 +705,18 @@
       "family": "Retrieval diagnostics",
       "surface": "metric_card",
       "runtime_pillar": "brush",
-      "note": "P95 recomputes; sample size visible."
+      "note": "Slowest 5% of knowledge lookups. Small samples can swing it."
     },
     {
       "id": "brush.Injected_Context_Chars_P50",
       "pillar": "brush",
       "metric": "Injected_Context_Chars_P50",
-      "decision": "merge",
-      "destination": "Context size",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Retrieval diagnostics",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Median/units correct; no relevance inference."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Retrieval_Search_Failures",
@@ -726,84 +727,84 @@
       "family": "Retrieval diagnostics",
       "surface": "metric_card",
       "runtime_pillar": "brush",
-      "note": "Count/rate/causes/coverage inspectable."
+      "note": "Share of lookups with no valid response."
     },
     {
       "id": "arts.Slop_Density",
       "pillar": "arts",
       "metric": "Slop_Density",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Phrase-marker density is easy to optimize without improving writing."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "arts.Tool_Selection_Accuracy",
       "pillar": "arts",
       "metric": "Tool_Selection_Accuracy",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Currently unavailable; restore only with validated evaluations and inspectable examples."
+      "note": "Scored by a model, with too few checked samples to act on."
     },
     {
       "id": "arts.Tool_Arg_Correctness",
       "pillar": "arts",
       "metric": "Tool_Arg_Correctness",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Historical judge output. Restore only with validated evaluation cases and sufficient result evidence."
+      "note": "Scored by a model, with too few checked samples to act on."
     },
     {
       "id": "arts.Tool_Response_Utilization",
       "pillar": "arts",
       "metric": "Tool_Response_Utilization",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Currently unavailable; validly ignoring irrelevant output must not count as failure."
+      "note": "Scored by a model, with too few checked samples to act on."
     },
     {
       "id": "arts.Faithfulness_Score",
       "pillar": "arts",
       "metric": "Faithfulness_Score",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Important concept, but currently unavailable; requires claim-level evidence before surfacing."
+      "note": "Scored by a model, with too few checked samples to act on."
     },
     {
       "id": "arts.Refusal_Appropriateness",
       "pillar": "arts",
       "metric": "Refusal_Appropriateness",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Currently unavailable; too dependent on evaluation context for an unsupported headline."
+      "note": "Scored by a model, with too few checked samples to act on."
     },
     {
       "id": "arts.Retrieval_Relevance",
       "pillar": "arts",
       "metric": "Retrieval_Relevance",
-      "decision": "keep",
-      "destination": "Evaluated relevance",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Evaluated relevance",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Judge/benchmark/sample/freshness disclosed."
+      "note": "Scored by a model, with too few checked samples to act on."
     },
     {
       "id": "arts.OKF_Conformance",
@@ -814,29 +815,29 @@
       "family": "Knowledge findings",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Exact contract/affected files linked."
+      "note": "Share of knowledge files in the expected format."
     },
     {
       "id": "arts.Orphan_Concepts",
       "pillar": "arts",
       "metric": "Orphan_Concepts",
-      "decision": "merge",
-      "destination": "Concept connectivity",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Knowledge findings",
       "surface": "family_detail",
       "runtime_pillar": "arts",
-      "note": "Concept scope separate from notes/articles."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "arts.Archive_Ratio",
       "pillar": "arts",
       "metric": "Archive_Ratio",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "A large archive can be healthy; the ratio does not establish a problem."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "arts.Index_Drift",
@@ -847,51 +848,51 @@
       "family": "Knowledge findings",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Missing/stale references identify files."
+      "note": "Entries that differ between the knowledge index and the files on disk."
     },
     {
       "id": "arts.Knowledge_Staleness_Days",
       "pillar": "arts",
       "metric": "Knowledge_Staleness_Days",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Measures time since the newest personal-memory file changed; one edit masks older stale knowledge."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "arts.Knowledge_Prompted",
       "pillar": "arts",
       "metric": "Knowledge_Prompted",
-      "decision": "merge",
-      "destination": "Surfaced context",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Knowledge activity",
       "surface": "family_detail",
       "runtime_pillar": "arts",
-      "note": "Surfacing distinguished from useful consumption."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "arts.Wiki_Health_Score",
       "pillar": "arts",
       "metric": "Wiki_Health_Score",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Replace the composite with its underlying findings."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "arts.Wiki_Article_Count",
       "pillar": "arts",
       "metric": "Wiki_Article_Count",
-      "decision": "merge",
-      "destination": "Article inventory",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Knowledge activity",
       "surface": "family_detail",
       "runtime_pillar": "arts",
-      "note": "Inclusion rules explicit; no quality grade."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "arts.Raw_Pending",
@@ -902,62 +903,62 @@
       "family": "Knowledge findings",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Age/intentional deferrals visible."
+      "note": "Captured notes that are not processed yet."
     },
     {
       "id": "arts.Wiki_Orphans",
       "pillar": "arts",
       "metric": "Wiki_Orphans",
-      "decision": "merge",
-      "destination": "Article connectivity",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Knowledge findings",
       "surface": "family_detail",
       "runtime_pillar": "arts",
-      "note": "Article definition retained; duplicate identities collapsed."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "arts.Frustration_Signals",
       "pillar": "arts",
       "metric": "Frustration_Signals",
-      "decision": "keep",
-      "destination": "Frustration keyword candidates",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Review candidates",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Substring heuristic disclosed; inspect context before attribution."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "arts.Rework_Loops",
       "pillar": "arts",
       "metric": "Rework_Loops",
-      "decision": "keep",
-      "destination": "Rework keyword candidates",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Review candidates",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Substring heuristic disclosed; requested iteration not automatically waste."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "arts.Stop_Hook_Loops",
       "pillar": "arts",
       "metric": "Stop_Hook_Loops",
-      "decision": "merge",
-      "destination": "Loop findings",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Service reliability",
       "surface": "family_detail",
       "runtime_pillar": "arts",
-      "note": "Staged emitter gap explicit; no functioning-producer claim."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "arts.Simplify_Age",
       "pillar": "arts",
       "metric": "Simplify_Age",
       "decision": "retire",
-      "destination": "Retired display",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Time since invoking a skill does not measure maintainability."
+      "note": "An indirect signal that did not show whether work got better."
     },
     {
       "id": "arts.Doc_Parity_Issues",
@@ -968,106 +969,106 @@
       "family": "Documentation and craft",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Documentation coverage for recent runtime modules; fallback audits references and hooks. This does not establish semantic agreement."
+      "note": "Documentation coverage. It does not check that the text is right."
     },
     {
       "id": "arts.Craft_Improvements",
       "pillar": "arts",
       "metric": "Craft_Improvements",
-      "decision": "keep",
-      "destination": "Recorded promotion/completion activity",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Documentation and craft",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Recorded promotions and completed Arts items. Activity is not independently accepted benefit."
+      "note": "A volume, not a result: more or less of it is neither good nor bad by itself."
     },
     {
       "id": "arts.Estimated_Human_Time_Saved",
       "pillar": "arts",
       "metric": "Estimated_Human_Time_Saved",
       "decision": "retire",
-      "destination": "Legacy claim; Arts uses documentation gaps",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "historical",
       "runtime_pillar": "arts",
-      "note": "Uses seed coefficients without observed human counterfactuals."
+      "note": "Modeled from assumed values, with no measured baseline to check it against."
     },
     {
       "id": "arts.Skill_Conflicts",
       "pillar": "arts",
       "metric": "Skill_Conflicts",
-      "decision": "keep",
-      "destination": "Instruction conflicts",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Documentation and craft",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Conflicting instructions/affected routing inspectable."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "bow.Instrumentation_Coverage",
       "pillar": "bow",
       "metric": "Instrumentation_Coverage",
-      "decision": "merge",
-      "destination": "Bow coverage",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Coverage",
       "surface": "family_detail",
       "runtime_pillar": "bow",
-      "note": "Graded/eligible counts explicit; unknown never zero."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "sword.Instrumentation_Coverage",
       "pillar": "sword",
       "metric": "Instrumentation_Coverage",
-      "decision": "merge",
-      "destination": "Sword coverage",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Coverage",
       "surface": "family_detail",
       "runtime_pillar": "sword",
-      "note": "Graded/eligible counts explicit; unknown never zero."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "brush.Instrumentation_Coverage",
       "pillar": "brush",
       "metric": "Instrumentation_Coverage",
-      "decision": "merge",
-      "destination": "Brush coverage",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Coverage",
       "surface": "family_detail",
       "runtime_pillar": "brush",
-      "note": "Graded/eligible counts explicit; unknown never zero."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "arts.Instrumentation_Coverage",
       "pillar": "arts",
       "metric": "Instrumentation_Coverage",
-      "decision": "merge",
-      "destination": "Arts coverage",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Coverage",
       "surface": "family_detail",
       "runtime_pillar": "arts",
-      "note": "Graded/eligible counts explicit; unknown never zero."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "shared.Soji_Broken_Links",
       "pillar": "shared",
       "metric": "Soji_Broken_Links",
-      "decision": "keep",
-      "destination": "Broken references",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Knowledge findings",
       "surface": "metric_card",
       "runtime_pillar": "arts",
-      "note": "Broken-reference scanner evidence. Missing or stale output is unavailable, not a clean scan."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "shared.Soji_Orphan_Notes",
       "pillar": "shared",
       "metric": "Soji_Orphan_Notes",
-      "decision": "merge",
-      "destination": "Note connectivity",
+      "decision": "retire",
+      "destination": "Historical metrics",
       "family": "Knowledge findings",
       "surface": "family_detail",
       "runtime_pillar": "arts",
-      "note": "Isolated-note scanner evidence. Note, article and concept populations remain separate; overlap is unknown."
+      "note": "Diagnostic detail with no action of its own."
     },
     {
       "id": "shared.Model/tier mix",
@@ -1096,11 +1097,11 @@
       "pillar": "shared",
       "metric": "Pillar scores / overall grades",
       "decision": "retire",
-      "destination": "Already-removed weighted score",
+      "destination": "Historical metrics",
       "family": "Historical metrics",
       "surface": "removed",
       "runtime_pillar": null,
-      "note": "Weighted pillar composite already removed. Keep it retired; preserve the separate non-averaging worst-tier/count rollup."
+      "note": "Diagnostic detail with no action of its own."
     }
   ]
 }

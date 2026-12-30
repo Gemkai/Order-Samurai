@@ -7,9 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-30
+
 ### Changed
 
+- The dashboard has a new design. The Overview shows one compact row per pillar with its status, main number and a one-sentence summary. Each pillar page has one header and small metric cards, and colour is kept for status, icons and names.
+- Each pillar has a new main number: Hardcoded Secrets Found (Sword), Scheduled job failures (Bow), Estimated cost (Brush) and Documentation gaps (Arts).
+- A metric's pop-up says what the number means and what to do about it, without commands to copy.
+- Metrics that didn't help decide what to do are retired. They move to a closed Historical metrics list at the bottom of each pillar page and no longer count toward a pillar's status. `metric_disposition.json` lists each one with the reason. No recorded data is deleted.
 - The dashboard's and API's npm packages are updated, including ajv 8, dotenv 18 and concurrently 10. Every change to the repository now also type-checks, builds and tests both.
+
+### Added
+
+- Keyboard shortcuts for moving between pages. Press `?` to see them.
+
+### Fixed
+
+- The dashboard said "Last 7 days" over numbers that cover 30 days. It now names the period the numbers cover.
+- The weekly audit no longer grades a metric whose source file is missing. A fresh install showed Attack Chains Open as "OK, 0" there.
 
 ## [2.8.1] - 2026-12-30
 

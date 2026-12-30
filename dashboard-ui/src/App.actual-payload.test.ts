@@ -11,6 +11,7 @@ const payload = JSON.parse(payloadSource) as WIDPayload
 
 it("renders the full dashboard from the shipped demo payload", async () => {
   const actualReact = await vi.importActual<typeof import("react")>("react")
+  vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} })
   let stateCall = 0
   vi.doMock("react", () => ({
     ...actualReact,

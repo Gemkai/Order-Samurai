@@ -46,10 +46,10 @@ describe("public demo labels", () => {
     expect(renderReflexPanel(false).toLowerCase()).toContain("live")
   })
 
-  it("uses the measured Craft Improvements metric for the Arts hero", () => {
+  it("leads Arts with a counted metric, not an estimate", () => {
     const arts = PILLARS.find((pillar) => pillar.key === "arts")
 
-    expect(arts?.headline).toBe("Craft_Improvements")
-    expect(arts?.headlineLabel).toBe("Craft Improvements")
+    expect(arts?.headline).toBe("Doc_Parity_Issues")
+    expect(arts?.headlineLabel).toBe("Documentation gaps")
   })
 })

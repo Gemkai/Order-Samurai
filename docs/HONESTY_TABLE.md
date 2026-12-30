@@ -1,6 +1,6 @@
 # Where the headline numbers come from
 
-Applies to version 2.8 and later. Each dashboard number carries one of these states:
+Applies to version 2.9 and later. Each dashboard number carries one of these states:
 
 - **Measured**: counted from logs or files on your machine.
 - **Estimate**: real counts multiplied by an assumed value per item. The dashboard marks it as an estimate.
@@ -10,11 +10,15 @@ Applies to version 2.8 and later. Each dashboard number carries one of these sta
 
 | Pillar | Metric | State | Source | What to know |
 |---|---|---|---|---|
-| Sword | Attack Chains Disrupted | Measured | `state/kill_chain_events.jsonl` | Counts chains with at least one block this week. Only chain 13 (prompt injection) is blocked today; chain 14 (output exfiltration) is logged, which doesn't count. So it can't go above 1. |
-| Bow | Est. Agent Time Saved | Estimate until calibrated | `state/MEDITATION_STATE.json` | Finished backlog items multiplied by minutes per kind of task. A kind counts as calibrated after 5 timed items, or once timing has run for 4 weeks ([policy](../config/calibration_policy.json)). |
-| Brush | Cost Savings | Always an estimate | Usage logs, priced at list prices | Change in cost per task against last week, times this week's tasks. A negative number means tasks got dearer. It is not your bill. |
-| Arts | Craft Improvements | Measured | `state/MEDITATION_STATE.json` | Count of skill promotions and finished quality items this week. |
-| Arts | Est. Human Time Saved | Always an estimate | `state/calibration_coefficients.json` | Uses assumed hours per item that nothing can check. |
+| Sword | Hardcoded Secrets Found | Measured | The secret scan of the files Order Samurai watches | Counts credentials in a known format. A match is a candidate, not a confirmed leak. |
+| Bow | Scheduled job failures | Measured | The latest mechanism audit | A snapshot of jobs whose last recorded run failed. With no scheduled job on record, Verifier Pass Rate takes its place. |
+| Brush | Estimated cost (partial coverage) | Always an estimate | Usage logs, priced at list prices | Usage without a known price is left out. It is not your bill. |
+| Arts | Documentation gaps | Measured | Code changes and their documents | Counts changes without a matching document. It doesn't judge whether a document is right. |
+
+Metrics that didn't help anyone decide what to do are retired. They sit under Historical metrics at the
+bottom of each pillar page and never count toward a pillar's status. Attack Chains Disrupted is one of them:
+only chain 13 (prompt injection) is blocked today, so it can't go above 1. Est. Agent Time Saved, Cost Savings,
+Craft Improvements and Est. Human Time Saved are retired too.
 
 Bow, Brush and Arts need Pro. The website demo runs on made-up data.
 

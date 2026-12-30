@@ -1,3 +1,4 @@
+import { tint } from "@/components/helper-values"
 import { useState, type MouseEvent, type CSSProperties } from "react"
 import { X, Zap, Swords, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react"
 import type { Reflex, NeedsAttention } from "@/types"
@@ -38,8 +39,8 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
   const navigationStyle: CSSProperties = {
     display: "inline-flex", alignItems: "center", justifyContent: "center",
     minWidth: 44, minHeight: 44, color: "var(--muted-foreground)",
-    background: "rgba(255,255,255,0.05)", border: "1px solid var(--card-border)",
-    borderRadius: 5, cursor: "pointer",
+    background: "var(--surface-2)", border: "1px solid var(--card-border)",
+    borderRadius: "var(--corner-s)", cursor: "pointer",
   }
   const t = REFLEX_TIER[r.tier] ?? REFLEX_TIER.INFO
 
@@ -67,7 +68,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
         return (
           <div key={items[behindIdx].id} style={{
             position: "absolute", inset: 0, transform: `translate(${d}px, ${d}px)`,
-            background: bt.bg, border: `1px solid ${bt.color}`, borderRadius: 12,
+            background: bt.bg, border: `1px solid ${bt.color}`, borderRadius: "var(--corner-l)",
             zIndex: 0,
           }} />
         )
@@ -77,31 +78,31 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           position: "relative", zIndex: 1, cursor: "pointer",
           background: t.bg,
           border: `1px solid ${t.color}`,
-          borderRadius: 12, padding: "10px 12px",
+          borderRadius: "var(--corner-l)", padding: "10px 12px",
           boxShadow: behind ? "0 4px 14px rgba(0,0,0,0.5)" : undefined,
           minHeight: 132, display: "flex", flexDirection: "column",
         }}>
         {/* flexWrap: chip overflow (tier+group+auto+stuck+approval+stack+status+dismiss)
             must wrap to a second line, not overflow the card (2026-07-19 layout sweep). */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5, flexWrap: "wrap", rowGap: 4 }}>
-          <span className="mono" style={{ fontSize: "var(--text-caption)", fontWeight: 700, color: t.color, border: `1px solid ${t.color}`, borderRadius: 4, padding: "1px 5px" }}>{r.tier}</span>
-          <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 0.5 }}>{group}</span>
+          <span className="mono" style={{ fontSize: "var(--text-caption)", fontWeight: 700, color: t.color, border: `1px solid ${t.color}`, borderRadius: "var(--corner-s)", padding: "1px 5px" }}>{r.tier}</span>
+          <span className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)" }}>{group}</span>
           {isAutoHandling && (
-            <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: t.color, background: `${t.color}22`, border: `1px solid ${t.color}66`, borderRadius: 4, padding: "1px 5px" }}
+            <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: t.color, background: tint(t.color, 13), border: `1px solid ${tint(t.color, 40)}`, borderRadius: "var(--corner-s)", padding: "1px 5px" }}
               className="mono">
               <Swords size={8} /> automatic repair
             </span>
           )}
           {isStuck && (
             <span title="A recorded repair attempt did not improve this metric. Review the repair history for details and next steps."
-              style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: "rgba(251,146,60,0.95)", background: "rgba(251,146,60,0.1)", border: "1px solid rgba(251,146,60,0.45)", borderRadius: 4, padding: "1px 5px" }}
+              style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: "var(--attention)", background: "var(--warn-bg)", border: "1px solid var(--warn-border)", borderRadius: "var(--corner-s)", padding: "1px 5px" }}
               className="mono">
               <AlertTriangle size={7} /> investigate
             </span>
           )}
           {r.stuck && (
             <span title="A previous repair attempt hit the loop-breaker. Human review is required."
-              style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: "rgba(148,163,184,0.9)", background: "rgba(148,163,184,0.08)", border: "1px solid rgba(148,163,184,0.3)", borderRadius: 4, padding: "1px 5px" }}
+              style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: "var(--muted-foreground)", background: "var(--surface-1)", border: "1px solid var(--line)", borderRadius: "var(--corner-s)", padding: "1px 5px" }}
               className="mono">
               ⏸ stuck
             </span>
@@ -110,7 +111,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
             <button
               onClick={(e) => { e.stopPropagation(); dojoProps!.cancelReflex(pendingApproval.cancelKey) }}
               title={`ReflexEngine is awaiting approval to run: ${pendingApproval.command}\nClick to cancel.`}
-              style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: "#facc15", background: "rgba(250,204,21,0.1)", border: "1px solid rgba(250,204,21,0.45)", borderRadius: 4, padding: "1px 5px", cursor: "pointer" }}
+              style={{ display: "flex", alignItems: "center", gap: 3, fontSize: "var(--text-caption)", color: "var(--warn)", background: "var(--warn-bg)", border: "1px solid var(--warn-border)", borderRadius: "var(--corner-s)", padding: "1px 5px", cursor: "pointer" }}
               className="mono">
               ⏳ approval pending — cancel?
             </button>
@@ -133,7 +134,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           </div>
           <span className="mono" style={{ marginLeft: "auto", fontSize: "var(--text-caption)", color: r.source === "metric" ? t.color : "var(--muted-foreground)" }}>{r.source === "metric" ? (isDemo ? "● sample" : "● live") : r.status}</span>
           <button onClick={(e) => { e.stopPropagation(); onDismiss(r.id) }} title="dismiss reflex"
-            style={{ display: "flex", alignItems: "center", gap: 3, background: "rgba(255,255,255,0.06)", border: "1px solid var(--card-border)", borderRadius: 5, cursor: "pointer", color: "var(--muted-foreground)", padding: "1px 5px", fontSize: "var(--text-caption)" }}
+            style={{ display: "flex", alignItems: "center", gap: 3, background: "var(--surface-2)", border: "1px solid var(--card-border)", borderRadius: "var(--corner-s)", cursor: "pointer", color: "var(--muted-foreground)", padding: "1px 5px", fontSize: "var(--text-caption)" }}
             className="mono"
             onMouseEnter={(e) => { e.currentTarget.style.color = t.color; e.currentTarget.style.borderColor = t.color }}
             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--muted-foreground)"; e.currentTarget.style.borderColor = "var(--card-border)" }}>
@@ -141,7 +142,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           </button>
         </div>
         <div style={{
-          fontSize: "0.75rem", color: "rgba(255,255,255,0.85)", lineHeight: 1.4,
+          fontSize: "var(--text-label)", color: "var(--text-strong)", lineHeight: 1.4,
           display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
         }}>{r.message}</div>
         {r.trigger && <div className="mono" style={{ fontSize: "var(--text-caption)", color: "var(--muted-foreground)", marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>trigger: {r.trigger}</div>}
@@ -151,7 +152,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
           <div className="mono"
             title="Advisory — the routed skill cannot change this metric. Review the diagnosis and choose an appropriate action."
             style={{ marginTop: "auto", fontSize: "var(--text-caption)", color: "var(--muted-foreground)",
-              background: "rgba(255,255,255,0.03)", border: "1px dashed var(--card-border)", borderRadius: 7,
+              background: "var(--surface-1)", border: "1px dashed var(--card-border)", borderRadius: "var(--corner-m)",
               padding: "4px 8px", textAlign: "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             advisory — no auto-fix
           </div>
@@ -168,14 +169,14 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
               marginTop: "auto",
               fontSize: "var(--text-caption)",
               color: isAutoHandling
-                ? `${t.color}77`
-                : execRunning ? "rgba(255,255,255,0.5)"
-                : execDone ? "#4ade80"
+                ? tint(t.color, 47)
+                : execRunning ? "var(--text-soft)"
+                : execDone ? "var(--good)"
                 : execError ? "var(--sword)"
                 : t.color,
-              background: isAutoHandling ? `${t.color}0a` : execRunning ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.3)",
-              border: `1px solid ${isAutoHandling ? `${t.color}2a` : execRunning ? "rgba(255,255,255,0.15)" : execDone ? "#4ade8055" : execError ? "var(--sword)" : t.color}`,
-              borderRadius: 7, padding: "4px 8px",
+              background: isAutoHandling ? tint(t.color, 4) : execRunning ? "var(--surface-1)" : "var(--well)",
+              border: `1px solid ${isAutoHandling ? tint(t.color, 16) : execRunning ? "var(--surface-2)" : execDone ? tint("var(--good)", 33) : execError ? "var(--sword)" : t.color}`,
+              borderRadius: "var(--corner-m)", padding: "4px 8px",
               cursor: isAutoHandling ? "default" : execRunning ? "not-allowed" : "pointer",
               width: "100%", textAlign: "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
             }}
@@ -194,9 +195,9 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
             onClick={(e) => e.stopPropagation()}
             style={{
               marginTop: 6,
-              background: "rgba(0,0,0,0.35)",
-              border: `1px solid ${t.color}22`,
-              borderRadius: 6,
+              background: "var(--well)",
+              border: `1px solid ${tint(t.color, 13)}`,
+              borderRadius: "var(--corner-s)",
               padding: "5px 8px",
               maxHeight: 80,
               overflowY: "auto",
@@ -215,9 +216,9 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
             onClick={(e) => e.stopPropagation()}
             style={{
               marginTop: 6,
-              background: "rgba(0,0,0,0.35)",
-              border: `1px solid ${t.color}22`,
-              borderRadius: 6,
+              background: "var(--well)",
+              border: `1px solid ${tint(t.color, 13)}`,
+              borderRadius: "var(--corner-s)",
               padding: "5px 8px",
               maxHeight: 280,
               overflowY: "auto",
@@ -253,18 +254,18 @@ export function ReflexPanel({ reflexes, dismissed, onDismiss, onSelect, dojoProp
     if (!g) { g = { key: gk, items: [] }; groups.push(g) }
     g.items.push(r)
   }
-  const accent = crit ? "#ef4444" : allClear ? "#4ade80" : "var(--bow)"
+  const accent = crit ? "var(--critical)" : allClear ? "var(--good)" : "var(--bow)"
 
   return (
-    <div className="glass" style={{ borderRadius: 14, padding: "18px 20px", marginBottom: 24 }}>
+    <div className="glass" style={{ borderRadius: "var(--corner-l)", padding: "18px 20px", marginBottom: 24 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: live.length ? 14 : 0, flexWrap: "wrap" }}>
         <Zap size={18} style={{ color: accent }} />
-        <h2 style={{ fontSize: "1.05rem", margin: 0, letterSpacing: 2, textTransform: "uppercase" }}>Needs attention</h2>
+        <h2 style={{ fontSize: "1.05rem", margin: 0 }}>Needs attention</h2>
         {/* SLO triage, folded in from the former NeedsAttention strip: count when breaching,
             explicit success state when clear. The per-metric chips are gone — each breaching
             metric is already a reflex card below. */}
         {na != null && (na.count === 0 ? (
-          <span className="mono" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--text-caption)", color: "#4ade80", background: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 6, padding: "2px 8px" }}>
+          <span className="mono" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--text-caption)", color: "var(--good)", background: "var(--good-bg)", border: "1px solid var(--good)", borderRadius: "var(--corner-s)", padding: "2px 8px" }}>
             <span aria-hidden style={{ fontWeight: 700 }}>✓</span> All targets met
           </span>
         ) : (

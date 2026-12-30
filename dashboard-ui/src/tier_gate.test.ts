@@ -14,7 +14,6 @@ const withTier = (tier?: "free" | "pro"): WIDPayload => ({ ...sample, license: t
 const render = (payload: WIDPayload, pk: PillarKey) =>
   renderToStaticMarkup(createElement(PillarPage, {
     payload, pk, onSelectMetric: () => {},
-    reflexProps: { dismissed: new Set<string>(), onDismiss: () => {}, onSelect: () => {} },
   }))
 
 describe("Free is the whole Security pillar, Pro is all four", () => {
@@ -45,7 +44,7 @@ describe("Free is the whole Security pillar, Pro is all four", () => {
     expect(isReflexUnlocked(free, "metric:bow:Error_Rate")).toBe(false)
     expect(isReflexUnlocked(free, "metric:sword:Open_CVEs")).toBe(true)
     expect(isReflexUnlocked(free, "kill_chain:13")).toBe(true)
-    const na = { count: 2, items: [{ metric: "Open_CVEs", pillar: "sword" }, { metric: "Error_Rate", pillar: "bow" }] }
+    const na = { count: 2, items: [{ metric: "Open_CVEs", pillar: "sword" }, { metric: "Governance_Pass_Rate", pillar: "bow" }] }
     const payload = { ...free, needs_attention: na } as unknown as WIDPayload
     expect(visibleAttention(payload)?.count).toBe(1)
     expect(visibleAttention({ ...payload, license: { tier: "pro" } })?.count).toBe(2)

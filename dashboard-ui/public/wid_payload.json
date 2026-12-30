@@ -1,6 +1,6 @@
 {
   "schema_version": "agentica.1",
-  "timestamp": "2026-09-28T12:00:00Z",
+  "timestamp": "2026-12-24T12:00:00Z",
   "platforms": [
     "claude",
     "codex"
@@ -16,48 +16,42 @@
   },
   "category_scores": {
     "bow": {
-      "graded_count": 7,
-      "total_gradeable": 9,
-      "coverage_pct": 77.8,
+      "graded_count": 8,
+      "total_gradeable": 11,
+      "coverage_pct": 72.7,
       "flags": [
         {
           "name": "Governance_Pass_Rate",
-          "val": "87.6",
+          "val": "74",
           "grade": "D",
           "flagged": true
         }
       ],
       "rollup": {
         "worst": "HIGH",
-        "passing": 6,
-        "graded": 7
+        "passing": 7,
+        "graded": 8
       }
     },
     "sword": {
-      "graded_count": 5,
-      "total_gradeable": 7,
-      "coverage_pct": 71.4,
+      "graded_count": 7,
+      "total_gradeable": 8,
+      "coverage_pct": 87.5,
       "flags": [],
       "rollup": {
         "worst": "PASS",
-        "passing": 5,
-        "graded": 5
+        "passing": 7,
+        "graded": 7
       }
     },
     "brush": {
-      "graded_count": 7,
-      "total_gradeable": 9,
-      "coverage_pct": 77.8,
+      "graded_count": 6,
+      "total_gradeable": 7,
+      "coverage_pct": 85.7,
       "flags": [
         {
           "name": "Local_Routing_Share",
-          "val": "31",
-          "grade": "D",
-          "flagged": true
-        },
-        {
-          "name": "Subagent_Efficiency_Index",
-          "val": "72",
+          "val": "14",
           "grade": "D",
           "flagged": true
         }
@@ -65,72 +59,66 @@
       "rollup": {
         "worst": "HIGH",
         "passing": 5,
-        "graded": 7
+        "graded": 6
       }
     },
     "arts": {
-      "graded_count": 6,
-      "total_gradeable": 8,
-      "coverage_pct": 75,
+      "graded_count": 10,
+      "total_gradeable": 19,
+      "coverage_pct": 52.6,
       "flags": [
         {
           "name": "Doc_Parity_Issues",
-          "val": "4",
+          "val": "30",
           "grade": "F",
           "flagged": true
         }
       ],
       "rollup": {
         "worst": "CRITICAL",
-        "passing": 5,
-        "graded": 6
+        "passing": 8,
+        "graded": 10
       }
     }
   },
   "category_scores_lifetime": {
     "bow": {
-      "graded_count": 7,
-      "total_gradeable": 9,
-      "coverage_pct": 77.8,
+      "graded_count": 8,
+      "total_gradeable": 11,
+      "coverage_pct": 72.7,
       "flags": [
         {
           "name": "Governance_Pass_Rate",
-          "val": "87.6",
+          "val": "74",
           "grade": "D",
           "flagged": true
         }
       ],
       "rollup": {
         "worst": "HIGH",
-        "passing": 6,
-        "graded": 7
+        "passing": 7,
+        "graded": 8
       }
     },
     "sword": {
-      "graded_count": 5,
-      "total_gradeable": 7,
-      "coverage_pct": 71.4,
+      "graded_count": 7,
+      "total_gradeable": 8,
+      "coverage_pct": 87.5,
       "flags": [],
       "rollup": {
         "worst": "PASS",
-        "passing": 5,
-        "graded": 5
+        "passing": 7,
+        "graded": 7
       }
     },
     "brush": {
-      "graded_count": 7,
-      "total_gradeable": 9,
-      "coverage_pct": 77.8,
+      "graded_count": 6,
+      "total_gradeable": 7,
+      "coverage_pct": 85.7,
       "flags": [
         {
           "name": "Local_Routing_Share",
-          "val": "31",
-          "grade": "D",
-          "flagged": true
-        },
-        {
-          "name": "Subagent_Efficiency_Index",
-          "val": "72",
+          "val": "14",
           "grade": "D",
           "flagged": true
         }
@@ -138,203 +126,238 @@
       "rollup": {
         "worst": "HIGH",
         "passing": 5,
-        "graded": 7
+        "graded": 6
       }
     },
     "arts": {
-      "graded_count": 6,
-      "total_gradeable": 8,
-      "coverage_pct": 75,
+      "graded_count": 10,
+      "total_gradeable": 19,
+      "coverage_pct": 52.6,
       "flags": [
         {
           "name": "Doc_Parity_Issues",
-          "val": "4",
+          "val": "30",
           "grade": "F",
           "flagged": true
         }
       ],
       "rollup": {
         "worst": "CRITICAL",
-        "passing": 5,
-        "graded": 6
+        "passing": 8,
+        "graded": 10
       }
     }
   },
   "summaries": {
-    "bow": "This synthetic example tracked 18.6 estimated agent hours saved across 182 work sessions, including 166 successful sessions and 2,417 complexity-weighted tasks. It used 14,208 tool calls; the error rate was 2.1%. Governance pass rate is at 87.6%, below the sample 90% warning threshold.",
-    "sword": "This synthetic example intercepted 6 distinct threat vectors. It reports 0 exposed secrets, 2 boundary violations, 1 rule violation, and 0 open CVEs. These are sample outcomes, not evidence of customer protection.",
-    "brush": "This synthetic example estimates $312.40 saved relative to a sample baseline. The agent spent $47.82 in total, about $0.29 per successful session, using 3.7M tokens. Tokens per completed task is 22,168.7, based on 166 successful sessions. Local routing share is at 31% and subagent efficiency at 72, both below the sample warning targets.",
-    "arts": "This synthetic example logged 7 craft improvements. It estimates 12.4 human hours saved separately; the headline shows craft improvements, not hours. There are 4 documentation issues. Doc parity issues are now at 4, requiring human review. The sample vault holds 184 articles at a health score of 88/100."
+    "bow": "This pillar tracked 18.6 hours of agent execution time saved by automated task runs. The agent completed work scoring 2,417 complexity-weighted points across 182 work sessions, passing verification 74% of the time with a 1.4% error rate. It reached for its tools 14,208 times. Most sessions took about 6.4 back-and-forth turns. The thing to watch most is governance pass rate, now at 74. Since the last check, tool calls went up by 457; complexity weighted throughput went up by 151.8. To raise this score, run /runtime-refactor-hardening to fix governance pass rate.",
+    "sword": "This pillar tracked 1 distinct threat vector intercepted and disrupted (with 0 pending proposals). Right now, there are 0 open CVEs in the dependency tree and 0 leaked passwords or keys. The agent stepped out of bounds 1 times, and averaged 0.0 house-rule violations per session (1 total). Since the last check, deprecated deps went down by 1; vulnerability mttr went up by 0.1. Nothing needs fixing right now — keep it steady to hold the score.",
+    "brush": "This pillar tracked $312.40 saved from cost-per-task improvement vs last week at this week's task volume (with a code-tidiness grade of 87.2). The agent spent $47.82 in total, about $0.29 per task, using 3.7M tokens. It left 1 hard-coded paths and 1 messy-folder issues to clean up. The thing to watch most is local routing share, now at 14. Since the last check, token spend went down by 80000; token execution density went down by 77.8. To raise this score, run /model-selector to fix local routing share.",
+    "arts": "This pillar logged 7 craft improvements this week (skill promotions plus completed arts deliverables). The agent's writing carried 1.4 bits of filler per 1,000 words. The user showed frustration about 0.0 times per session (3 total) and asked for redos about 0.0 times per session (2 total). The cleanup pass last ran 0.4 days ago and 30 docs are out of date. The knowledge vault holds 184 curated articles at a health score of 88/100. The thing to watch most is doc parity issues, now at 30. Since the last check, doc parity issues went up by 4; wiki health score went up by 2.6. To raise this score, run /wiki to fix doc parity issues."
   },
-  "tier_mix": {},
+  "tier_mix": {
+    "bow": {
+      "backing": "",
+      "slices": ""
+    },
+    "sword": {
+      "backing": "",
+      "slices": ""
+    },
+    "brush": {
+      "backing": "token share",
+      "slices": "PREMIUM:46% STANDARD:33% FAST:14% LOCAL:7%"
+    },
+    "arts": {
+      "backing": "",
+      "slices": ""
+    }
+  },
   "pillars": {
     "bow": {
       "Activity": {
         "Error_Rate": {
-          "val": "2.1",
-          "delta": "0",
-          "trend": "neutral",
+          "val": "1.4",
+          "delta": "-0.1",
+          "trend": "down",
           "history": [
-            2.1
+            1.5,
+            1.4
           ],
           "is_percent": true,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
+          "mitigation_mechanism": {
+            "script": "error_triage.py",
+            "args": [
+              "--json"
+            ],
+            "read_only": true,
+            "timeout_s": 120
+          },
           "mitigation_skill": "investigate",
           "mitigation_command": "/investigate",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 5,
-            "fail": 10,
-            "weight": 1,
+            "warn": 2.0,
+            "fail": 5.0,
+            "weight": 3.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         },
         "Latency_P50": {
           "val": "2.2",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+0.1",
+          "trend": "up",
           "history": [
+            2.1,
             2.2
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true,
-          "mitigation_skill": "investigate",
-          "mitigation_command": "/investigate"
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true
         },
         "Latency_P95": {
           "val": "4.4",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "-0.4",
+          "trend": "down",
           "history": [
+            4.8,
             4.4
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "investigate",
           "mitigation_command": "/investigate",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 10,
-            "fail": 20,
-            "weight": 1,
+            "warn": 25200.97,
+            "fail": 26823.9,
+            "weight": 1.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         },
         "Complexity_Weighted_Throughput": {
           "val": "2417",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+151.8",
+          "trend": "up",
           "history": [
+            2265.2,
             2417
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "insights",
-          "mitigation_command": "/insights"
+          "mitigation_command": "/insights",
+          "mitigation_kind": "advisory"
         },
         "Tool_Calls": {
           "val": "14208",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+457",
+          "trend": "up",
           "history": [
+            13751,
             14208
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "tool-diversity-audit",
-          "mitigation_command": "/tool-diversity-audit"
+          "mitigation_command": "/tool-diversity-audit",
+          "mitigation_kind": "advisory"
         },
         "Fallback_Recovery_Rate": {
           "val": "96.2",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+3.2",
+          "trend": "up",
           "history": [
+            93.0,
             96.2
           ],
           "is_percent": true,
           "is_count": false,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true,
-          "mitigation_skill": "model-selector",
-          "mitigation_command": "/model-selector",
-          "rule": {
-            "dir": "higher",
-            "warn": 90,
-            "fail": 75,
-            "weight": 1,
-            "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true
         },
         "Session_Count": {
           "val": "182",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+10",
+          "trend": "up",
           "history": [
+            172,
             182
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
         "Avg_Session_Turns": {
           "val": "6.4",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "-0.6",
+          "trend": "down",
           "history": [
+            7.0,
             6.4
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "insights",
-          "mitigation_command": "/insights"
+          "mitigation_command": "/insights",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
+          "rule": {
+            "dir": "lower",
+            "warn": 8.0,
+            "fail": 15.0,
+            "weight": 1.0,
+            "per": null
+          }
         },
         "Estimated_Agent_Time_Saved": {
           "val": "18.6",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+0.7",
+          "trend": "up",
           "history": [
+            17.9,
             18.6
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
         "MCP_Smoke_Fails": {
@@ -342,25 +365,27 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
+            0,
             0
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "mcp-setup",
           "mitigation_command": "/mcp-setup",
+          "mitigation_kind": "auto_fix",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 1,
-            "fail": 3,
-            "weight": 1,
+            "warn": 1.0,
+            "fail": 3.0,
+            "weight": 1.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         }
       },
       "Autonomic": {
@@ -369,107 +394,176 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
+            4,
             4
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
         "Agent_Autonomy_Ratio": {
           "val": "78",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+4.7",
+          "trend": "up",
           "history": [
+            73.3,
             78
           ],
           "is_percent": true,
           "is_count": false,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true,
-          "mitigation_skill": "sensei-cycle",
-          "mitigation_command": "/sensei-cycle",
-          "rule": {
-            "dir": "higher",
-            "warn": 50,
-            "fail": 25,
-            "weight": 1,
-            "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true
         },
         "Agent_Process_Count": {
           "val": "6",
           "delta": "0",
           "trend": "neutral",
           "history": [
+            6,
             6
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "self-heal",
-          "mitigation_command": "/self-heal"
+          "mitigation_command": "/self-heal",
+          "mitigation_kind": "mis_route"
         },
         "Mechanism_Orphans": {
           "val": "0",
           "delta": "0",
           "trend": "neutral",
           "history": [
+            0,
             0
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "audit-mechanisms",
           "mitigation_command": "/audit-mechanisms",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 1,
-            "fail": 3,
-            "weight": 1,
+            "warn": 1.0,
+            "fail": 3.0,
+            "weight": 1.0,
             "per": null
-          },
+          }
+        },
+        "Scheduled_Job_Failures": {
+          "val": "1",
+          "delta": "-1",
+          "trend": "down",
+          "history": [
+            4,
+            3,
+            3,
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "is_percent": false,
+          "is_count": true,
+          "is_simulated": false,
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "audit-mechanisms",
+          "mitigation_command": "/audit-mechanisms",
+          "mitigation_kind": "advisory",
+          "status": "OK",
           "is_graded": true,
-          "status": "OK"
+          "rule": {
+            "dir": "lower",
+            "warn": 1.0,
+            "fail": 3.0,
+            "weight": 1.0,
+            "per": null
+          }
+        },
+        "Stale_Branch_Count": {
+          "val": "12",
+          "delta": "-2",
+          "trend": "down",
+          "history": [
+            31,
+            28,
+            24,
+            22,
+            18,
+            16,
+            14,
+            12
+          ],
+          "is_percent": false,
+          "is_count": true,
+          "is_simulated": false,
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "git-hygiene",
+          "mitigation_command": "/git-hygiene",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
+          "rule": {
+            "dir": "lower",
+            "warn": 20.0,
+            "fail": 60.0,
+            "weight": 1.0,
+            "per": null
+          }
         }
       },
       "Governance": {
         "Governance_Pass_Rate": {
-          "val": "87.6",
-          "delta": "0",
-          "trend": "neutral",
+          "val": "74",
+          "delta": "+1",
+          "trend": "up",
           "history": [
-            87.6
+            62,
+            64,
+            66,
+            69,
+            70,
+            71,
+            73,
+            74
           ],
           "is_percent": true,
           "is_count": false,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "runtime-refactor-hardening",
           "mitigation_command": "/runtime-refactor-hardening",
+          "mitigation_kind": "auto_fix",
+          "status": "WARN",
+          "is_graded": true,
           "rule": {
             "dir": "higher",
-            "warn": 90,
-            "fail": 70,
-            "weight": 1,
+            "warn": 85.0,
+            "fail": 70.0,
+            "weight": 2.0,
             "per": null
           },
-          "is_graded": true,
-          "status": "WARN",
           "flagged": true
         },
         "Verifier_Failures": {
@@ -477,32 +571,32 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
+            3,
             3
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "failure_platforms": [
             "claude"
-          ],
-          "mitigation_command": "python -m archive.doctor claude",
-          "mitigation_skill": "doctor"
+          ]
         },
         "Config_Drift_Rate": {
           "val": "0",
           "delta": "0",
           "trend": "neutral",
           "history": [
+            0,
             0
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         }
       },
@@ -518,10 +612,11 @@
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
           "mitigation_skill": "audit-mechanisms",
           "mitigation_command": "/audit-mechanisms",
-          "calibrated": true
+          "mitigation_kind": "advisory"
         }
       }
     },
@@ -532,25 +627,35 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
-            1
+            0.0058,
+            0.005494505494505495
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
+          "mitigation_mechanism": {
+            "script": "policy_enforcement_audit.py",
+            "args": [
+              "--json"
+            ],
+            "read_only": true,
+            "timeout_s": 120
+          },
           "mitigation_skill": "policy-enforcement-audit",
           "mitigation_command": "/policy-enforcement-audit",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 3,
-            "fail": 6,
-            "weight": 1,
-            "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+            "warn": 1.0,
+            "fail": 5.0,
+            "weight": 2.0,
+            "per": "session"
+          }
         },
         "Rule_Violations_Lifetime": {
           "val": "1",
@@ -563,7 +668,7 @@
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
         "Governance_Review_Findings": {
@@ -571,41 +676,68 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
+            2,
             2
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "governance-review",
+          "mitigation_command": "/governance-review",
+          "mitigation_kind": "auto_fix",
+          "status": "OK",
+          "is_graded": true,
+          "rule": {
+            "dir": "lower",
+            "warn": 3.0,
+            "fail": 8.0,
+            "weight": 2.0,
+            "per": null
+          }
         },
         "Kill_Chains_Disrupted": {
-          "val": "6",
+          "val": "1",
           "delta": "0",
           "trend": "neutral",
           "history": [
-            6
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
         "Kill_Chains_Detected": {
-          "val": "6",
+          "val": "2",
           "delta": "0",
           "trend": "neutral",
           "history": [
-            6
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
         "Pending_Chain_Proposals": {
@@ -613,121 +745,168 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
+            0,
             0
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
-        "Kill_Chain_Candidates": {
-          "val": "6",
+        "Kill_Chains_Open": {
+          "val": "1",
           "delta": "0",
           "trend": "neutral",
           "history": [
-            6
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "guard",
+          "mitigation_command": "/guard",
+          "mitigation_kind": "mis_route",
+          "status": "OK",
+          "is_graded": true,
+          "rule": {
+            "dir": "lower",
+            "warn": 1.0,
+            "fail": 3.0,
+            "weight": 2.0,
+            "per": null
+          }
         }
       },
       "Vulnerability": {
         "Vulnerability_MTTR": {
           "val": "1.8",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+0.1",
+          "trend": "up",
           "history": [
+            1.7,
             1.8
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true,
-          "mitigation_skill": "pip-safe-upgrade",
-          "mitigation_command": "/pip-safe-upgrade",
-          "rule": {
-            "dir": "lower",
-            "warn": 3,
-            "fail": 7,
-            "weight": 1,
-            "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true
         },
         "Open_CVEs": {
           "val": "0",
           "delta": "0",
           "trend": "neutral",
           "history": [
+            4,
+            4,
+            3,
+            3,
+            2,
+            1,
+            0,
             0
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "pip-safe-upgrade",
+          "mitigation_command": "/pip-safe-upgrade",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
+          "rule": {
+            "dir": "lower",
+            "warn": 1.0,
+            "fail": 5.0,
+            "weight": 2.0,
+            "per": null
+          }
         }
       },
       "Code Security": {
         "Boundary_Violations": {
-          "val": "2",
+          "val": "1",
           "delta": "0",
           "trend": "neutral",
           "history": [
-            2
+            1,
+            1
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "guard",
           "mitigation_command": "/guard",
+          "mitigation_kind": "mis_route",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 3,
-            "fail": 6,
-            "weight": 1,
+            "warn": 1.0,
+            "fail": 3.0,
+            "weight": 3.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         },
         "Secrets_Detected": {
           "val": "0",
           "delta": "0",
           "trend": "neutral",
           "history": [
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0,
             0
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "security-audit",
           "mitigation_command": "/security-audit",
+          "mitigation_kind": "auto_fix",
+          "mitigation_mechanism": {
+            "script": "secret_scrub.py",
+            "args": [
+              "--json"
+            ],
+            "read_only": true,
+            "timeout_s": 120
+          },
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 0.5,
-            "fail": 1,
-            "weight": 1,
+            "warn": 0.0,
+            "fail": 1.0,
+            "weight": 3.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         }
       },
       "Audit Trail": {
@@ -736,43 +915,75 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             0
           ],
           "is_percent": false,
-          "is_count": true,
+          "is_count": false,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "canary-fault-diagnosis",
-          "mitigation_command": "/canary-fault-diagnosis"
+          "mitigation_command": "/canary-fault-diagnosis",
+          "mitigation_kind": "advisory",
+          "mitigation_mechanism": {
+            "script": "canary_fault_detect.py",
+            "args": [],
+            "read_only": true,
+            "timeout_s": 120
+          }
         }
       },
       "Supply Chain": {
         "Deprecated_Deps": {
-          "val": "0",
-          "delta": "0",
-          "trend": "neutral",
+          "val": "4",
+          "delta": "-1",
+          "trend": "down",
           "history": [
-            0
+            14,
+            13,
+            11,
+            9,
+            8,
+            6,
+            5,
+            4
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "pip-safe-upgrade",
           "mitigation_command": "/pip-safe-upgrade",
+          "mitigation_kind": "advisory",
+          "mitigation_mechanism": {
+            "script": "pip_safe_upgrade.py",
+            "args": [
+              "--tiers",
+              "cve,security",
+              "--json"
+            ],
+            "read_only": true,
+            "timeout_s": 180
+          },
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 1,
-            "fail": 3,
-            "weight": 1,
+            "warn": 10.0,
+            "fail": 30.0,
+            "weight": 1.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         }
       },
       "Coverage": {
@@ -787,10 +998,11 @@
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
           "mitigation_skill": "audit-mechanisms",
           "mitigation_command": "/audit-mechanisms",
-          "calibrated": true
+          "mitigation_kind": "advisory"
         }
       }
     },
@@ -798,262 +1010,321 @@
       "Token Efficiency": {
         "Total_Cost": {
           "val": "47.82",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+1.12",
+          "trend": "up",
           "history": [
+            61.4,
+            58.2,
+            55.9,
+            52.3,
+            50.1,
+            48.8,
+            46.7,
             47.82
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "cost-breakdown-audit",
-          "mitigation_command": "/cost-breakdown-audit"
+          "mitigation_command": "/cost-breakdown-audit",
+          "mitigation_kind": "advisory"
         },
         "Token_Spend": {
-          "val": "3680000",
-          "delta": "0",
-          "trend": "neutral",
+          "val": "3.68e+06",
+          "delta": "-80000",
+          "trend": "down",
           "history": [
+            3760000,
             3680000
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
-          "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "token-optimizer",
-          "mitigation_command": "/token-optimizer"
+          "mitigation_command": "/token-optimizer",
+          "mitigation_kind": "advisory"
         },
         "Cost_Per_Task": {
           "val": "0.2881",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+0.01",
+          "trend": "up",
           "history": [
+            0.2759,
             0.2881
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "cost-breakdown-audit",
-          "mitigation_command": "/cost-breakdown-audit"
+          "mitigation_command": "/cost-breakdown-audit",
+          "mitigation_kind": "advisory"
         },
         "Token_Execution_Density": {
           "val": "22168.7",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "-77.8",
+          "trend": "down",
           "history": [
+            22246.5,
             22168.7
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "token-optimizer",
           "mitigation_command": "/token-optimizer",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 30000,
-            "fail": 40000,
-            "weight": 1,
+            "warn": 287107.72,
+            "fail": 501477.92,
+            "weight": 1.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         },
         "Local_Routing_Share": {
-          "val": "31",
-          "delta": "0",
-          "trend": "neutral",
+          "val": "14",
+          "delta": "-3",
+          "trend": "down",
           "history": [
-            31
+            17,
+            14
           ],
           "is_percent": true,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "model-selector",
           "mitigation_command": "/model-selector",
+          "mitigation_kind": "mis_route",
+          "status": "WARN",
+          "is_graded": true,
           "rule": {
             "dir": "higher",
-            "warn": 40,
-            "fail": 20,
-            "weight": 1,
+            "warn": 25.8,
+            "fail": 10.0,
+            "weight": 2.0,
             "per": null
           },
-          "is_graded": true,
-          "status": "WARN",
           "flagged": true
         },
         "Estimated_Cost_Savings": {
           "val": "312.4",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+9.5",
+          "trend": "up",
           "history": [
+            302.9,
             312.4
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         }
       },
       "Code Health": {
         "Revision_Ratio": {
           "val": "12.4",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "-0.1",
+          "trend": "down",
           "history": [
+            12.5,
             12.4
           ],
           "is_percent": true,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "simplify",
+          "mitigation_command": "/simplify",
+          "mitigation_kind": "advisory"
         },
         "Hardcoded_Path_Incidents": {
-          "val": "2",
-          "delta": "0",
-          "trend": "neutral",
-          "history": [
-            2
-          ],
-          "is_percent": false,
-          "is_count": true,
-          "is_simulated": false,
-          "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true,
-          "mitigation_skill": "arch-hygiene",
-          "mitigation_command": "/arch-hygiene",
-          "rule": {
-            "dir": "lower",
-            "warn": 3,
-            "fail": 6,
-            "weight": 1,
-            "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
-        },
-        "Root_Hygiene_Issues": {
           "val": "1",
           "delta": "0",
           "trend": "neutral",
           "history": [
+            1,
             1
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
-          "mitigation_skill": "arch-hygiene",
-          "mitigation_command": "/arch-hygiene",
+          "mitigation_skill": "doctor",
+          "mitigation_command": "/doctor",
+          "mitigation_kind": "auto_fix",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 2,
-            "fail": 5,
-            "weight": 1,
+            "warn": 1.0,
+            "fail": 5.0,
+            "weight": 1.0,
             "per": null
-          },
+          }
+        },
+        "Root_Hygiene_Issues": {
+          "val": "1",
+          "delta": "0",
+          "trend": "neutral",
+          "history": [
+            1,
+            1
+          ],
+          "is_percent": false,
+          "is_count": true,
+          "is_simulated": false,
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "doctor",
+          "mitigation_command": "/doctor",
+          "mitigation_kind": "auto_fix",
+          "status": "OK",
           "is_graded": true,
-          "status": "OK"
+          "rule": {
+            "dir": "lower",
+            "warn": 1.0,
+            "fail": 4.0,
+            "weight": 1.0,
+            "per": null
+          }
+        },
+        "Unbounded_Wait_Count": {
+          "val": "1",
+          "delta": "0",
+          "trend": "neutral",
+          "history": [
+            5,
+            5,
+            4,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "is_percent": false,
+          "is_count": true,
+          "is_simulated": false,
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "timeout-audit",
+          "mitigation_command": "/timeout-audit",
+          "mitigation_kind": "advisory"
         }
       },
       "Orchestration": {
         "Subagent_Efficiency_Index": {
           "val": "72",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+0.4",
+          "trend": "up",
           "history": [
+            71.6,
             72
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
+          "mitigation_mechanism": {
+            "script": "subagent_audit.py",
+            "args": [],
+            "read_only": true,
+            "timeout_s": 120
+          },
           "mitigation_skill": "subagent-audit",
           "mitigation_command": "/subagent-audit",
-          "rule": {
-            "dir": "higher",
-            "warn": 80,
-            "fail": 60,
-            "weight": 1,
-            "per": null
-          },
-          "is_graded": true,
-          "status": "WARN",
-          "flagged": true
+          "mitigation_kind": "advisory"
         },
         "Chain_Depth_Avg": {
           "val": "2.4",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "-0.2",
+          "trend": "down",
           "history": [
+            2.6,
             2.4
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
+          "mitigation_mechanism": {
+            "script": "chain_depth_audit.py",
+            "args": [
+              "--json"
+            ],
+            "read_only": true,
+            "timeout_s": 120
+          },
           "mitigation_skill": "subagent-audit",
           "mitigation_command": "/subagent-audit",
+          "mitigation_kind": "auto_fix",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 4,
-            "fail": 8,
-            "weight": 1,
+            "warn": 5.0,
+            "fail": 10.0,
+            "weight": 1.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         }
       },
       "Architecture": {
         "Architecture_Scorecard_Grade": {
           "val": "87.2",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+0.4",
+          "trend": "up",
           "history": [
+            86.8,
             87.2
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "runtime-refactor-hardening",
           "mitigation_command": "/runtime-refactor-hardening",
+          "mitigation_kind": "auto_fix",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "higher",
-            "warn": 80,
-            "fail": 60,
-            "weight": 1,
+            "warn": 85.0,
+            "fail": 70.0,
+            "weight": 3.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         }
       },
       "Coverage": {
@@ -1068,9 +1339,54 @@
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
           "mitigation_skill": "audit-mechanisms",
           "mitigation_command": "/audit-mechanisms",
+          "mitigation_kind": "advisory"
+        }
+      },
+      "Knowledge Retrieval": {
+        "Retrieval_Latency_P95_ms": {
+          "val": "640",
+          "delta": "-20",
+          "trend": "down",
+          "history": [
+            910,
+            880,
+            820,
+            790,
+            720,
+            700,
+            660,
+            640
+          ],
+          "is_percent": false,
+          "is_count": false,
+          "is_simulated": false,
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true
+        },
+        "Retrieval_Search_Failures": {
+          "val": "0",
+          "delta": "-1",
+          "trend": "down",
+          "history": [
+            6,
+            4,
+            5,
+            3,
+            2,
+            1,
+            1,
+            0
+          ],
+          "is_percent": false,
+          "is_count": true,
+          "is_simulated": false,
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         }
       }
@@ -1079,28 +1395,38 @@
       "Output Quality": {
         "Slop_Density": {
           "val": "1.4",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "-0.2",
+          "trend": "down",
           "history": [
+            1.6,
             1.4
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
+          "mitigation_mechanism": {
+            "script": "slop_strip.py",
+            "args": [
+              "--json"
+            ],
+            "read_only": true,
+            "timeout_s": 120
+          },
           "mitigation_skill": "humanizer",
           "mitigation_command": "/humanizer",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 3,
-            "fail": 6,
-            "weight": 1,
+            "warn": 9.84,
+            "fail": 18.02,
+            "weight": 3.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         }
       },
       "Interaction": {
@@ -1109,25 +1435,27 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
-            3
+            0.0175,
+            0.016483516483516484
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "insights",
           "mitigation_command": "/insights",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 5,
-            "fail": 10,
-            "weight": 1,
-            "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+            "warn": 0.5,
+            "fail": 2.0,
+            "weight": 2.0,
+            "per": "session"
+          }
         },
         "Frustration_Signals_Lifetime": {
           "val": "3",
@@ -1140,7 +1468,7 @@
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
         "Rework_Loops": {
@@ -1148,25 +1476,27 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
-            2
+            0.0112,
+            0.01098901098901099
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "insights",
           "mitigation_command": "/insights",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 4,
-            "fail": 8,
-            "weight": 1,
-            "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+            "warn": 1.0,
+            "fail": 3.0,
+            "weight": 2.0,
+            "per": "session"
+          }
         },
         "Rework_Loops_Lifetime": {
           "val": "2",
@@ -1179,78 +1509,87 @@
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         }
       },
       "Process": {
         "Simplify_Runs": {
           "val": "11",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+1",
+          "trend": "up",
           "history": [
+            10,
             11
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true,
-          "mitigation_skill": "simplify",
-          "mitigation_command": "/simplify"
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true
         },
         "Simplify_Age": {
           "val": "0.4",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "-0.01",
+          "trend": "down",
           "history": [
+            0.4127,
             0.4
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "simplify",
           "mitigation_command": "/simplify",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 3,
-            "fail": 7,
-            "weight": 1,
+            "warn": 7.0,
+            "fail": 21.0,
+            "weight": 1.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
+          }
         }
       },
       "Docs": {
         "Doc_Parity_Issues": {
-          "val": "4",
-          "delta": "0",
-          "trend": "neutral",
+          "val": "30",
+          "delta": "+4",
+          "trend": "up",
           "history": [
-            4
+            12,
+            14,
+            15,
+            18,
+            21,
+            23,
+            26,
+            30
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "mitigation_skill": "wiki",
           "mitigation_command": "/wiki",
+          "mitigation_kind": "advisory",
+          "status": "FAIL",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 1,
-            "fail": 3,
-            "weight": 1,
+            "warn": 5.0,
+            "fail": 25.0,
+            "weight": 2.0,
             "per": null
           },
-          "is_graded": true,
-          "status": "needs:human",
           "flagged": true
         }
       },
@@ -1260,13 +1599,14 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
+            7,
             7
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
           "detail": "Vibe 6 · Doc-parity 4d · 0 promos · 6 arts items"
         },
@@ -1275,99 +1615,210 @@
           "delta": "0",
           "trend": "neutral",
           "history": [
+            0,
             0
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true,
+          "mitigation_mechanism": {
+            "script": "skill_conflict_audit.py",
+            "args": [
+              "--json"
+            ],
+            "read_only": true,
+            "timeout_s": 120
+          },
           "mitigation_skill": "skill-consolidator",
           "mitigation_command": "/skill-consolidator",
+          "mitigation_kind": "auto_fix",
+          "status": "OK",
+          "is_graded": true,
           "rule": {
             "dir": "lower",
-            "warn": 1,
-            "fail": 3,
-            "weight": 1,
+            "warn": 1.0,
+            "fail": 5.0,
+            "weight": 1.0,
             "per": null
-          },
-          "is_graded": true,
-          "status": "OK"
-        },
-        "Human_Hours_Saved": {
-          "val": "12.4",
-          "delta": "0",
-          "trend": "neutral",
-          "history": [
-            12.4
-          ],
-          "is_percent": false,
-          "is_count": false,
-          "is_simulated": false,
-          "tier": "AUTO",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true,
-          "mitigation_skill": "humanizer",
-          "mitigation_command": "/humanizer"
+          }
         }
       },
       "Knowledge": {
         "Wiki_Health_Score": {
           "val": "88",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "+2.6",
+          "trend": "up",
           "history": [
+            85.4,
             88
           ],
           "is_percent": false,
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "wiki",
+          "mitigation_command": "/wiki",
+          "mitigation_kind": "auto_fix"
         },
         "Wiki_Article_Count": {
           "val": "184",
-          "delta": "0",
-          "trend": "neutral",
+          "delta": "-2",
+          "trend": "down",
           "history": [
+            186,
             184
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
           "calibrated": true
         },
         "Raw_Pending": {
-          "val": "6",
-          "delta": "0",
-          "trend": "neutral",
+          "val": "4",
+          "delta": "-1",
+          "trend": "down",
           "history": [
-            6
+            13,
+            12,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
-          "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "wiki",
+          "mitigation_command": "/wiki",
+          "mitigation_kind": "auto_fix",
+          "mitigation_mechanism": {
+            "script": "wiki_compile.py",
+            "args": [],
+            "read_only": true,
+            "timeout_s": 120
+          },
+          "status": "OK",
+          "is_graded": true,
+          "rule": {
+            "dir": "lower",
+            "warn": 5.0,
+            "fail": 15.0,
+            "weight": 1.0,
+            "per": null
+          }
         },
         "Wiki_Orphans": {
-          "val": "3",
+          "val": "2",
           "delta": "0",
           "trend": "neutral",
           "history": [
-            3
+            2,
+            2
           ],
           "is_percent": false,
           "is_count": true,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
-          "calibrated": true
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_mechanism": {
+            "script": "wiki_link.py",
+            "args": [
+              "--json"
+            ],
+            "read_only": true,
+            "timeout_s": 120
+          },
+          "mitigation_skill": "wiki",
+          "mitigation_command": "/wiki",
+          "mitigation_kind": "auto_fix",
+          "status": "OK",
+          "is_graded": true,
+          "rule": {
+            "dir": "lower",
+            "warn": 2.0,
+            "fail": 10.0,
+            "weight": 1.0,
+            "per": null
+          }
+        },
+        "OKF_Conformance": {
+          "val": "97.2",
+          "delta": "+0.4",
+          "trend": "up",
+          "history": [
+            88.4,
+            89.9,
+            91.2,
+            93.0,
+            94.1,
+            95.6,
+            96.8,
+            97.2
+          ],
+          "is_percent": true,
+          "is_count": false,
+          "is_simulated": false,
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "wiki",
+          "mitigation_command": "/wiki",
+          "mitigation_kind": "advisory",
+          "status": "OK",
+          "is_graded": true,
+          "rule": {
+            "dir": "higher",
+            "warn": 95.0,
+            "fail": 80.0,
+            "weight": 1.0,
+            "per": null
+          }
+        },
+        "Index_Drift": {
+          "val": "2",
+          "delta": "-1",
+          "trend": "down",
+          "history": [
+            9,
+            8,
+            8,
+            6,
+            5,
+            4,
+            3,
+            2
+          ],
+          "is_percent": false,
+          "is_count": true,
+          "is_simulated": false,
+          "tier": "AUTO",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
+          "mitigation_skill": "wiki",
+          "mitigation_command": "/wiki",
+          "mitigation_kind": "auto_fix",
+          "status": "WARN",
+          "is_graded": true,
+          "rule": {
+            "dir": "lower",
+            "warn": 1.0,
+            "fail": 10.0,
+            "weight": 1.0,
+            "per": null
+          }
         }
       },
       "Coverage": {
@@ -1382,10 +1833,11 @@
           "is_count": false,
           "is_simulated": false,
           "tier": "DERIVED",
-          "timestamp": "2026-09-28T12:00:00Z",
+          "timestamp": "2026-12-24T12:00:00Z",
+          "calibrated": true,
           "mitigation_skill": "audit-mechanisms",
           "mitigation_command": "/audit-mechanisms",
-          "calibrated": true
+          "mitigation_kind": "advisory"
         }
       }
     }
@@ -1395,29 +1847,37 @@
       "bow": {
         "Activity": {
           "Error_Rate": {
-            "val": "2.1",
+            "val": "1.4",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              2.1
+              1.4
             ],
             "is_percent": true,
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "investigate",
             "mitigation_command": "/investigate",
             "rule": {
               "dir": "lower",
-              "warn": 5,
-              "fail": 10,
-              "weight": 1,
+              "warn": 2.0,
+              "fail": 5.0,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "error_triage.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           },
           "Latency_P50": {
             "val": "2.2",
@@ -1430,7 +1890,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "investigate",
             "mitigation_command": "/investigate"
@@ -1446,15 +1906,15 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "investigate",
             "mitigation_command": "/investigate",
             "rule": {
               "dir": "lower",
-              "warn": 10,
-              "fail": 20,
-              "weight": 1,
+              "warn": 25200.97,
+              "fail": 26823.9,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -1471,7 +1931,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "insights",
             "mitigation_command": "/insights"
@@ -1487,7 +1947,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "tool-diversity-audit",
             "mitigation_command": "/tool-diversity-audit"
@@ -1503,17 +1963,10 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "model-selector",
             "mitigation_command": "/model-selector",
-            "rule": {
-              "dir": "higher",
-              "warn": 90,
-              "fail": 75,
-              "weight": 1,
-              "per": null
-            },
             "is_graded": true,
             "status": "OK"
           },
@@ -1528,7 +1981,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Avg_Session_Turns": {
@@ -1542,10 +1995,19 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "insights",
-            "mitigation_command": "/insights"
+            "mitigation_command": "/insights",
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 8.0,
+              "fail": 15.0,
+              "weight": 1.0,
+              "per": null
+            }
           },
           "Estimated_Agent_Time_Saved": {
             "val": "18.6",
@@ -1558,7 +2020,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "MCP_Smoke_Fails": {
@@ -1572,15 +2034,15 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "mcp-setup",
             "mitigation_command": "/mcp-setup",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 3.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -1599,7 +2061,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Agent_Autonomy_Ratio": {
@@ -1613,17 +2075,10 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
-            "mitigation_skill": "sensei-cycle",
-            "mitigation_command": "/sensei-cycle",
-            "rule": {
-              "dir": "higher",
-              "warn": 50,
-              "fail": 25,
-              "weight": 1,
-              "per": null
-            },
+            "mitigation_skill": "",
+            "mitigation_command": "",
             "is_graded": true,
             "status": "OK"
           },
@@ -1638,7 +2093,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "self-heal",
             "mitigation_command": "/self-heal"
@@ -1654,15 +2109,15 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 3.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -1671,25 +2126,25 @@
         },
         "Governance": {
           "Governance_Pass_Rate": {
-            "val": "87.6",
+            "val": "74",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              87.6
+              74
             ],
             "is_percent": true,
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "runtime-refactor-hardening",
             "mitigation_command": "/runtime-refactor-hardening",
             "rule": {
               "dir": "higher",
-              "warn": 90,
-              "fail": 70,
-              "weight": 1,
+              "warn": 85.0,
+              "fail": 70.0,
+              "weight": 2.0,
               "per": null
             },
             "is_graded": true,
@@ -1707,13 +2162,13 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "failure_platforms": [
               "claude"
             ],
-            "mitigation_command": "python -m archive.doctor claude",
-            "mitigation_skill": "doctor"
+            "mitigation_command": "",
+            "mitigation_skill": ""
           },
           "Config_Drift_Rate": {
             "val": "0",
@@ -1726,7 +2181,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           }
         },
@@ -1742,7 +2197,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "calibrated": true
@@ -1762,19 +2217,27 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "policy-enforcement-audit",
             "mitigation_command": "/policy-enforcement-audit",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 6,
-              "weight": 1,
-              "per": null
+              "warn": 1.0,
+              "fail": 5.0,
+              "weight": 2.0,
+              "per": "session"
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "policy_enforcement_audit.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           },
           "Rule_Violations_Lifetime": {
             "val": "1",
@@ -1787,7 +2250,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Governance_Review_Findings": {
@@ -1801,35 +2264,47 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "governance-review",
+            "mitigation_command": "/governance-review",
+            "mitigation_kind": "auto_fix",
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 3.0,
+              "fail": 8.0,
+              "weight": 2.0,
+              "per": null
+            }
           },
           "Kill_Chains_Disrupted": {
-            "val": "6",
+            "val": "1",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              6
+              1
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Kill_Chains_Detected": {
-            "val": "6",
+            "val": "2",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              6
+              2
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Pending_Chain_Proposals": {
@@ -1843,21 +2318,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
-          },
-          "Kill_Chain_Candidates": {
-            "val": "6",
-            "delta": "0",
-            "trend": "neutral",
-            "history": [
-              6
-            ],
-            "is_percent": false,
-            "is_count": true,
-            "is_simulated": false,
-            "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           }
         },
@@ -1873,17 +2334,10 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "pip-safe-upgrade",
             "mitigation_command": "/pip-safe-upgrade",
-            "rule": {
-              "dir": "lower",
-              "warn": 3,
-              "fail": 7,
-              "weight": 1,
-              "per": null
-            },
             "is_graded": true,
             "status": "OK"
           },
@@ -1898,31 +2352,43 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "pip-safe-upgrade",
+            "mitigation_command": "/pip-safe-upgrade",
+            "mitigation_kind": "advisory",
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 1.0,
+              "fail": 5.0,
+              "weight": 2.0,
+              "per": null
+            }
           }
         },
         "Code Security": {
           "Boundary_Violations": {
-            "val": "2",
+            "val": "1",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              2
+              1
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "guard",
             "mitigation_command": "/guard",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 6,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 3.0,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
@@ -1939,19 +2405,27 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "security-audit",
             "mitigation_command": "/security-audit",
             "rule": {
               "dir": "lower",
-              "warn": 0.5,
-              "fail": 1,
-              "weight": 1,
+              "warn": 0.0,
+              "fail": 1.0,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "secret_scrub.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Audit Trail": {
@@ -1966,10 +2440,16 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "canary-fault-diagnosis",
-            "mitigation_command": "/canary-fault-diagnosis"
+            "mitigation_command": "/canary-fault-diagnosis",
+            "mitigation_mechanism": {
+              "script": "canary_fault_detect.py",
+              "args": [],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Supply Chain": {
@@ -1984,19 +2464,29 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "pip-safe-upgrade",
             "mitigation_command": "/pip-safe-upgrade",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 10.0,
+              "fail": 30.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "pip_safe_upgrade.py",
+              "args": [
+                "--tiers",
+                "cve,security",
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 180
+            }
           }
         },
         "Coverage": {
@@ -2011,7 +2501,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "calibrated": true
@@ -2031,7 +2521,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "cost-breakdown-audit",
             "mitigation_command": "/cost-breakdown-audit"
@@ -2047,7 +2537,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "token-optimizer",
             "mitigation_command": "/token-optimizer"
@@ -2063,7 +2553,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "cost-breakdown-audit",
             "mitigation_command": "/cost-breakdown-audit"
@@ -2079,40 +2569,40 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "token-optimizer",
             "mitigation_command": "/token-optimizer",
             "rule": {
               "dir": "lower",
-              "warn": 30000,
-              "fail": 40000,
-              "weight": 1,
+              "warn": 287107.72,
+              "fail": 501477.92,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
             "status": "OK"
           },
           "Local_Routing_Share": {
-            "val": "31",
+            "val": "14",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              31
+              14
             ],
             "is_percent": true,
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "model-selector",
             "mitigation_command": "/model-selector",
             "rule": {
               "dir": "higher",
-              "warn": 40,
-              "fail": 20,
-              "weight": 1,
+              "warn": 25.8,
+              "fail": 10.0,
+              "weight": 2.0,
               "per": null
             },
             "is_graded": true,
@@ -2130,7 +2620,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           }
         },
@@ -2146,29 +2636,32 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "simplify",
+            "mitigation_command": "/simplify",
+            "mitigation_kind": "advisory"
           },
           "Hardcoded_Path_Incidents": {
-            "val": "2",
+            "val": "1",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              2
+              1
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "arch-hygiene",
             "mitigation_command": "/arch-hygiene",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 6,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 5.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -2185,15 +2678,15 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "arch-hygiene",
             "mitigation_command": "/arch-hygiene",
             "rule": {
               "dir": "lower",
-              "warn": 2,
-              "fail": 5,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 4.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -2212,20 +2705,17 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "subagent-audit",
             "mitigation_command": "/subagent-audit",
-            "rule": {
-              "dir": "higher",
-              "warn": 80,
-              "fail": 60,
-              "weight": 1,
-              "per": null
-            },
-            "is_graded": true,
-            "status": "WARN",
-            "flagged": true
+            "flagged": true,
+            "mitigation_mechanism": {
+              "script": "subagent_audit.py",
+              "args": [],
+              "read_only": true,
+              "timeout_s": 120
+            }
           },
           "Chain_Depth_Avg": {
             "val": "2.4",
@@ -2238,19 +2728,27 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "subagent-audit",
             "mitigation_command": "/subagent-audit",
             "rule": {
               "dir": "lower",
-              "warn": 4,
-              "fail": 8,
-              "weight": 1,
+              "warn": 5.0,
+              "fail": 10.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "chain_depth_audit.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Architecture": {
@@ -2265,15 +2763,15 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "runtime-refactor-hardening",
             "mitigation_command": "/runtime-refactor-hardening",
             "rule": {
               "dir": "higher",
-              "warn": 80,
-              "fail": 60,
-              "weight": 1,
+              "warn": 85.0,
+              "fail": 70.0,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
@@ -2292,7 +2790,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "calibrated": true
@@ -2312,19 +2810,27 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "humanizer",
             "mitigation_command": "/humanizer",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 6,
-              "weight": 1,
+              "warn": 9.84,
+              "fail": 18.02,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "slop_strip.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Interaction": {
@@ -2339,16 +2845,16 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "insights",
             "mitigation_command": "/insights",
             "rule": {
               "dir": "lower",
-              "warn": 5,
-              "fail": 10,
-              "weight": 1,
-              "per": null
+              "warn": 0.5,
+              "fail": 2.0,
+              "weight": 2.0,
+              "per": "session"
             },
             "is_graded": true,
             "status": "OK"
@@ -2364,7 +2870,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Rework_Loops": {
@@ -2378,16 +2884,16 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "insights",
             "mitigation_command": "/insights",
             "rule": {
               "dir": "lower",
-              "warn": 4,
-              "fail": 8,
-              "weight": 1,
-              "per": null
+              "warn": 1.0,
+              "fail": 3.0,
+              "weight": 2.0,
+              "per": "session"
             },
             "is_graded": true,
             "status": "OK"
@@ -2403,7 +2909,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           }
         },
@@ -2419,7 +2925,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "simplify",
             "mitigation_command": "/simplify"
@@ -2435,15 +2941,15 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "simplify",
             "mitigation_command": "/simplify",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 7,
-              "weight": 1,
+              "warn": 7.0,
+              "fail": 21.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -2452,29 +2958,29 @@
         },
         "Docs": {
           "Doc_Parity_Issues": {
-            "val": "4",
+            "val": "30",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              4
+              30
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "wiki",
             "mitigation_command": "/wiki",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 5.0,
+              "fail": 25.0,
+              "weight": 2.0,
               "per": null
             },
             "is_graded": true,
-            "status": "needs:human",
+            "status": "FAIL",
             "flagged": true
           }
         },
@@ -2490,7 +2996,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "detail": "Vibe 6 · Doc-parity 4d · 0 promos · 6 arts items"
           },
@@ -2505,35 +3011,27 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "skill-consolidator",
             "mitigation_command": "/skill-consolidator",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 5.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
-          },
-          "Human_Hours_Saved": {
-            "val": "12.4",
-            "delta": "0",
-            "trend": "neutral",
-            "history": [
-              12.4
-            ],
-            "is_percent": false,
-            "is_count": false,
-            "is_simulated": false,
-            "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true,
-            "mitigation_skill": "humanizer",
-            "mitigation_command": "/humanizer"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "skill_conflict_audit.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Knowledge": {
@@ -2548,8 +3046,11 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "wiki",
+            "mitigation_command": "/wiki",
+            "mitigation_kind": "auto_fix"
           },
           "Wiki_Article_Count": {
             "val": "184",
@@ -2562,36 +3063,74 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Raw_Pending": {
-            "val": "6",
+            "val": "4",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              6
+              4
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "wiki",
+            "mitigation_command": "/wiki",
+            "mitigation_kind": "auto_fix",
+            "mitigation_mechanism": {
+              "script": "wiki_compile.py",
+              "args": [],
+              "read_only": true,
+              "timeout_s": 120
+            },
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 5.0,
+              "fail": 15.0,
+              "weight": 1.0,
+              "per": null
+            }
           },
           "Wiki_Orphans": {
-            "val": "3",
+            "val": "2",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              3
+              2
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "wiki",
+            "mitigation_command": "/wiki",
+            "mitigation_kind": "auto_fix",
+            "mitigation_mechanism": {
+              "script": "wiki_link.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            },
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 2.0,
+              "fail": 10.0,
+              "weight": 1.0,
+              "per": null
+            }
           }
         },
         "Coverage": {
@@ -2606,7 +3145,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "calibrated": true
@@ -2618,29 +3157,37 @@
       "bow": {
         "Activity": {
           "Error_Rate": {
-            "val": "2.1",
+            "val": "1.4",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              2.1
+              1.4
             ],
             "is_percent": true,
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "investigate",
             "mitigation_command": "/investigate",
             "rule": {
               "dir": "lower",
-              "warn": 5,
-              "fail": 10,
-              "weight": 1,
+              "warn": 2.0,
+              "fail": 5.0,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "error_triage.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           },
           "Latency_P50": {
             "val": "2.2",
@@ -2653,7 +3200,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "investigate",
             "mitigation_command": "/investigate"
@@ -2669,15 +3216,15 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "investigate",
             "mitigation_command": "/investigate",
             "rule": {
               "dir": "lower",
-              "warn": 10,
-              "fail": 20,
-              "weight": 1,
+              "warn": 25200.97,
+              "fail": 26823.9,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -2694,7 +3241,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "insights",
             "mitigation_command": "/insights"
@@ -2710,7 +3257,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "tool-diversity-audit",
             "mitigation_command": "/tool-diversity-audit"
@@ -2726,17 +3273,10 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "model-selector",
             "mitigation_command": "/model-selector",
-            "rule": {
-              "dir": "higher",
-              "warn": 90,
-              "fail": 75,
-              "weight": 1,
-              "per": null
-            },
             "is_graded": true,
             "status": "OK"
           },
@@ -2751,7 +3291,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Avg_Session_Turns": {
@@ -2765,10 +3305,19 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "insights",
-            "mitigation_command": "/insights"
+            "mitigation_command": "/insights",
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 8.0,
+              "fail": 15.0,
+              "weight": 1.0,
+              "per": null
+            }
           },
           "Estimated_Agent_Time_Saved": {
             "val": "18.6",
@@ -2781,7 +3330,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "MCP_Smoke_Fails": {
@@ -2795,15 +3344,15 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "mcp-setup",
             "mitigation_command": "/mcp-setup",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 3.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -2822,7 +3371,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Agent_Autonomy_Ratio": {
@@ -2836,17 +3385,10 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
-            "mitigation_skill": "sensei-cycle",
-            "mitigation_command": "/sensei-cycle",
-            "rule": {
-              "dir": "higher",
-              "warn": 50,
-              "fail": 25,
-              "weight": 1,
-              "per": null
-            },
+            "mitigation_skill": "",
+            "mitigation_command": "",
             "is_graded": true,
             "status": "OK"
           },
@@ -2861,7 +3403,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "self-heal",
             "mitigation_command": "/self-heal"
@@ -2877,15 +3419,15 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 3.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -2894,25 +3436,25 @@
         },
         "Governance": {
           "Governance_Pass_Rate": {
-            "val": "87.6",
+            "val": "74",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              87.6
+              74
             ],
             "is_percent": true,
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "runtime-refactor-hardening",
             "mitigation_command": "/runtime-refactor-hardening",
             "rule": {
               "dir": "higher",
-              "warn": 90,
-              "fail": 70,
-              "weight": 1,
+              "warn": 85.0,
+              "fail": 70.0,
+              "weight": 2.0,
               "per": null
             },
             "is_graded": true,
@@ -2930,13 +3472,13 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "failure_platforms": [
               "claude"
             ],
-            "mitigation_command": "python -m archive.doctor claude",
-            "mitigation_skill": "doctor"
+            "mitigation_command": "",
+            "mitigation_skill": ""
           },
           "Config_Drift_Rate": {
             "val": "0",
@@ -2949,7 +3491,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           }
         },
@@ -2965,7 +3507,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "calibrated": true
@@ -2985,19 +3527,27 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "policy-enforcement-audit",
             "mitigation_command": "/policy-enforcement-audit",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 6,
-              "weight": 1,
-              "per": null
+              "warn": 1.0,
+              "fail": 5.0,
+              "weight": 2.0,
+              "per": "session"
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "policy_enforcement_audit.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           },
           "Rule_Violations_Lifetime": {
             "val": "1",
@@ -3010,7 +3560,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Governance_Review_Findings": {
@@ -3024,35 +3574,47 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "governance-review",
+            "mitigation_command": "/governance-review",
+            "mitigation_kind": "auto_fix",
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 3.0,
+              "fail": 8.0,
+              "weight": 2.0,
+              "per": null
+            }
           },
           "Kill_Chains_Disrupted": {
-            "val": "6",
+            "val": "1",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              6
+              1
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Kill_Chains_Detected": {
-            "val": "6",
+            "val": "1",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              6
+              1
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Pending_Chain_Proposals": {
@@ -3066,21 +3628,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
-          },
-          "Kill_Chain_Candidates": {
-            "val": "6",
-            "delta": "0",
-            "trend": "neutral",
-            "history": [
-              6
-            ],
-            "is_percent": false,
-            "is_count": true,
-            "is_simulated": false,
-            "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           }
         },
@@ -3096,17 +3644,10 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "pip-safe-upgrade",
             "mitigation_command": "/pip-safe-upgrade",
-            "rule": {
-              "dir": "lower",
-              "warn": 3,
-              "fail": 7,
-              "weight": 1,
-              "per": null
-            },
             "is_graded": true,
             "status": "OK"
           },
@@ -3121,31 +3662,43 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "pip-safe-upgrade",
+            "mitigation_command": "/pip-safe-upgrade",
+            "mitigation_kind": "advisory",
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 1.0,
+              "fail": 5.0,
+              "weight": 2.0,
+              "per": null
+            }
           }
         },
         "Code Security": {
           "Boundary_Violations": {
-            "val": "2",
+            "val": "1",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              2
+              1
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "guard",
             "mitigation_command": "/guard",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 6,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 3.0,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
@@ -3162,19 +3715,27 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "security-audit",
             "mitigation_command": "/security-audit",
             "rule": {
               "dir": "lower",
-              "warn": 0.5,
-              "fail": 1,
-              "weight": 1,
+              "warn": 0.0,
+              "fail": 1.0,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "secret_scrub.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Audit Trail": {
@@ -3189,10 +3750,16 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "canary-fault-diagnosis",
-            "mitigation_command": "/canary-fault-diagnosis"
+            "mitigation_command": "/canary-fault-diagnosis",
+            "mitigation_mechanism": {
+              "script": "canary_fault_detect.py",
+              "args": [],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Supply Chain": {
@@ -3207,19 +3774,29 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "pip-safe-upgrade",
             "mitigation_command": "/pip-safe-upgrade",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 10.0,
+              "fail": 30.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "pip_safe_upgrade.py",
+              "args": [
+                "--tiers",
+                "cve,security",
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 180
+            }
           }
         },
         "Coverage": {
@@ -3234,7 +3811,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "calibrated": true
@@ -3254,7 +3831,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "cost-breakdown-audit",
             "mitigation_command": "/cost-breakdown-audit"
@@ -3270,7 +3847,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "token-optimizer",
             "mitigation_command": "/token-optimizer"
@@ -3286,7 +3863,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "cost-breakdown-audit",
             "mitigation_command": "/cost-breakdown-audit"
@@ -3302,40 +3879,40 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "token-optimizer",
             "mitigation_command": "/token-optimizer",
             "rule": {
               "dir": "lower",
-              "warn": 30000,
-              "fail": 40000,
-              "weight": 1,
+              "warn": 287107.72,
+              "fail": 501477.92,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
             "status": "OK"
           },
           "Local_Routing_Share": {
-            "val": "31",
+            "val": "14",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              31
+              14
             ],
             "is_percent": true,
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "model-selector",
             "mitigation_command": "/model-selector",
             "rule": {
               "dir": "higher",
-              "warn": 40,
-              "fail": 20,
-              "weight": 1,
+              "warn": 25.8,
+              "fail": 10.0,
+              "weight": 2.0,
               "per": null
             },
             "is_graded": true,
@@ -3353,7 +3930,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           }
         },
@@ -3369,29 +3946,32 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "simplify",
+            "mitigation_command": "/simplify",
+            "mitigation_kind": "advisory"
           },
           "Hardcoded_Path_Incidents": {
-            "val": "2",
+            "val": "1",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              2
+              1
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "arch-hygiene",
             "mitigation_command": "/arch-hygiene",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 6,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 5.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -3408,15 +3988,15 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "arch-hygiene",
             "mitigation_command": "/arch-hygiene",
             "rule": {
               "dir": "lower",
-              "warn": 2,
-              "fail": 5,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 4.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -3435,20 +4015,17 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "subagent-audit",
             "mitigation_command": "/subagent-audit",
-            "rule": {
-              "dir": "higher",
-              "warn": 80,
-              "fail": 60,
-              "weight": 1,
-              "per": null
-            },
-            "is_graded": true,
-            "status": "WARN",
-            "flagged": true
+            "flagged": true,
+            "mitigation_mechanism": {
+              "script": "subagent_audit.py",
+              "args": [],
+              "read_only": true,
+              "timeout_s": 120
+            }
           },
           "Chain_Depth_Avg": {
             "val": "2.4",
@@ -3461,19 +4038,27 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "subagent-audit",
             "mitigation_command": "/subagent-audit",
             "rule": {
               "dir": "lower",
-              "warn": 4,
-              "fail": 8,
-              "weight": 1,
+              "warn": 5.0,
+              "fail": 10.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "chain_depth_audit.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Architecture": {
@@ -3488,15 +4073,15 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "runtime-refactor-hardening",
             "mitigation_command": "/runtime-refactor-hardening",
             "rule": {
               "dir": "higher",
-              "warn": 80,
-              "fail": 60,
-              "weight": 1,
+              "warn": 85.0,
+              "fail": 70.0,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
@@ -3515,7 +4100,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "calibrated": true
@@ -3535,19 +4120,27 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "humanizer",
             "mitigation_command": "/humanizer",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 6,
-              "weight": 1,
+              "warn": 9.84,
+              "fail": 18.02,
+              "weight": 3.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "slop_strip.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Interaction": {
@@ -3562,16 +4155,16 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "insights",
             "mitigation_command": "/insights",
             "rule": {
               "dir": "lower",
-              "warn": 5,
-              "fail": 10,
-              "weight": 1,
-              "per": null
+              "warn": 0.5,
+              "fail": 2.0,
+              "weight": 2.0,
+              "per": "session"
             },
             "is_graded": true,
             "status": "OK"
@@ -3587,7 +4180,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Rework_Loops": {
@@ -3601,16 +4194,16 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "insights",
             "mitigation_command": "/insights",
             "rule": {
               "dir": "lower",
-              "warn": 4,
-              "fail": 8,
-              "weight": 1,
-              "per": null
+              "warn": 1.0,
+              "fail": 3.0,
+              "weight": 2.0,
+              "per": "session"
             },
             "is_graded": true,
             "status": "OK"
@@ -3626,7 +4219,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           }
         },
@@ -3642,7 +4235,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "simplify",
             "mitigation_command": "/simplify"
@@ -3658,15 +4251,15 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "simplify",
             "mitigation_command": "/simplify",
             "rule": {
               "dir": "lower",
-              "warn": 3,
-              "fail": 7,
-              "weight": 1,
+              "warn": 7.0,
+              "fail": 21.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
@@ -3675,29 +4268,29 @@
         },
         "Docs": {
           "Doc_Parity_Issues": {
-            "val": "4",
+            "val": "30",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              4
+              30
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "wiki",
             "mitigation_command": "/wiki",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 5.0,
+              "fail": 25.0,
+              "weight": 2.0,
               "per": null
             },
             "is_graded": true,
-            "status": "needs:human",
+            "status": "FAIL",
             "flagged": true
           }
         },
@@ -3713,7 +4306,7 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "detail": "Vibe 6 · Doc-parity 4d · 0 promos · 6 arts items"
           },
@@ -3728,35 +4321,27 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true,
             "mitigation_skill": "skill-consolidator",
             "mitigation_command": "/skill-consolidator",
             "rule": {
               "dir": "lower",
-              "warn": 1,
-              "fail": 3,
-              "weight": 1,
+              "warn": 1.0,
+              "fail": 5.0,
+              "weight": 1.0,
               "per": null
             },
             "is_graded": true,
-            "status": "OK"
-          },
-          "Human_Hours_Saved": {
-            "val": "12.4",
-            "delta": "0",
-            "trend": "neutral",
-            "history": [
-              12.4
-            ],
-            "is_percent": false,
-            "is_count": false,
-            "is_simulated": false,
-            "tier": "AUTO",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true,
-            "mitigation_skill": "humanizer",
-            "mitigation_command": "/humanizer"
+            "status": "OK",
+            "mitigation_mechanism": {
+              "script": "skill_conflict_audit.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            }
           }
         },
         "Knowledge": {
@@ -3771,8 +4356,11 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "wiki",
+            "mitigation_command": "/wiki",
+            "mitigation_kind": "auto_fix"
           },
           "Wiki_Article_Count": {
             "val": "184",
@@ -3785,36 +4373,74 @@
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "calibrated": true
           },
           "Raw_Pending": {
-            "val": "6",
+            "val": "4",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              6
+              4
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "wiki",
+            "mitigation_command": "/wiki",
+            "mitigation_kind": "auto_fix",
+            "mitigation_mechanism": {
+              "script": "wiki_compile.py",
+              "args": [],
+              "read_only": true,
+              "timeout_s": 120
+            },
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 5.0,
+              "fail": 15.0,
+              "weight": 1.0,
+              "per": null
+            }
           },
           "Wiki_Orphans": {
-            "val": "3",
+            "val": "2",
             "delta": "0",
             "trend": "neutral",
             "history": [
-              3
+              2
             ],
             "is_percent": false,
             "is_count": true,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
-            "calibrated": true
+            "timestamp": "2026-12-24T12:00:00Z",
+            "calibrated": true,
+            "mitigation_skill": "wiki",
+            "mitigation_command": "/wiki",
+            "mitigation_kind": "auto_fix",
+            "mitigation_mechanism": {
+              "script": "wiki_link.py",
+              "args": [
+                "--json"
+              ],
+              "read_only": true,
+              "timeout_s": 120
+            },
+            "status": "OK",
+            "is_graded": true,
+            "rule": {
+              "dir": "lower",
+              "warn": 2.0,
+              "fail": 10.0,
+              "weight": 1.0,
+              "per": null
+            }
           }
         },
         "Coverage": {
@@ -3829,7 +4455,7 @@
             "is_count": false,
             "is_simulated": false,
             "tier": "DERIVED",
-            "timestamp": "2026-09-28T12:00:00Z",
+            "timestamp": "2026-12-24T12:00:00Z",
             "mitigation_skill": "audit-mechanisms",
             "mitigation_command": "/audit-mechanisms",
             "calibrated": true
@@ -3841,48 +4467,42 @@
   "by_platform_scores": {
     "claude": {
       "bow": {
-        "graded_count": 7,
-        "total_gradeable": 9,
-        "coverage_pct": 77.8,
+        "graded_count": 6,
+        "total_gradeable": 11,
+        "coverage_pct": 54.5,
         "flags": [
           {
             "name": "Governance_Pass_Rate",
-            "val": "87.6",
+            "val": "74",
             "grade": "D",
             "flagged": true
           }
         ],
         "rollup": {
           "worst": "HIGH",
-          "passing": 6,
-          "graded": 7
+          "passing": 5,
+          "graded": 6
         }
       },
       "sword": {
-        "graded_count": 5,
-        "total_gradeable": 7,
-        "coverage_pct": 71.4,
+        "graded_count": 6,
+        "total_gradeable": 8,
+        "coverage_pct": 75.0,
         "flags": [],
         "rollup": {
           "worst": "PASS",
-          "passing": 5,
-          "graded": 5
+          "passing": 6,
+          "graded": 6
         }
       },
       "brush": {
-        "graded_count": 7,
-        "total_gradeable": 9,
-        "coverage_pct": 77.8,
+        "graded_count": 6,
+        "total_gradeable": 7,
+        "coverage_pct": 85.7,
         "flags": [
           {
             "name": "Local_Routing_Share",
-            "val": "31",
-            "grade": "D",
-            "flagged": true
-          },
-          {
-            "name": "Subagent_Efficiency_Index",
-            "val": "72",
+            "val": "14",
             "grade": "D",
             "flagged": true
           }
@@ -3890,72 +4510,66 @@
         "rollup": {
           "worst": "HIGH",
           "passing": 5,
-          "graded": 7
+          "graded": 6
         }
       },
       "arts": {
-        "graded_count": 6,
-        "total_gradeable": 8,
-        "coverage_pct": 75,
+        "graded_count": 8,
+        "total_gradeable": 19,
+        "coverage_pct": 42.1,
         "flags": [
           {
             "name": "Doc_Parity_Issues",
-            "val": "4",
+            "val": "30",
             "grade": "F",
             "flagged": true
           }
         ],
         "rollup": {
           "worst": "CRITICAL",
-          "passing": 5,
-          "graded": 6
+          "passing": 7,
+          "graded": 8
         }
       }
     },
     "codex": {
       "bow": {
-        "graded_count": 7,
-        "total_gradeable": 9,
-        "coverage_pct": 77.8,
+        "graded_count": 6,
+        "total_gradeable": 11,
+        "coverage_pct": 54.5,
         "flags": [
           {
             "name": "Governance_Pass_Rate",
-            "val": "87.6",
+            "val": "74",
             "grade": "D",
             "flagged": true
           }
         ],
         "rollup": {
           "worst": "HIGH",
-          "passing": 6,
-          "graded": 7
+          "passing": 5,
+          "graded": 6
         }
       },
       "sword": {
-        "graded_count": 5,
-        "total_gradeable": 7,
-        "coverage_pct": 71.4,
+        "graded_count": 6,
+        "total_gradeable": 8,
+        "coverage_pct": 75.0,
         "flags": [],
         "rollup": {
           "worst": "PASS",
-          "passing": 5,
-          "graded": 5
+          "passing": 6,
+          "graded": 6
         }
       },
       "brush": {
-        "graded_count": 7,
-        "total_gradeable": 9,
-        "coverage_pct": 77.8,
+        "graded_count": 6,
+        "total_gradeable": 7,
+        "coverage_pct": 85.7,
         "flags": [
           {
             "name": "Local_Routing_Share",
-            "val": "31",
-            "grade": "D",
-            "flagged": true
-          },
-          {
-            "name": "Subagent_Efficiency_Index",
-            "val": "72",
+            "val": "14",
             "grade": "D",
             "flagged": true
           }
@@ -3963,34 +4577,34 @@
         "rollup": {
           "worst": "HIGH",
           "passing": 5,
-          "graded": 7
+          "graded": 6
         }
       },
       "arts": {
-        "graded_count": 6,
-        "total_gradeable": 8,
-        "coverage_pct": 75,
+        "graded_count": 8,
+        "total_gradeable": 19,
+        "coverage_pct": 42.1,
         "flags": [
           {
             "name": "Doc_Parity_Issues",
-            "val": "4",
+            "val": "30",
             "grade": "F",
             "flagged": true
           }
         ],
         "rollup": {
           "worst": "CRITICAL",
-          "passing": 5,
-          "graded": 6
+          "passing": 7,
+          "graded": 8
         }
       }
     }
   },
   "radar_week": {
-    "week": "2026-W30",
+    "week": "2026-W43",
     "records": {
-      "claude": 878,
-      "codex": 0
+      "claude": 164,
+      "codex": 18
     }
   },
   "by_project": {},
@@ -3999,67 +4613,19 @@
   "reflexes": [
     {
       "id": "metric:bow:Governance_Pass_Rate",
-      "source": "metric",
-      "category": "bow pillar",
       "tier": "HIGH",
-      "trigger": "Sample higher threshold: warn 90, fail 70",
-      "target": "sample-project",
-      "message": "Governance Pass Rate is at 87.6. Review the sample finding.",
+      "category": "Bow pillar",
+      "source": "metric",
+      "trigger": "past the 85 limit (needs 4+ runs for σ)",
+      "target": "this repo",
+      "message": "Governance Pass Rate is at 74. Run /runtime-refactor-hardening on this repo.",
       "command": "/runtime-refactor-hardening",
-      "status": "active",
       "last_fired": null,
-      "maturity": "APPLY",
-      "reflex_ready": false,
-      "mechanism_status": "static_demo",
-      "stuck": false
-    },
-    {
-      "id": "metric:brush:Local_Routing_Share",
-      "source": "metric",
-      "category": "brush pillar",
-      "tier": "HIGH",
-      "trigger": "Sample higher threshold: warn 40, fail 20",
-      "target": "sample-project",
-      "message": "Local Routing Share is at 31. Review the sample finding.",
-      "command": "/model-selector",
       "status": "active",
-      "last_fired": null,
       "maturity": "APPLY",
-      "reflex_ready": false,
-      "mechanism_status": "static_demo",
-      "stuck": false
-    },
-    {
-      "id": "metric:brush:Subagent_Efficiency_Index",
-      "source": "metric",
-      "category": "brush pillar",
-      "tier": "HIGH",
-      "trigger": "Sample higher threshold: warn 80, fail 60",
-      "target": "sample-project",
-      "message": "Subagent Efficiency Index is at 72. Review the sample finding.",
-      "command": "/subagent-audit",
-      "status": "active",
-      "last_fired": null,
-      "maturity": "APPLY",
-      "reflex_ready": false,
-      "mechanism_status": "static_demo",
-      "stuck": false
-    },
-    {
-      "id": "metric:arts:Doc_Parity_Issues",
-      "source": "metric",
-      "category": "arts pillar",
-      "tier": "CRITICAL",
-      "trigger": "Sample lower threshold: warn 1, fail 3",
-      "target": "sample-project",
-      "message": "Doc Parity Issues is at 4. Review the sample finding.",
-      "command": "/wiki",
-      "status": "active",
-      "last_fired": null,
-      "maturity": "APPLY",
-      "reflex_ready": false,
-      "mechanism_status": "static_demo",
-      "stuck": true
+      "reflex_ready": true,
+      "mechanism_status": "no_mechanism",
+      "kind": "auto_fix"
     }
   ],
   "remediation_efficacy": {
@@ -4077,12 +4643,12 @@
   "top_usage": {
     "skills": [
       {
-        "name": "review",
-        "count": 18
-      },
-      {
         "name": "test-runner",
         "count": 24
+      },
+      {
+        "name": "review",
+        "count": 18
       }
     ],
     "connections": [
@@ -4103,37 +4669,1872 @@
     "count": 4,
     "items": [
       {
+        "metric": "Doc_Parity_Issues",
+        "status": "FAIL",
+        "pillar": "arts",
+        "severity": 0,
+        "weight": 2.0,
+        "val": "30"
+      },
+      {
         "metric": "Governance_Pass_Rate",
-        "pillar": "bow",
         "status": "WARN",
-        "val": "87.6",
-        "severity": 5,
-        "weight": 1
+        "pillar": "bow",
+        "severity": 1,
+        "weight": 2.0,
+        "val": "74"
       },
       {
         "metric": "Local_Routing_Share",
-        "pillar": "brush",
         "status": "WARN",
-        "val": "31",
-        "severity": 5,
-        "weight": 1
+        "pillar": "brush",
+        "severity": 1,
+        "weight": 2.0,
+        "val": "14"
       },
       {
-        "metric": "Subagent_Efficiency_Index",
-        "pillar": "brush",
+        "metric": "Index_Drift",
         "status": "WARN",
-        "val": "72",
-        "severity": 5,
-        "weight": 1
-      },
-      {
-        "metric": "Doc_Parity_Issues",
         "pillar": "arts",
-        "status": "needs:human",
-        "val": "4",
-        "severity": 10,
-        "weight": 1
+        "severity": 1,
+        "weight": 1.0,
+        "val": "2"
       }
     ]
-  }
+  },
+  "weekly_trends": {
+    "bow/Activity/Error_Rate": [
+      {
+        "label": "2026-11-02",
+        "value": 3.8
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3.1
+      },
+      {
+        "label": "2026-11-16",
+        "value": 2.9
+      },
+      {
+        "label": "2026-11-23",
+        "value": 2.4
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2.1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1.8
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1.5
+      }
+    ],
+    "bow/Activity/Latency_P50": [
+      {
+        "label": "2026-11-02",
+        "value": 1.7
+      },
+      {
+        "label": "2026-11-09",
+        "value": 1.8
+      },
+      {
+        "label": "2026-11-16",
+        "value": 2.0
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1.9
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2.0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 2.1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 2.1
+      }
+    ],
+    "bow/Activity/Latency_P95": [
+      {
+        "label": "2026-11-02",
+        "value": 5.9
+      },
+      {
+        "label": "2026-11-09",
+        "value": 5.8
+      },
+      {
+        "label": "2026-11-16",
+        "value": 5.6
+      },
+      {
+        "label": "2026-11-23",
+        "value": 5.1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 5.0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 4.7
+      },
+      {
+        "label": "2026-12-14",
+        "value": 4.8
+      }
+    ],
+    "bow/Activity/Complexity_Weighted_Throughput": [
+      {
+        "label": "2026-11-02",
+        "value": 1980.4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 1891.9
+      },
+      {
+        "label": "2026-11-16",
+        "value": 2188.3
+      },
+      {
+        "label": "2026-11-23",
+        "value": 2253.1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2247.0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 2306.8
+      },
+      {
+        "label": "2026-12-14",
+        "value": 2265.2
+      }
+    ],
+    "bow/Activity/Tool_Calls": [
+      {
+        "label": "2026-11-02",
+        "value": 10677
+      },
+      {
+        "label": "2026-11-09",
+        "value": 11813
+      },
+      {
+        "label": "2026-11-16",
+        "value": 11552
+      },
+      {
+        "label": "2026-11-23",
+        "value": 12144
+      },
+      {
+        "label": "2026-11-30",
+        "value": 12624
+      },
+      {
+        "label": "2026-12-07",
+        "value": 12728
+      },
+      {
+        "label": "2026-12-14",
+        "value": 13751
+      }
+    ],
+    "bow/Activity/Fallback_Recovery_Rate": [
+      {
+        "label": "2026-11-02",
+        "value": 76.4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 83.0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 82.6
+      },
+      {
+        "label": "2026-11-23",
+        "value": 86.6
+      },
+      {
+        "label": "2026-11-30",
+        "value": 88.0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 92.3
+      },
+      {
+        "label": "2026-12-14",
+        "value": 93.0
+      }
+    ],
+    "bow/Activity/Session_Count": [
+      {
+        "label": "2026-11-02",
+        "value": 142
+      },
+      {
+        "label": "2026-11-09",
+        "value": 160
+      },
+      {
+        "label": "2026-11-16",
+        "value": 165
+      },
+      {
+        "label": "2026-11-23",
+        "value": 167
+      },
+      {
+        "label": "2026-11-30",
+        "value": 170
+      },
+      {
+        "label": "2026-12-07",
+        "value": 168
+      },
+      {
+        "label": "2026-12-14",
+        "value": 172
+      }
+    ],
+    "bow/Activity/Avg_Session_Turns": [
+      {
+        "label": "2026-11-02",
+        "value": 8.5
+      },
+      {
+        "label": "2026-11-09",
+        "value": 8.0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 8.2
+      },
+      {
+        "label": "2026-11-23",
+        "value": 7.6
+      },
+      {
+        "label": "2026-11-30",
+        "value": 7.6
+      },
+      {
+        "label": "2026-12-07",
+        "value": 7.0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 7.0
+      }
+    ],
+    "bow/Activity/Estimated_Agent_Time_Saved": [
+      {
+        "label": "2026-11-02",
+        "value": 15.5
+      },
+      {
+        "label": "2026-11-09",
+        "value": 14.5
+      },
+      {
+        "label": "2026-11-16",
+        "value": 15.4
+      },
+      {
+        "label": "2026-11-23",
+        "value": 17.2
+      },
+      {
+        "label": "2026-11-30",
+        "value": 16.9
+      },
+      {
+        "label": "2026-12-07",
+        "value": 18.4
+      },
+      {
+        "label": "2026-12-14",
+        "value": 17.9
+      }
+    ],
+    "bow/Activity/MCP_Smoke_Fails": [
+      {
+        "label": "2026-11-02",
+        "value": 1
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 1
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0
+      }
+    ],
+    "bow/Autonomic/Processes_Reaped": [
+      {
+        "label": "2026-11-02",
+        "value": 3
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3
+      },
+      {
+        "label": "2026-11-16",
+        "value": 4
+      },
+      {
+        "label": "2026-11-23",
+        "value": 3
+      },
+      {
+        "label": "2026-11-30",
+        "value": 3
+      },
+      {
+        "label": "2026-12-07",
+        "value": 4
+      },
+      {
+        "label": "2026-12-14",
+        "value": 4
+      }
+    ],
+    "bow/Autonomic/Agent_Autonomy_Ratio": [
+      {
+        "label": "2026-11-02",
+        "value": 64.4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 61.6
+      },
+      {
+        "label": "2026-11-16",
+        "value": 64.9
+      },
+      {
+        "label": "2026-11-23",
+        "value": 66.0
+      },
+      {
+        "label": "2026-11-30",
+        "value": 67.9
+      },
+      {
+        "label": "2026-12-07",
+        "value": 75.9
+      },
+      {
+        "label": "2026-12-14",
+        "value": 73.3
+      }
+    ],
+    "bow/Autonomic/Agent_Process_Count": [
+      {
+        "label": "2026-11-02",
+        "value": 5
+      },
+      {
+        "label": "2026-11-09",
+        "value": 5
+      },
+      {
+        "label": "2026-11-16",
+        "value": 5
+      },
+      {
+        "label": "2026-11-23",
+        "value": 5
+      },
+      {
+        "label": "2026-11-30",
+        "value": 5
+      },
+      {
+        "label": "2026-12-07",
+        "value": 6
+      },
+      {
+        "label": "2026-12-14",
+        "value": 6
+      }
+    ],
+    "bow/Autonomic/Mechanism_Orphans": [
+      {
+        "label": "2026-11-02",
+        "value": 2
+      },
+      {
+        "label": "2026-11-09",
+        "value": 2
+      },
+      {
+        "label": "2026-11-16",
+        "value": 1
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0
+      }
+    ],
+    "bow/Governance/Governance_Pass_Rate": [
+      {
+        "label": "2026-11-02",
+        "value": 62
+      },
+      {
+        "label": "2026-11-09",
+        "value": 64
+      },
+      {
+        "label": "2026-11-16",
+        "value": 66
+      },
+      {
+        "label": "2026-11-23",
+        "value": 69
+      },
+      {
+        "label": "2026-11-30",
+        "value": 70
+      },
+      {
+        "label": "2026-12-07",
+        "value": 71
+      },
+      {
+        "label": "2026-12-14",
+        "value": 73
+      }
+    ],
+    "bow/Governance/Verifier_Failures": [
+      {
+        "label": "2026-11-02",
+        "value": 2
+      },
+      {
+        "label": "2026-11-09",
+        "value": 2
+      },
+      {
+        "label": "2026-11-16",
+        "value": 3
+      },
+      {
+        "label": "2026-11-23",
+        "value": 3
+      },
+      {
+        "label": "2026-11-30",
+        "value": 3
+      },
+      {
+        "label": "2026-12-07",
+        "value": 3
+      },
+      {
+        "label": "2026-12-14",
+        "value": 3
+      }
+    ],
+    "bow/Governance/Config_Drift_Rate": [
+      {
+        "label": "2026-11-02",
+        "value": 0
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0
+      }
+    ],
+    "sword/Governance/Rule_Violations": [
+      {
+        "label": "2026-11-02",
+        "value": 0.0073
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0.0073
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0.0068
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0.0065
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0.0061
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0.0058
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0.0058
+      }
+    ],
+    "sword/Governance/Governance_Review_Findings": [
+      {
+        "label": "2026-11-02",
+        "value": 3
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3
+      },
+      {
+        "label": "2026-11-16",
+        "value": 2
+      },
+      {
+        "label": "2026-11-23",
+        "value": 2
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2
+      },
+      {
+        "label": "2026-12-07",
+        "value": 2
+      },
+      {
+        "label": "2026-12-14",
+        "value": 2
+      }
+    ],
+    "sword/Governance/Kill_Chains_Disrupted": [
+      {
+        "label": "2026-11-02",
+        "value": 1
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 1
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1
+      }
+    ],
+    "sword/Governance/Kill_Chains_Detected": [
+      {
+        "label": "2026-11-02",
+        "value": 1
+      },
+      {
+        "label": "2026-11-09",
+        "value": 1
+      },
+      {
+        "label": "2026-11-16",
+        "value": 1
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 2
+      }
+    ],
+    "sword/Governance/Pending_Chain_Proposals": [
+      {
+        "label": "2026-11-02",
+        "value": 0
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0
+      }
+    ],
+    "sword/Vulnerability/Vulnerability_MTTR": [
+      {
+        "label": "2026-11-02",
+        "value": 1.5
+      },
+      {
+        "label": "2026-11-09",
+        "value": 1.6
+      },
+      {
+        "label": "2026-11-16",
+        "value": 1.5
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1.7
+      },
+      {
+        "label": "2026-11-30",
+        "value": 1.7
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1.7
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1.7
+      }
+    ],
+    "sword/Vulnerability/Open_CVEs": [
+      {
+        "label": "2026-11-02",
+        "value": 4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 4
+      },
+      {
+        "label": "2026-11-16",
+        "value": 3
+      },
+      {
+        "label": "2026-11-23",
+        "value": 3
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0
+      }
+    ],
+    "sword/Code Security/Boundary_Violations": [
+      {
+        "label": "2026-11-02",
+        "value": 4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3
+      },
+      {
+        "label": "2026-11-16",
+        "value": 3
+      },
+      {
+        "label": "2026-11-23",
+        "value": 2
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1
+      }
+    ],
+    "sword/Code Security/Secrets_Detected": [
+      {
+        "label": "2026-11-02",
+        "value": 3
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3
+      },
+      {
+        "label": "2026-11-16",
+        "value": 2
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0
+      }
+    ],
+    "sword/Audit Trail/Gate_Canary_Fault": [
+      {
+        "label": "2026-11-02",
+        "value": 0
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0
+      }
+    ],
+    "sword/Supply Chain/Deprecated_Deps": [
+      {
+        "label": "2026-11-02",
+        "value": 14
+      },
+      {
+        "label": "2026-11-09",
+        "value": 13
+      },
+      {
+        "label": "2026-11-16",
+        "value": 11
+      },
+      {
+        "label": "2026-11-23",
+        "value": 9
+      },
+      {
+        "label": "2026-11-30",
+        "value": 8
+      },
+      {
+        "label": "2026-12-07",
+        "value": 6
+      },
+      {
+        "label": "2026-12-14",
+        "value": 5
+      }
+    ],
+    "brush/Token Efficiency/Total_Cost": [
+      {
+        "label": "2026-11-02",
+        "value": 61.4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 58.2
+      },
+      {
+        "label": "2026-11-16",
+        "value": 55.9
+      },
+      {
+        "label": "2026-11-23",
+        "value": 52.3
+      },
+      {
+        "label": "2026-11-30",
+        "value": 50.1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 48.8
+      },
+      {
+        "label": "2026-12-14",
+        "value": 46.7
+      }
+    ],
+    "brush/Token Efficiency/Token_Spend": [
+      {
+        "label": "2026-11-02",
+        "value": 3760000
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3680000
+      }
+    ],
+    "brush/Token Efficiency/Cost_Per_Task": [
+      {
+        "label": "2026-11-02",
+        "value": 0.2289
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0.226
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0.2376
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0.2514
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0.2655
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0.261
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0.2759
+      }
+    ],
+    "brush/Token Efficiency/Token_Execution_Density": [
+      {
+        "label": "2026-11-02",
+        "value": 30794.4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 29884.5
+      },
+      {
+        "label": "2026-11-16",
+        "value": 28058.8
+      },
+      {
+        "label": "2026-11-23",
+        "value": 27026.4
+      },
+      {
+        "label": "2026-11-30",
+        "value": 25681.2
+      },
+      {
+        "label": "2026-12-07",
+        "value": 23588.3
+      },
+      {
+        "label": "2026-12-14",
+        "value": 22246.5
+      }
+    ],
+    "brush/Token Efficiency/Local_Routing_Share": [
+      {
+        "label": "2026-11-02",
+        "value": 29
+      },
+      {
+        "label": "2026-11-09",
+        "value": 28
+      },
+      {
+        "label": "2026-11-16",
+        "value": 30
+      },
+      {
+        "label": "2026-11-23",
+        "value": 26
+      },
+      {
+        "label": "2026-11-30",
+        "value": 24
+      },
+      {
+        "label": "2026-12-07",
+        "value": 21
+      },
+      {
+        "label": "2026-12-14",
+        "value": 17
+      }
+    ],
+    "brush/Token Efficiency/Estimated_Cost_Savings": [
+      {
+        "label": "2026-11-02",
+        "value": 234.9
+      },
+      {
+        "label": "2026-11-09",
+        "value": 271.7
+      },
+      {
+        "label": "2026-11-16",
+        "value": 274.0
+      },
+      {
+        "label": "2026-11-23",
+        "value": 291.2
+      },
+      {
+        "label": "2026-11-30",
+        "value": 270.7
+      },
+      {
+        "label": "2026-12-07",
+        "value": 298.8
+      },
+      {
+        "label": "2026-12-14",
+        "value": 302.9
+      }
+    ],
+    "brush/Code Health/Revision_Ratio": [
+      {
+        "label": "2026-11-02",
+        "value": 10.2
+      },
+      {
+        "label": "2026-11-09",
+        "value": 10.0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 11.2
+      },
+      {
+        "label": "2026-11-23",
+        "value": 10.5
+      },
+      {
+        "label": "2026-11-30",
+        "value": 11.4
+      },
+      {
+        "label": "2026-12-07",
+        "value": 12.0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 12.5
+      }
+    ],
+    "brush/Code Health/Hardcoded_Path_Incidents": [
+      {
+        "label": "2026-11-02",
+        "value": 1
+      },
+      {
+        "label": "2026-11-09",
+        "value": 1
+      },
+      {
+        "label": "2026-11-16",
+        "value": 1
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1
+      }
+    ],
+    "brush/Code Health/Root_Hygiene_Issues": [
+      {
+        "label": "2026-11-02",
+        "value": 1
+      },
+      {
+        "label": "2026-11-09",
+        "value": 1
+      },
+      {
+        "label": "2026-11-16",
+        "value": 1
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1
+      }
+    ],
+    "brush/Orchestration/Subagent_Efficiency_Index": [
+      {
+        "label": "2026-11-02",
+        "value": 58.2
+      },
+      {
+        "label": "2026-11-09",
+        "value": 60.4
+      },
+      {
+        "label": "2026-11-16",
+        "value": 58.7
+      },
+      {
+        "label": "2026-11-23",
+        "value": 64.8
+      },
+      {
+        "label": "2026-11-30",
+        "value": 69.4
+      },
+      {
+        "label": "2026-12-07",
+        "value": 70.6
+      },
+      {
+        "label": "2026-12-14",
+        "value": 71.6
+      }
+    ],
+    "brush/Orchestration/Chain_Depth_Avg": [
+      {
+        "label": "2026-11-02",
+        "value": 3.2
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3.2
+      },
+      {
+        "label": "2026-11-16",
+        "value": 3.0
+      },
+      {
+        "label": "2026-11-23",
+        "value": 2.9
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2.8
+      },
+      {
+        "label": "2026-12-07",
+        "value": 2.5
+      },
+      {
+        "label": "2026-12-14",
+        "value": 2.6
+      }
+    ],
+    "brush/Architecture/Architecture_Scorecard_Grade": [
+      {
+        "label": "2026-11-02",
+        "value": 79.5
+      },
+      {
+        "label": "2026-11-09",
+        "value": 81.0
+      },
+      {
+        "label": "2026-11-16",
+        "value": 82.4
+      },
+      {
+        "label": "2026-11-23",
+        "value": 84.1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 85.0
+      },
+      {
+        "label": "2026-12-07",
+        "value": 86.3
+      },
+      {
+        "label": "2026-12-14",
+        "value": 86.8
+      }
+    ],
+    "arts/Output Quality/Slop_Density": [
+      {
+        "label": "2026-11-02",
+        "value": 4.9
+      },
+      {
+        "label": "2026-11-09",
+        "value": 4.2
+      },
+      {
+        "label": "2026-11-16",
+        "value": 3.6
+      },
+      {
+        "label": "2026-11-23",
+        "value": 2.8
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2.3
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1.9
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1.6
+      }
+    ],
+    "arts/Interaction/Frustration_Signals": [
+      {
+        "label": "2026-11-02",
+        "value": 0.0215
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0.0216
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0.0206
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0.0193
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0.0193
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0.0181
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0.0175
+      }
+    ],
+    "arts/Interaction/Rework_Loops": [
+      {
+        "label": "2026-11-02",
+        "value": 0.0153
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0.014
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0.0132
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0.013
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0.0128
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0.0118
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0.0112
+      }
+    ],
+    "arts/Process/Simplify_Runs": [
+      {
+        "label": "2026-11-02",
+        "value": 9
+      },
+      {
+        "label": "2026-11-09",
+        "value": 9
+      },
+      {
+        "label": "2026-11-16",
+        "value": 9
+      },
+      {
+        "label": "2026-11-23",
+        "value": 10
+      },
+      {
+        "label": "2026-11-30",
+        "value": 10
+      },
+      {
+        "label": "2026-12-07",
+        "value": 11
+      },
+      {
+        "label": "2026-12-14",
+        "value": 10
+      }
+    ],
+    "arts/Process/Simplify_Age": [
+      {
+        "label": "2026-11-02",
+        "value": 0.5372
+      },
+      {
+        "label": "2026-11-09",
+        "value": 0.5322
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0.5166
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0.4952
+      },
+      {
+        "label": "2026-11-30",
+        "value": 0.4554
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0.4433
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0.4127
+      }
+    ],
+    "arts/Docs/Doc_Parity_Issues": [
+      {
+        "label": "2026-11-02",
+        "value": 12
+      },
+      {
+        "label": "2026-11-09",
+        "value": 14
+      },
+      {
+        "label": "2026-11-16",
+        "value": 15
+      },
+      {
+        "label": "2026-11-23",
+        "value": 18
+      },
+      {
+        "label": "2026-11-30",
+        "value": 21
+      },
+      {
+        "label": "2026-12-07",
+        "value": 23
+      },
+      {
+        "label": "2026-12-14",
+        "value": 26
+      }
+    ],
+    "arts/Craft/Craft_Improvements": [
+      {
+        "label": "2026-11-02",
+        "value": 5
+      },
+      {
+        "label": "2026-11-09",
+        "value": 6
+      },
+      {
+        "label": "2026-11-16",
+        "value": 6
+      },
+      {
+        "label": "2026-11-23",
+        "value": 6
+      },
+      {
+        "label": "2026-11-30",
+        "value": 7
+      },
+      {
+        "label": "2026-12-07",
+        "value": 7
+      },
+      {
+        "label": "2026-12-14",
+        "value": 7
+      }
+    ],
+    "arts/Craft/Skill_Conflicts": [
+      {
+        "label": "2026-11-02",
+        "value": 3
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3
+      },
+      {
+        "label": "2026-11-16",
+        "value": 2
+      },
+      {
+        "label": "2026-11-23",
+        "value": 1
+      },
+      {
+        "label": "2026-11-30",
+        "value": 1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 0
+      }
+    ],
+    "arts/Knowledge/Wiki_Health_Score": [
+      {
+        "label": "2026-11-02",
+        "value": 67.5
+      },
+      {
+        "label": "2026-11-09",
+        "value": 72.5
+      },
+      {
+        "label": "2026-11-16",
+        "value": 73.5
+      },
+      {
+        "label": "2026-11-23",
+        "value": 75.4
+      },
+      {
+        "label": "2026-11-30",
+        "value": 79.7
+      },
+      {
+        "label": "2026-12-07",
+        "value": 84.1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 85.4
+      }
+    ],
+    "arts/Knowledge/Wiki_Article_Count": [
+      {
+        "label": "2026-11-02",
+        "value": 144
+      },
+      {
+        "label": "2026-11-09",
+        "value": 159
+      },
+      {
+        "label": "2026-11-16",
+        "value": 167
+      },
+      {
+        "label": "2026-11-23",
+        "value": 162
+      },
+      {
+        "label": "2026-11-30",
+        "value": 160
+      },
+      {
+        "label": "2026-12-07",
+        "value": 165
+      },
+      {
+        "label": "2026-12-14",
+        "value": 186
+      }
+    ],
+    "arts/Knowledge/Raw_Pending": [
+      {
+        "label": "2026-11-02",
+        "value": 13
+      },
+      {
+        "label": "2026-11-09",
+        "value": 12
+      },
+      {
+        "label": "2026-11-16",
+        "value": 9
+      },
+      {
+        "label": "2026-11-23",
+        "value": 8
+      },
+      {
+        "label": "2026-11-30",
+        "value": 7
+      },
+      {
+        "label": "2026-12-07",
+        "value": 6
+      },
+      {
+        "label": "2026-12-14",
+        "value": 5
+      }
+    ],
+    "arts/Knowledge/Wiki_Orphans": [
+      {
+        "label": "2026-11-02",
+        "value": 3
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3
+      },
+      {
+        "label": "2026-11-16",
+        "value": 3
+      },
+      {
+        "label": "2026-11-23",
+        "value": 2
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2
+      },
+      {
+        "label": "2026-12-07",
+        "value": 2
+      },
+      {
+        "label": "2026-12-14",
+        "value": 2
+      }
+    ],
+    "bow/Autonomic/Scheduled_Job_Failures": [
+      {
+        "label": "2026-11-02",
+        "value": 4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 3
+      },
+      {
+        "label": "2026-11-16",
+        "value": 3
+      },
+      {
+        "label": "2026-11-23",
+        "value": 2
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2
+      },
+      {
+        "label": "2026-12-07",
+        "value": 2
+      },
+      {
+        "label": "2026-12-14",
+        "value": 2
+      }
+    ],
+    "bow/Autonomic/Stale_Branch_Count": [
+      {
+        "label": "2026-11-02",
+        "value": 31
+      },
+      {
+        "label": "2026-11-09",
+        "value": 28
+      },
+      {
+        "label": "2026-11-16",
+        "value": 24
+      },
+      {
+        "label": "2026-11-23",
+        "value": 22
+      },
+      {
+        "label": "2026-11-30",
+        "value": 18
+      },
+      {
+        "label": "2026-12-07",
+        "value": 16
+      },
+      {
+        "label": "2026-12-14",
+        "value": 14
+      }
+    ],
+    "sword/Governance/Kill_Chains_Open": [
+      {
+        "label": "2026-11-02",
+        "value": 0
+      },
+      {
+        "label": "2026-11-09",
+        "value": 1
+      },
+      {
+        "label": "2026-11-16",
+        "value": 0
+      },
+      {
+        "label": "2026-11-23",
+        "value": 0
+      },
+      {
+        "label": "2026-11-30",
+        "value": 1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 0
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1
+      }
+    ],
+    "brush/Code Health/Unbounded_Wait_Count": [
+      {
+        "label": "2026-11-02",
+        "value": 5
+      },
+      {
+        "label": "2026-11-09",
+        "value": 5
+      },
+      {
+        "label": "2026-11-16",
+        "value": 4
+      },
+      {
+        "label": "2026-11-23",
+        "value": 3
+      },
+      {
+        "label": "2026-11-30",
+        "value": 3
+      },
+      {
+        "label": "2026-12-07",
+        "value": 2
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1
+      }
+    ],
+    "brush/Knowledge Retrieval/Retrieval_Latency_P95_ms": [
+      {
+        "label": "2026-11-02",
+        "value": 910
+      },
+      {
+        "label": "2026-11-09",
+        "value": 880
+      },
+      {
+        "label": "2026-11-16",
+        "value": 820
+      },
+      {
+        "label": "2026-11-23",
+        "value": 790
+      },
+      {
+        "label": "2026-11-30",
+        "value": 720
+      },
+      {
+        "label": "2026-12-07",
+        "value": 700
+      },
+      {
+        "label": "2026-12-14",
+        "value": 660
+      }
+    ],
+    "brush/Knowledge Retrieval/Retrieval_Search_Failures": [
+      {
+        "label": "2026-11-02",
+        "value": 6
+      },
+      {
+        "label": "2026-11-09",
+        "value": 4
+      },
+      {
+        "label": "2026-11-16",
+        "value": 5
+      },
+      {
+        "label": "2026-11-23",
+        "value": 3
+      },
+      {
+        "label": "2026-11-30",
+        "value": 2
+      },
+      {
+        "label": "2026-12-07",
+        "value": 1
+      },
+      {
+        "label": "2026-12-14",
+        "value": 1
+      }
+    ],
+    "arts/Knowledge/OKF_Conformance": [
+      {
+        "label": "2026-11-02",
+        "value": 88.4
+      },
+      {
+        "label": "2026-11-09",
+        "value": 89.9
+      },
+      {
+        "label": "2026-11-16",
+        "value": 91.2
+      },
+      {
+        "label": "2026-11-23",
+        "value": 93.0
+      },
+      {
+        "label": "2026-11-30",
+        "value": 94.1
+      },
+      {
+        "label": "2026-12-07",
+        "value": 95.6
+      },
+      {
+        "label": "2026-12-14",
+        "value": 96.8
+      }
+    ],
+    "arts/Knowledge/Index_Drift": [
+      {
+        "label": "2026-11-02",
+        "value": 9
+      },
+      {
+        "label": "2026-11-09",
+        "value": 8
+      },
+      {
+        "label": "2026-11-16",
+        "value": 8
+      },
+      {
+        "label": "2026-11-23",
+        "value": 6
+      },
+      {
+        "label": "2026-11-30",
+        "value": 5
+      },
+      {
+        "label": "2026-12-07",
+        "value": 4
+      },
+      {
+        "label": "2026-12-14",
+        "value": 3
+      }
+    ]
+  },
+  "advisory_reflexes": [
+    {
+      "id": "metric:arts:Doc_Parity_Issues",
+      "tier": "HIGH",
+      "category": "Arts pillar",
+      "source": "metric",
+      "trigger": "2.3σ above the 7-run mean (18.4)",
+      "target": "this repo",
+      "message": "Doc Parity Issues is at 30. Run /wiki on this repo.",
+      "command": "/wiki",
+      "last_fired": null,
+      "status": "active",
+      "maturity": "APPLY",
+      "reflex_ready": true,
+      "mechanism_status": "no_mechanism",
+      "kind": "advisory",
+      "auto_remediable": false
+    },
+    {
+      "id": "metric:brush:Local_Routing_Share",
+      "tier": "HIGH",
+      "category": "Brush pillar",
+      "source": "metric",
+      "trigger": "past the 25.8 limit (needs 4+ runs for σ)",
+      "target": "this repo",
+      "message": "Local Routing Share is at 14. Run /model-selector on this repo.",
+      "command": "/model-selector",
+      "last_fired": null,
+      "status": "active",
+      "maturity": "APPLY",
+      "reflex_ready": true,
+      "mechanism_status": "no_mechanism",
+      "kind": "mis_route",
+      "auto_remediable": false
+    },
+    {
+      "id": "metric:sword:Kill_Chains_Open",
+      "tier": "MEDIUM",
+      "category": "Sword pillar",
+      "source": "metric",
+      "trigger": "1.1σ above the 7-run mean (0.4)",
+      "target": "this repo",
+      "message": "Kill Chains Open is at 1. Run /guard on this repo.",
+      "command": "/guard",
+      "last_fired": null,
+      "status": "active",
+      "maturity": "APPLY",
+      "reflex_ready": true,
+      "mechanism_status": "no_mechanism",
+      "kind": "mis_route",
+      "auto_remediable": false
+    }
+  ]
 }

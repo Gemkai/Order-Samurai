@@ -32,23 +32,23 @@ export function UpdateBanner({ version, isDemo }: { version?: VersionStatus; isD
   }
   return (
     <div className="mono" role="status" style={{
-      marginBottom: 16, padding: "11px 16px", borderRadius: 8,
-      border: "1px solid var(--bow)", background: "rgba(250,204,21,0.07)",
-      color: "var(--bow)", fontSize: "0.75rem", display: "flex",
+      marginBottom: 16, padding: "11px 16px", borderRadius: "var(--corner-m)",
+      border: "1px solid var(--bow)", background: "var(--warn-bg)",
+      color: "var(--bow)", fontSize: "var(--text-label)", display: "flex",
       alignItems: "center", gap: 12, flexWrap: "wrap",
     }}>
       <span style={{ fontWeight: 700, letterSpacing: 1.5 }}>⬆ UPDATE AVAILABLE</span>
-      <span style={{ color: "rgba(255,255,255,0.78)" }}>
+      <span style={{ color: "var(--text-strong)" }}>
         Order Samurai v{version.latest_version} is out (you have v{version.current_version ?? "unknown"}).
         Rerun the installer to update; your license and settings are kept.
       </span>
-      <code style={{ color: "rgba(255,255,255,0.9)", userSelect: "all" }}>{command}</code>
+      <code style={{ color: "var(--text-strong)", userSelect: "all" }}>{command}</code>
       <button type="button" onClick={onCopy} className="mono" style={{
-        padding: "4px 10px", borderRadius: 6, border: "1px solid var(--bow)",
-        background: "transparent", color: "var(--bow)", cursor: "pointer", fontSize: "0.75rem",
+        padding: "4px 10px", borderRadius: "var(--corner-s)", border: "1px solid var(--bow)",
+        background: "transparent", color: "var(--bow)", cursor: "pointer", fontSize: "var(--text-label)",
       }}>{copy === "copied" ? "Copied" : "Copy update command"}</button>
       {copy === "failed" && (
-        <span style={{ color: "rgba(255,255,255,0.6)" }}>Copy failed; select the command above.</span>
+        <span style={{ color: "var(--text-soft)" }}>Copy failed; select the command above.</span>
       )}
     </div>
   )
