@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Pro: a rival for the dashboard's agents. After an agent writes its report, a second tool from another company tries to refute each finding and marks it confirmed, refuted or suspect, with the reason. A patch whose finding was refuted is kept out of the review queue. It needs two of Claude Code, Codex, Gemini CLI and Grok Build, and it is off until you turn it on with `samurai agents rival auto`, because it sends the report and its evidence to that second provider under your own account.
+
+### Changed
+
+- The agents number their findings. The dashboard stops a run after 10 minutes instead of 5, to leave time for the rival.
+
+### Fixed
+
+- The agents start in Codex 0.166. They passed `--web-search`, which that version rejects, so every Codex run failed there.
+
 ## [2.9.0] - 2026-12-30
 
 ### Changed

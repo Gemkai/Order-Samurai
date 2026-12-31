@@ -48,7 +48,8 @@ function requireLocalTrusted(req: Request, res: Response, next: NextFunction): v
 }
 
 // ── Agent runs (bin/run_agent.py, read-only) ─────────────────────────────────
-const EXEC_TIMEOUT_MS = 5 * 60 * 1000 // 5 minutes
+const EXEC_TIMEOUT_MINUTES = 10 // an agent, then its rival (the limits in bin/run_agent.py add up to less)
+const EXEC_TIMEOUT_MS = EXEC_TIMEOUT_MINUTES * 60 * 1000
 let execChild: ChildProcess | null = null
 
 /** Commands currently executing in spawnExec — used for cross-channel dedup with ReflexEngine (#11) */
@@ -153,7 +154,7 @@ function spawnExec(command: string, scope?: string): void {
     execChild = null
     settled = true
     broadcast({ type: 'exec_status', status: 'error' as RoninStatus })
-    broadcast({ type: 'exec_output', line: 'Error: exec timed out after 5 minutes' })
+    broadcast({ type: 'exec_output', line: `Error: exec timed out after ${EXEC_TIMEOUT_MINUTES} minutes` })
   }, EXEC_TIMEOUT_MS)
 
   let outputBuffer = ''
