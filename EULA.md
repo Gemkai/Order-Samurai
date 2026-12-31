@@ -1,6 +1,6 @@
 # Order Samurai — End User License Agreement (EULA)
 
-*Effective Date: July 20, 2026*
+*Effective Date: December 31, 2026*
 
 This End User License Agreement ("Agreement") is a legal agreement between you ("Licensee" or "You") and **Order Samurai** ("Licensor") for the Order Samurai software application, including open-source components and commercial Pro extensions.
 
@@ -27,13 +27,17 @@ All purchases of Order Samurai Pro are backed by an unconditional **14-day 100% 
 
 ## 4. Maintenance & Support
 
-Pro perpetual licenses include all minor and major software updates for Order Samurai Pro. Support is provided via GitHub issues and email (`support@agentica-llc.biz`).
+Pro perpetual licenses include all minor and major software updates for Order Samurai Pro.
+
+"Order Samurai Pro" means the features listed in Section 1, and any other feature Licensor releases as part of the Pro tier. It does not include products or services sold separately, such as compliance evidence packs, framework mappings, readiness reviews or consulting. Those have their own price and terms, even when they work with Order Samurai Pro.
+
+Support is provided via GitHub issues and email (`support@agentica-llc.biz`).
 
 ---
 
 ## 5. Security & Liability Disclaimer
 
-Order Samurai provides local security enforcement for coding agents. Order Samurai is provided **"AS IS"** without warranties of any kind. Licensor's maximum total liability under this Agreement is limited to $199 USD.
+Order Samurai provides local security enforcement for coding agents. Order Samurai is provided **"AS IS"** without warranties of any kind. Licensor's maximum total liability under this Agreement is limited to $199 USD. Products and services sold separately are covered by their own agreement, not this one.
 
 ---
 
