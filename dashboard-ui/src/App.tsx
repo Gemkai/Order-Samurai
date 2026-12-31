@@ -15,6 +15,7 @@ import { PillarGrid } from "@/components/PillarGrid"
 import { PillarPage } from "@/components/PillarPage"
 import { ProBanner } from "@/components/ProBanner"
 import { ReflexPanel, type ReflexProps } from "@/components/ReflexList"
+import { RivalSetting } from "@/components/RivalSetting"
 import { RemediationPanel } from "@/components/RemediationPanel"
 import { ReportsLog } from "@/components/ReportsLog"
 import { ScoringRubric } from "@/components/ScoringRubric"
@@ -381,6 +382,7 @@ function Overview({ payload, onSelect, reflexProps, isDemo }: { payload: WIDPayl
   return (
     <section className="page-enter">
       <ReflexPanel reflexes={visibleReflexes(payload)} na={visibleAttention(payload)} {...reflexProps} />
+      {!isDemo && <RivalSetting />}
       <PillarGrid payload={payload} onSelect={onSelect} isDemo={isDemo} />
       {isProEntitled(payload) ? (
         <div style={{ marginTop: 28 }}>
