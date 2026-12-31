@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import type { AgentFinding, AgentReport, FindingVerdict } from "@/lib/agent-report"
 
 const VERDICTS: Record<FindingVerdict, { label: string; pill: string; edge: string }> = {
@@ -14,11 +14,11 @@ const text: CSSProperties = {
 }
 const small: CSSProperties = { ...text, fontSize: "var(--text-caption)", color: "var(--text-soft)" }
 /** Bold, code and list dashes, as the tools write them. Everything else stays plain text, so nothing in a report runs. */
-function rich(source: string) {
+function rich(source: string): ReactNode[] {
   return source.replace(/^( *)[-*] /gm, "$1\u2022 ").split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).map((part, i) =>
     i % 2 === 0 ? part : part[0] === "`"
       ? <code key={i}>{part.slice(1, -1)}</code>
-      : <strong key={i}>{part.slice(2, -2)}</strong>)
+      : <strong key={i}>{rich(part.slice(2, -2))}</strong>)
 }
 const heading: CSSProperties = { ...text, fontWeight: 600, color: "var(--foreground)" }
 const row: CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "4px 12px" }

@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from agentica_core import verify_secrets as vs
 
@@ -79,7 +80,8 @@ def test_default_roots_cover_source_control_plane_without_runtime_logs():
     assert f"{governance}/agentica_core" in roots
     assert f"{governance}/api/src" in roots
     assert f"{governance}/dashboard-ui/src" in roots
-    assert f"{governance}/Order Samurai/bin" in roots
-    assert f"{governance}/Order Samurai/config" in roots
-    assert f"{governance}/Order Samurai/execution" in roots
-    assert f"{governance}/Order Samurai/state/logs" not in roots
+    pack = f"{governance}/Order Samurai" if (vs._THIS.parents[1] / "Order Samurai").is_dir() else governance
+    for folder in ("bin", "config", "execution", "scouts"):
+        assert f"{pack}/{folder}" in roots
+        assert Path(pack, folder).is_dir()  # a folder that is not there is skipped without a word
+    assert f"{pack}/state/logs" not in roots
