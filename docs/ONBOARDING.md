@@ -313,12 +313,12 @@ You should see `Order Samurai — PRO tier` with your machine name and activatio
   a git checkout; the standard download is not one, so there use the patch as a guide. The
   Security pillar's agents are in Free.
 - **The rival**: a second tool from another company tries to refute each finding in an agent's
-  report and marks it confirmed, refuted or suspect. It is off until you run
-  `samurai agents rival auto` (or name one tool), because the report and its evidence then also
-  go to that second provider, under your own account and quota. It needs two of the four tools,
-  both signed in. With only one, or when the rival fails, the report says "No independent check".
-  A patch whose finding was refuted is kept next to the report instead of in your review queue.
-  `samurai agents rival off` stops it.
+  report and marks it confirmed, refuted or suspect. It is off until you turn it on, on the
+  dashboard's Overview or with `samurai agents rival auto` (or name one tool), because the
+  report and its evidence then also go to that second provider, under your own account and quota. It needs
+  two of the four tools, both signed in. With only one, or when the rival fails, the report
+  says "No independent check". A patch whose finding was refuted is kept next to the report
+  instead of in your review queue. `samurai agents rival off` stops it.
 - **The rival with one tool and an OpenAI API key**: `samurai agents rival openai` sends the report
   and its evidence straight to OpenAI's API instead of to a second tool. OpenAI bills each check to
   your key; the most it should cost is shown before the check, and the tokens used after it. It

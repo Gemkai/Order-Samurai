@@ -238,6 +238,15 @@ def rival_problem(value: str) -> str:
     return ""
 
 
+def rival_status() -> dict:
+    """For the dashboard. It offers what is in "installed", so OpenAI is in there once a key is found."""
+    from agentica_core import licensing
+    ready = [*installed_tools(), *(["openai"] if api_rival.key()[0] else [])]
+    return {"pro": bool(licensing.is_pro()), "setting": rival_setting(), "installed": ready,
+            "tools": RIVAL_NAMES, "notices": {v: rival_notice(v) for v in ("auto", *RIVAL_NAMES)},
+            "problems": {v: rival_problem(v) for v in ("auto", *RIVAL_NAMES)}}
+
+
 def set_rival(value: str) -> int:
     from agentica_core import licensing
     path = rival_path()
@@ -528,6 +537,12 @@ def ask_rival(tool: str, binary: str, prompt: str, limit: float, cwd: str | Path
     return api_rival.ask(prompt, limit) if tool == "openai" else run_tool(tool, binary, prompt, limit, cwd)
 
 
+def without_check_heading(report: str) -> str:
+    """The report with any "Independent check" heading of its own made plain text. Only the rival's part may carry
+    that heading, or the author could write its own verdicts and have them read as the rival's."""
+    return re.sub(r"^([ \t>]*)(#+[ \t]*[*_]*independent check)", r"\1\\\2", report, flags=re.IGNORECASE | re.MULTILINE)
+
+
 def challenge(setting: str, author: str, title: str, report: str, evidence: str) -> tuple[str, dict[int, tuple[str, str]]]:
     """(the "Independent check" part of the report, the verdicts). It never fails the run: whatever goes
     wrong here leaves the findings unchecked, and says so."""
@@ -649,6 +664,7 @@ def main(argv: list[str] | None = None) -> int:
     what.add_argument("--command", help="a dashboard command, such as /security-audit")
     what.add_argument("--agent", help="an agent by name")
     what.add_argument("--list", action="store_true", help="list the agents")
+    what.add_argument("--rival-status", action="store_true", help="print the rival's setting as JSON")
     what.add_argument("--rival", choices=("auto", *RIVAL_NAMES, "off"),
                       help="let a second tool, or OpenAI on your API key, try to refute each report's findings (Pro), or turn that off")
     parser.add_argument("--scope", help="concentrate on this project")
@@ -656,6 +672,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 
+    if args.rival_status:
+        print(json.dumps(rival_status()))
+        return 0
     if args.rival:
         return set_rival(args.rival)
     agents = load_agents()
@@ -697,7 +716,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     whole, (report, patch) = report, split_patch(report)
-    report = _hide(report)
+    report = without_check_heading(_hide(report))
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     saved = ROOT / "state" / "agent_reports" / f"{stamp}-{name}.md"
     saved.parent.mkdir(parents=True, exist_ok=True)

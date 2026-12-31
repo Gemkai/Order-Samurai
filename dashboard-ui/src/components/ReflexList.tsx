@@ -4,6 +4,8 @@ import { X, Zap, Swords, AlertTriangle, ChevronLeft, ChevronRight } from "lucide
 import type { Reflex, NeedsAttention } from "@/types"
 import { REFLEX_TIER } from "@/components/reflex-values"
 import type { DojoProps } from "@/hooks/useDojo"
+import { AgentReportView } from "@/components/AgentReport"
+import { parseAgentReport } from "@/lib/agent-report"
 
 export type ReflexProps = {
   isDemo?: boolean
@@ -48,6 +50,7 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
   const execRunning = isActiveExec && dojoProps?.execStatus === 'running'
   const execDone    = isActiveExec && dojoProps?.execStatus === 'done'
   const execError   = isActiveExec && dojoProps?.execStatus === 'error'
+  const report = isActiveExec ? parseAgentReport(dojoProps!.execOutput) : null
   // ReflexEngine is autonomously handling this reflex 
   const isAutoHandling = dojoProps?.activeReflexIds?.has(r.id) ?? false
   const pendingApproval = dojoProps?.reflexPendingApprovals?.get(r.id) ?? null
@@ -219,12 +222,12 @@ function ReflexDeck({ group, items, onSelect, onDismiss, dojoProps, stuckReflexI
               background: "var(--well)",
               border: `1px solid ${tint(t.color, 13)}`,
               borderRadius: "var(--corner-s)",
-              padding: "5px 8px",
-              maxHeight: 280,
+              padding: report ? 12 : "5px 8px",
+              maxHeight: report ? "min(70vh, 640px)" : 280,
               overflowY: "auto",
             }}
           >
-            {dojoProps!.execOutput.map((line, i) => (
+            {report ? <AgentReportView report={report} /> : dojoProps!.execOutput.map((line, i) => (
               <div key={i} style={{ fontSize: "var(--text-caption)", color: t.color, opacity: 0.85, lineHeight: 1.6, fontFamily: "JetBrains Mono, monospace" }}>
                 {line}
               </div>

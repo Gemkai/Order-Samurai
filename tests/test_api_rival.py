@@ -166,3 +166,14 @@ def test_a_claude_run_says_when_it_bills_an_api_key(duel):  # noqa: F811
     assert said not in duel.run("--agent", "security").stdout
     assert said in duel.run("--agent", "security", ANTHROPIC_API_KEY="stand-in").stdout
     assert said not in duel.run("--agent", "security", ANTHROPIC_API_KEY="stand-in", CLAUDE_CODE_USE_VERTEX="1").stdout
+
+
+def test_the_dashboard_offers_it_once_there_is_a_key(openai):
+    status = json.loads(openai.run("--rival-status").stdout)
+    assert status["installed"] == ["claude", "openai"] and status["tools"]["openai"] == "OpenAI"
+    assert "your own API key" in status["notices"]["openai"] and status["problems"]["openai"] == ""
+    r = openai.run("--rival-status", OPENAI_API_KEY="")
+    status = json.loads(r.stdout)
+    assert status["installed"] == ["claude"] and "No OpenAI API key was found" in status["problems"]["openai"]
+    assert not openai.calls  # looking at the setting asks OpenAI nothing
+    nowhere(openai, r)
