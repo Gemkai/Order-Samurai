@@ -1817,10 +1817,11 @@ def cmd_agents(args):
             setting = run_agent.rival_setting()
             print({"off": "The rival is off. Turn it on (Pro) with: samurai agents rival auto",
                    "auto": "The rival is on: the first installed tool from another company checks each report."}.get(
-                       setting) or f"The rival is on: {run_agent.TOOLS[setting]} checks each report.")
+                       setting) or f"The rival is on: {run_agent.RIVAL_NAMES[setting]} checks each report"
+                  + (", billed to your API key." if setting == "openai" else "."))
             return 0
-        if args.name not in (*run_agent.TOOLS, "auto", "off"):
-            print(f"Choose one of: {', '.join(run_agent.TOOLS)}, auto, off.", file=sys.stderr)
+        if args.name not in (*run_agent.RIVAL_NAMES, "auto", "off"):
+            print(f"Choose one of: {', '.join(run_agent.RIVAL_NAMES)}, auto, off.", file=sys.stderr)
             return 2
         return run_agent.set_rival(args.name)
     if args.action == "use":
@@ -2137,7 +2138,7 @@ def main():
     agents_parser.add_argument("action", nargs="?", choices=("list", "run", "use", "rival"), default="list")
     agents_parser.add_argument("name", nargs="?",
                                help="run: the agent's name; use: claude, codex, gemini, grok, or auto (the first one found); "
-                                    "rival (Pro): the tool that tries to refute each report, or auto, or off")
+                                    "rival (Pro): the tool that tries to refute each report, openai (your API key), auto, or off")
     rec_parser = subparsers.add_parser("recorder", help="Turn the optional Claude Code session recorder on or off")
     rec_parser.add_argument("action", choices=["on", "off", "status"])
 

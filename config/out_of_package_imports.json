@@ -353,7 +353,9 @@
     {
       "file": "bin/run_agent.py",
       "symbol": "<module>",
-      "imports": [],
+      "imports": [
+        "api_rival"
+      ],
       "path_calls": [
         "sys.path.insert"
       ],
