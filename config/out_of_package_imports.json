@@ -1089,6 +1089,15 @@
       "class": "test-governance-seam"
     },
     {
+      "file": "tests/test_api_rival.py",
+      "symbol": "openai",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ]
+    },
+    {
       "file": "tests/test_baseline_audit_profile.py",
       "symbol": "_run",
       "class": "test-harness-unresolved",

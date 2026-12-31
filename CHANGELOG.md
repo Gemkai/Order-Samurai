@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Pro: a rival for the dashboard's agents. After an agent writes its report, a second tool from another company tries to refute each finding and marks it confirmed, refuted or suspect, with the reason. A patch whose finding was refuted is kept out of the review queue. It needs two of Claude Code, Codex, Gemini CLI and Grok Build, and it is off until you turn it on in the dashboard or with `samurai agents rival auto`, because it sends the report and its evidence to that second provider under your own account.
 - The dashboard shows an agent's report as a list of findings, each with the rival's verdict and reason, instead of raw text.
+- Pro: the rival can run on an OpenAI API key instead of a second tool (`samurai agents rival openai`). It gets the report and the evidence, not your files. Each check is billed to your key, with an estimate before it and the tokens used after it. The key comes from `OPENAI_API_KEY` or the system keychain.
+- An agent run says so when `ANTHROPIC_API_KEY` is set and Claude Code will bill that key instead of a subscription.
 
 ### Changed
 

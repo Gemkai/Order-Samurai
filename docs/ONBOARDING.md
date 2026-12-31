@@ -319,6 +319,17 @@ You should see `Order Samurai — PRO tier` with your machine name and activatio
   two of the four tools, both signed in. With only one, or when the rival fails, the report
   says "No independent check". A patch whose finding was refuted is kept next to the report
   instead of in your review queue. `samurai agents rival off` stops it.
+- **The rival with one tool and an OpenAI API key**: `samurai agents rival openai` sends the report
+  and its evidence straight to OpenAI's API instead of to a second tool. OpenAI bills each check to
+  your key; the most it should cost is shown before the check, and the tokens used after it. It
+  gets only that text and can't open files, so it may answer "suspect" more often. It doesn't check
+  reports written by Codex, which runs the same company's models, and `auto` never uses your key.
+  Make a key just for this, with a monthly spending limit. Save it in the macOS keychain with
+  `security add-generic-password -a "$USER" -s order-samurai-openai -w` (it asks for the key), on
+  Linux with `secret-tool store --label="Order Samurai" service order-samurai-openai`, or set
+  `OPENAI_API_KEY`. Order Samurai never writes the key to a file.
+- **Who pays for an agent run**: the account your tool is signed in to. If `ANTHROPIC_API_KEY` is
+  set, Claude Code bills agent runs to that key even if you have a subscription; the run says so.
 - **Bow, Brush and Arts pillars** and the full report history: open the dashboard (Part 1).
 - **Repair review**: inspect staged patches and their validation evidence before explicitly
   approving and applying a change. A Pro license does not authorize
