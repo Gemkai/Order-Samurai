@@ -353,9 +353,7 @@
     {
       "file": "bin/run_agent.py",
       "symbol": "<module>",
-      "imports": [
-        "api_rival"
-      ],
+      "imports": [],
       "path_calls": [
         "sys.path.insert"
       ],
@@ -1089,6 +1087,15 @@
         "sys.path.insert"
       ],
       "class": "test-governance-seam"
+    },
+    {
+      "file": "tests/test_api_rival.py",
+      "symbol": "openai",
+      "class": "test-harness-unresolved",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ]
     },
     {
       "file": "tests/test_baseline_audit_profile.py",
