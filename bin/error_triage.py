@@ -196,7 +196,8 @@ def _real_records(window_days: int) -> list[dict]:
     which holds agentica_core). A MUTATING clone (read_only:false) is run from a git worktree at
     .tmp/worktrees/<...>/bin/, where parents[2] has no agentica_core — such a clone must resolve
     the Governance root differently (e.g. an absolute ORDER_SAMURAI_ROOT-relative import)."""
-    governance_root = Path(__file__).resolve().parents[2]
+    governance_root = next((p for p in Path(__file__).resolve().parents if (p / "agentica_core").is_dir()),
+                           Path(__file__).resolve().parents[1])
     if str(governance_root) not in sys.path:
         sys.path.insert(0, str(governance_root))
     from agentica_core.aggregate import load_records, list_platforms, _within_days  # noqa: E402

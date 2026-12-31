@@ -106,7 +106,7 @@ def test_a_rival_that_hangs_is_stopped_and_the_report_stays(duel, monkeypatch, t
     monkeypatch.setattr(run_agent, "installed_tools", lambda: {"codex": str(duel.home / "path/codex")})
     monkeypatch.setattr(run_agent, "RIVAL_TRY_S", 0.5)
     text, found = run_agent.challenge("codex", "claude", "Security", FINDINGS, "")
-    assert not found and "No independent check" in text and "did not finish in" in text
+    assert not found and "No independent check" in text and "Codex did not finish the check: no answer within" in text
 
 
 def test_a_run_stopped_during_the_check_keeps_the_report_as_unchecked(duel):
@@ -164,7 +164,7 @@ def test_the_tools_get_none_of_the_users_other_tools_instructions(duel):
     duel.turn("grok")
     assert duel.run("--agent", "security").returncode == 0
     env = json.loads((duel.home / "env").read_text())
-    assert env["GROK_CLAUDE_RULES_ENABLED"] == env["GROK_CLAUDE_AGENTS_ENABLED"] == "false"
+    assert env["GROK_CLAUDE_RULES_ENABLED"] == env["GROK_CLAUDE_AGENTS_ENABLED"] == env["GROK_CLAUDE_MCPS_ENABLED"] == "false"
     assert "GROK_CLAUDE_HOOKS_ENABLED" not in env  # the guard may be one of them
     assert "do not open files they point to" in duel.call("grok")["prompt"]
 

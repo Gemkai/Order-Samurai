@@ -27,6 +27,14 @@
       "visibility": "visible",
       "surface": "ModuleNotFoundError traceback and non-zero exit (uncaught at this site)"
     },
+    "governance-root-search": {
+      "target": "the nearest directory at or above the script's own folder that holds agentica_core (the tree root in a shipped tree, <monorepo>/Governance in the monorepo), or the tree root when none does",
+      "reason": "One spelling for both layouts: the search finds agentica_core in-tree when shipped and one level higher in the monorepo.",
+      "degrade": "None in a shipped tree: agentica_core ships beside bin/, so the search stops at the tree root and never reaches its parent. If agentica_core is missing, the import after this insert raises ModuleNotFoundError.",
+      "visibility": "visible",
+      "surface": "ModuleNotFoundError traceback and non-zero exit (uncaught at this site)",
+      "provenance": "unresolved"
+    },
     "test-harness-unresolved": {
       "target": "a shipped script or module, or a test-built copy of one, addressed through a fixture, a parameter or tmp_path (not resolvable statically)",
       "reason": "Test harness: runs or loads the product the way a user does (a child interpreter, a loader by path, or a root on sys.path), usually inside a temporary sandbox.",
@@ -300,7 +308,7 @@
       "path_calls": [
         "sys.path.insert"
       ],
-      "class": "governance-root-seam"
+      "class": "governance-root-search"
     },
     {
       "file": "bin/codebase_deps_audit.py",
@@ -336,7 +344,7 @@
       "path_calls": [
         "sys.path.insert"
       ],
-      "class": "governance-root-seam"
+      "class": "governance-root-search"
     },
     {
       "file": "bin/first_blood.py",
@@ -592,7 +600,7 @@
       "path_calls": [
         "sys.path.insert"
       ],
-      "class": "governance-root-seam",
+      "class": "governance-root-search",
       "degrade": "The import failure inside _live_payload is caught by main(): verdict 'error', exit 2 (fails open: the caller proceeds to the skill).",
       "surface": "emitted verdict 'error' with the exception text, exit code 2"
     },
@@ -604,7 +612,7 @@
         "sys.path.insert"
       ],
       "scope": "public-only",
-      "class": "governance-root-seam",
+      "class": "governance-root-search",
       "visibility": "visible",
       "surface": "ModuleNotFoundError traceback and non-zero exit when agentica_core is not importable (run from an uninstalled clone)"
     },
@@ -626,7 +634,7 @@
       "path_calls": [
         "sys.path.insert"
       ],
-      "class": "governance-root-seam"
+      "class": "governance-root-search"
     },
     {
       "file": "bin/secret_scrubber_realtime.py",
@@ -665,7 +673,7 @@
       "path_calls": [
         "sys.path.insert"
       ],
-      "class": "governance-root-seam",
+      "class": "governance-root-search",
       "visibility": "visible",
       "surface": "_conflicts_path() returns None: the sink write is skipped and _real_groups() reports calibrated False; _live_fail_threshold() raises ModuleNotFoundError"
     },
@@ -676,7 +684,7 @@
       "path_calls": [
         "sys.path.insert"
       ],
-      "class": "governance-root-seam"
+      "class": "governance-root-search"
     },
     {
       "file": "bin/wiki_compile.py",
@@ -685,7 +693,7 @@
       "path_calls": [
         "sys.path.insert"
       ],
-      "class": "governance-root-seam"
+      "class": "governance-root-search"
     },
     {
       "file": "bin/wiki_compile.py",
@@ -707,7 +715,7 @@
       "path_calls": [
         "sys.path.insert"
       ],
-      "class": "governance-root-seam"
+      "class": "governance-root-search"
     },
     {
       "file": "bin/wiki_link.py",
@@ -1773,6 +1781,16 @@
         "sys.path.insert"
       ],
       "class": "test-governance-seam"
+    },
+    {
+      "file": "tests/test_run_agent.py",
+      "symbol": "test_every_check_an_agent_runs_starts_in_an_installed_copy",
+      "imports": [],
+      "path_calls": [
+        "subprocess.run"
+      ],
+      "class": "test-harness-unresolved",
+      "scope": "public-only"
     },
     {
       "file": "tests/test_safe_writes.py",

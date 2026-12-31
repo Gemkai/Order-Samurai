@@ -17,7 +17,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-_GOV_ROOT = Path(__file__).resolve().parents[2]
+_GOV_ROOT = next((p for p in Path(__file__).resolve().parents if (p / "agentica_core").is_dir()),
+                 Path(__file__).resolve().parents[1])
 if str(_GOV_ROOT) not in sys.path:
     sys.path.insert(0, str(_GOV_ROOT))
 

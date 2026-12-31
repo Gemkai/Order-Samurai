@@ -222,7 +222,8 @@ def _governance_root() -> Path:
     """Resolve the Governance root (holds agentica_core) and put it on sys.path. Template caveat
     (error_triage._real_records): the wired mechanism is read_only:true so the reflex runs it from
     the REAL tree (parents[2] == Governance). --apply mutates but is a manual/escalated path."""
-    governance_root = Path(__file__).resolve().parents[2]
+    governance_root = next((p for p in Path(__file__).resolve().parents if (p / "agentica_core").is_dir()),
+                           Path(__file__).resolve().parents[1])
     if str(governance_root) not in sys.path:
         sys.path.insert(0, str(governance_root))
     return governance_root

@@ -14,10 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The agents number their findings. The dashboard stops a run after 10 minutes instead of 5, to leave time for the rival.
+- The agents number their findings. The dashboard stops a run after 15 minutes instead of 5, to leave time for the rival.
 
 ### Fixed
 
+- Seven of the dashboard's checks, including the one for leaked secrets, crashed at the start in every installed copy, because they looked for the product's own code one folder too high. An agent that ran one got the error message instead of a result.
+- Grok Build no longer starts the MCP servers from your Claude, Cursor or Codex setup when it runs as an agent.
 - The agents start in Codex 0.166. They passed `--web-search`, which that version rejects, so every Codex run failed there.
 
 ## [2.9.0] - 2026-12-30

@@ -108,7 +108,8 @@ def _governance_root() -> Path:
     (it never writes), so it is safe to run either from the live ORDER_SAMURAI_ROOT (the
     engine runs it there, before any staging worktree exists) or from a worktree — both
     resolve the same agentica_core and read seconds-fresh telemetry."""
-    governance_root = Path(__file__).resolve().parents[2]
+    governance_root = next((p for p in Path(__file__).resolve().parents if (p / "agentica_core").is_dir()),
+                           Path(__file__).resolve().parents[1])
     if str(governance_root) not in sys.path:
         sys.path.insert(0, str(governance_root))
     return governance_root

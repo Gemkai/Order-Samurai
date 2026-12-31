@@ -66,7 +66,7 @@ describe("parseAgentReport", () => {
   it("does not take a numbered heading in another section for a finding", () => {
     const report = parse("### 9. z", "## Independent check", "Codex tried to refute what Claude Code found.", "- Finding 1: **suspect**. Unclear.")
     expect(verdicts(report)).toEqual(["suspect", "unchecked"])
-    expect(report.notes).toEqual(["Not checked: Production buckets.\n### 9. z"])
+    expect(report.notes).toEqual(["Not checked:\nProduction buckets.\n### 9. z"])
   })
 
   it("keeps a refutation whose reason sounds like the check's first line", () => {
@@ -104,6 +104,15 @@ describe("AgentReportView", () => {
     expect(shown).toContain('<span class="audit-pill bad">Refuted</span>')
     expect(shown).toContain("In config.py line 8, retries are 0.")
     expect(shown).toContain("Rival: Retries default to 3.")
+  })
+
+  it("shows bold, code and lists without their marks", () => {
+    const shown = html("## Independent check", "Codex tried to refute what Claude Code found.",
+      "- Finding 1: **suspect**. See `client.ts`, 2 * 3 ** 4.")
+    expect(shown).toContain("Rival: See <code>client.ts</code>, 2 * 3 ** 4.")
+    const listed = renderToStaticMarkup(createElement(AgentReportView, { report: parseAgentReport(
+      ["## Findings", "### 1. `a.ts`", "**Real.** Two:", "- one", "  - two"])! }))
+    expect(listed).toContain("<strong>Real.</strong> Two:\n\u2022 one\n  \u2022 two")
   })
 
   it("shows no label without a rival, and never runs markup from the report", () => {
