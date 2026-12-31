@@ -13,6 +13,13 @@ const text: CSSProperties = {
   whiteSpace: "pre-wrap", overflowWrap: "anywhere",
 }
 const small: CSSProperties = { ...text, fontSize: "var(--text-caption)", color: "var(--text-soft)" }
+/** Bold, code and list dashes, as the tools write them. Everything else stays plain text, so nothing in a report runs. */
+function rich(source: string) {
+  return source.replace(/^( *)[-*] /gm, "$1\u2022 ").split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).map((part, i) =>
+    i % 2 === 0 ? part : part[0] === "`"
+      ? <code key={i}>{part.slice(1, -1)}</code>
+      : <strong key={i}>{part.slice(2, -2)}</strong>)
+}
 const heading: CSSProperties = { ...text, fontWeight: 600, color: "var(--foreground)" }
 const row: CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "4px 12px" }
 
@@ -25,11 +32,11 @@ function Finding({ finding }: { finding: AgentFinding }) {
       borderLeft: `3px solid ${verdict ? verdict.edge : "var(--line-strong)"}`,
     }}>
       <div style={row}>
-        <h5 style={{ ...heading, flex: "1 1 100%" }}>{finding.title}</h5>
+        <h5 style={{ ...heading, flex: "1 1 100%" }}>{rich(finding.title)}</h5>
         {verdict && <span className={verdict.pill}>{verdict.label}</span>}
       </div>
-      {finding.body && <p style={text}>{finding.body}</p>}
-      {finding.reason && <p style={{ ...small, paddingTop: 8, borderTop: "1px solid var(--line)" }}>{`Rival: ${finding.reason}`}</p>}
+      {finding.body && <p style={text}>{rich(finding.body)}</p>}
+      {finding.reason && <p style={{ ...small, paddingTop: 8, borderTop: "1px solid var(--line)" }}>Rival: {rich(finding.reason)}</p>}
     </li>
   )
 }
@@ -38,7 +45,7 @@ function Finding({ finding }: { finding: AgentFinding }) {
 export function AgentReportView({ report }: { report: AgentReport }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      {report.summary && <p style={text}>{report.summary}</p>}
+      {report.summary && <p style={text}>{rich(report.summary)}</p>}
       <div style={row}>
         <h4 style={heading}>Findings</h4>
         {report.checkedBy && <span style={small}>{`Checked by ${report.checkedBy}`}</span>}
@@ -52,7 +59,7 @@ export function AgentReportView({ report }: { report: AgentReport }) {
       {report.notes.length > 0 && (
         <ul aria-label="Report notes" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           {report.notes.map((note, i) => (
-            <li key={i} style={note.startsWith("Warning:") ? { ...small, color: "var(--warn)" } : small}>{note}</li>
+            <li key={i} style={note.startsWith("Warning:") ? { ...small, color: "var(--warn)" } : small}>{rich(note)}</li>
           ))}
         </ul>
       )}

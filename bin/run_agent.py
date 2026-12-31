@@ -38,10 +38,10 @@ for _path in (PRODUCT / "bin", PRODUCT if (PRODUCT / "agentica_core").is_dir() e
     sys.path.insert(0, str(_path))
 
 TOOLS = {"claude": "Claude Code", "codex": "Codex", "gemini": "Gemini CLI", "grok": "Grok Build"}
-# The dashboard stops a run after 10 minutes (api/src/server.ts): checks, agent and rivals must fit in it.
+# The dashboard stops a run after 15 minutes (api/src/server.ts): checks, agent and rivals must fit in it.
 RUN_LIMIT_S = 240
-RIVAL_LIMIT_S = 240     # for all rivals of one report together
-RIVAL_TRY_S = 180       # for one rival, so that one that hangs leaves time for the next
+RIVAL_LIMIT_S = 480     # for all rivals of one report together
+RIVAL_TRY_S = 360       # for one rival, so that one that hangs leaves time for the next
 EVIDENCE_LIMIT_S = 40   # for all checks together; they run side by side
 EVIDENCE_CHARS = 12_000  # per check
 PATCH_CHARS = 200_000
@@ -279,10 +279,12 @@ def tool_command(tool: str, binary: str, scratch: Path) -> tuple[list[str], bool
 
 
 def tool_env() -> dict[str, str]:
-    """Grok Build also loads the user's Claude, Cursor and Codex instructions unless told not to. Hooks stay
-    as they are: the guard is one. Codex has no such switch, so the prompt has to ask it."""
-    return {**os.environ, **{f"GROK_{source}_{what}_ENABLED": "false" for source in ("CLAUDE", "CURSOR", "CODEX")
-                             for what in ("RULES", "AGENTS", "SKILLS")}}
+    """Grok Build also loads the user's Claude, Cursor and Codex instructions and starts their MCP servers unless
+    told not to. It has no switch for the servers in its own config.toml; tool_command keeps it from using them.
+    Hooks stay as they are: the guard is one. Codex can't leave out AGENTS.md, so the prompt has to ask it."""
+    return {**os.environ, "GROK_MANAGED_MCPS_ENABLED": "false",
+            **{f"GROK_{source}_{what}_ENABLED": "false" for source in ("CLAUDE", "CURSOR", "CODEX")
+               for what in ("RULES", "AGENTS", "SKILLS", "MCPS")}}
 
 
 # --- Evidence ----------------------------------------------------------------------
@@ -413,7 +415,7 @@ def run_tool(tool: str, binary: str, prompt: str, limit: float = RUN_LIMIT_S,
         except subprocess.TimeoutExpired:
             stop()
             child.communicate()
-            return 1, "", f"{TOOLS[tool]} did not finish in {limit / 60:.0f} minutes"
+            return 1, "", f"no answer within {limit / 60:.0f} minutes"
         except KeyboardInterrupt:
             stop()
             raise

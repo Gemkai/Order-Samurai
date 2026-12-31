@@ -100,7 +100,8 @@ def audit(
 # ---------------------------------------------------------------------------
 
 def _governance_root() -> Path:
-    governance_root = Path(__file__).resolve().parents[2]
+    governance_root = next((p for p in Path(__file__).resolve().parents if (p / "agentica_core").is_dir()),
+                           Path(__file__).resolve().parents[1])
     if str(governance_root) not in sys.path:
         sys.path.insert(0, str(governance_root))
     return governance_root

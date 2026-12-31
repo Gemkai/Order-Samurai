@@ -98,7 +98,7 @@ export function parseAgentReport(output: string[]): AgentReport | null {
     checkedBy,
     checkNote: checkNotes.join("\n") || null,
     notes: [
-      ...sections.filter((_, i) => i !== findingsAt && i !== summaryAt).map((s) => `${s.title}: ${s.lines.join("\n")}`),
+      ...sections.filter((_, i) => i !== findingsAt && i !== summaryAt).map((s) => `${s.title}:${s.lines.length > 1 ? "\n" : " "}${s.lines.join("\n")}`),
       ...preamble.filter((line) => APPROVALS.test(line)),
       ...tail.filter((line) => !PROGRESS.test(line)),
       ...footer,

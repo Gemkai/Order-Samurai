@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -300,3 +301,19 @@ def test_stopping_the_run_stops_the_tool_and_removes_the_prompt(box):
     else:
         with pytest.raises(ProcessLookupError):
             os.kill(int(pid.read_text()), 0)
+
+
+def test_every_check_an_agent_runs_starts_in_an_installed_copy(tmp_path):
+    """They looked for agentica_core one folder above the product, which only holds in the private repository."""
+    core = tmp_path / "home" / "core"
+    shutil.copytree(ROOT, core, ignore=shutil.ignore_patterns("node_modules", ".git", ".tmp", "dist", "public", "tests"))
+    env = {"HOME": str(tmp_path / "home"), "PATH": "/usr/bin:/bin", "ORDER_SAMURAI_ROOT": str(core)}
+    broken = {}
+    for metric, config in insights.METRIC_CONFIG.items():
+        mechanism = config.get("mechanism") or {}
+        if mechanism.get("read_only") is True:
+            r = subprocess.run([sys.executable, str(core / "bin" / mechanism["script"]), *mechanism.get("args", [])],
+                               cwd=core, env=env, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+            if "Traceback" in r.stderr:
+                broken[metric] = r.stderr.strip().splitlines()[-1]
+    assert not broken

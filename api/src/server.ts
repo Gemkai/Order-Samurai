@@ -48,7 +48,7 @@ function requireLocalTrusted(req: Request, res: Response, next: NextFunction): v
 }
 
 // ── Agent runs (bin/run_agent.py, read-only) ─────────────────────────────────
-const EXEC_TIMEOUT_MINUTES = 10 // an agent, then its rival (the limits in bin/run_agent.py add up to less)
+const EXEC_TIMEOUT_MINUTES = 15 // an agent, then its rival (the limits in bin/run_agent.py add up to less)
 const EXEC_TIMEOUT_MS = EXEC_TIMEOUT_MINUTES * 60 * 1000
 let execChild: ChildProcess | null = null
 
