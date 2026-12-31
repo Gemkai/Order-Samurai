@@ -75,6 +75,7 @@ def test_one_tool_and_one_key_check_every_finding(openai):
     for text in (r.stdout, openai.report()):
         assert "OpenAI tried to refute what Claude Code found" in text
         assert "Finding 1: **confirmed**. reason 1" in text and "Finding 2: **refuted**. reason 2" in text
+    assert "OpenAI is now trying to refute the findings." in r.stdout.splitlines()  # the dashboard needs it whole
     assert r.stdout.index("at most about $0.") < r.stdout.index("OpenAI used 9,000 input and 1,000 output tokens, about $0.028.")
     look, ask = openai.calls
     assert look["path"] == f"/models/{api_rival.MODEL}" and ask["path"] == "/responses"

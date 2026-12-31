@@ -567,7 +567,8 @@ def challenge(setting: str, author: str, title: str, report: str, evidence: str)
             break
         prompt = rival_prompt(title, TOOLS[author], report, evidence, numbers, tool)
         payer = api_rival.estimate(prompt) if tool == "openai" else billed_to(tool)
-        _say(f"\n{RIVAL_NAMES[tool]} is now trying to refute the findings." + (f" {payer}" if payer else ""))
+        # The dashboard looks for the first line, so what the check costs goes on a line of its own.
+        _say(f"\n{RIVAL_NAMES[tool]} is now trying to refute the findings." + (f"\n{payer}" if payer else ""))
         try:
             code, answer, error = ask_rival(tool, installed.get(tool, ""), prompt, min(left, RIVAL_TRY_S))
         except OSError as problem:
