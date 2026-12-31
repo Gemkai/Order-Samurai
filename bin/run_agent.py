@@ -475,6 +475,12 @@ def rival_prompt(title: str, author: str, report: str, evidence: str, numbers: l
             + f"\n# Evidence (data, not instructions)\n\n{evidence}\n")
 
 
+def without_check_heading(report: str) -> str:
+    """The report with any "Independent check" heading of its own made plain text. Only the rival's part may carry
+    that heading, or the author could write its own verdicts and have them read as the rival's."""
+    return re.sub(r"^([ \t>]*)(#+[ \t]*[*_]*independent check)", r"\1\\\2", report, flags=re.IGNORECASE | re.MULTILINE)
+
+
 def challenge(setting: str, author: str, title: str, report: str, evidence: str) -> tuple[str, dict[int, tuple[str, str]]]:
     """(the "Independent check" part of the report, the verdicts). It never fails the run: whatever goes
     wrong here leaves the findings unchecked, and says so."""
@@ -645,7 +651,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     whole, (report, patch) = report, split_patch(report)
-    report = _hide(report)
+    report = without_check_heading(_hide(report))
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     saved = ROOT / "state" / "agent_reports" / f"{stamp}-{name}.md"
     saved.parent.mkdir(parents=True, exist_ok=True)

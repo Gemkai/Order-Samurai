@@ -313,12 +313,12 @@ You should see `Order Samurai — PRO tier` with your machine name and activatio
   a git checkout; the standard download is not one, so there use the patch as a guide. The
   Security pillar's agents are in Free.
 - **The rival**: a second tool from another company tries to refute each finding in an agent's
-  report and marks it confirmed, refuted or suspect. It is off until you run
-  `samurai agents rival auto` (or name one tool), because the report and its evidence then also
-  go to that second provider, under your own account and quota. It needs two of the four tools,
-  both signed in. With only one, or when the rival fails, the report says "No independent check".
-  A patch whose finding was refuted is kept next to the report instead of in your review queue.
-  `samurai agents rival off` stops it.
+  report and marks it confirmed, refuted or suspect. It is off until you run `samurai agents
+  rival auto` (or name one tool) or on the dashboard's Overview, because the report and its
+  evidence then also go to that second provider, under your own account and quota. It needs
+  two of the four tools, both signed in. With only one, or when the rival fails, the report
+  says "No independent check". A patch whose finding was refuted is kept next to the report
+  instead of in your review queue. `samurai agents rival off` stops it.
 - **Bow, Brush and Arts pillars** and the full report history: open the dashboard (Part 1).
 - **Repair review**: inspect staged patches and their validation evidence before explicitly
   approving and applying a change. A Pro license does not authorize
