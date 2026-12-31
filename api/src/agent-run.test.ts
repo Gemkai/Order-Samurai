@@ -22,7 +22,7 @@ describe('dashboard agent runs', () => {
 
 describe('the rival', () => {
   it('accepts only the known settings', () => {
-    expect(['auto', 'grok', 'off'].every(isRivalSetting)).toBe(true)
+    expect(['auto', 'grok', 'openai', 'off'].every(isRivalSetting)).toBe(true)
     expect([undefined, '', 'gpt', 'auto --rival=off', ['auto']].some(isRivalSetting)).toBe(false)
   })
 

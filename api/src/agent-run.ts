@@ -10,7 +10,7 @@ export function agentRunArgs(command: string, scope?: string): string[] {
   return scope ? [...args, `--scope=${scope}`] : args
 }
 
-const RIVAL_SETTINGS = ['auto', 'claude', 'codex', 'gemini', 'grok', 'off']
+const RIVAL_SETTINGS = ['auto', 'claude', 'codex', 'gemini', 'grok', 'openai', 'off']
 export const isRivalSetting = (value: unknown): value is string =>
   typeof value === 'string' && RIVAL_SETTINGS.includes(value)
 
