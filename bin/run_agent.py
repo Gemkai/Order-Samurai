@@ -486,16 +486,16 @@ def rival_prompt(title: str, author: str, report: str, evidence: str, numbers: l
 
 
 def run_rival(tool: str, binary: str, prompt: str, numbers: list[int], limit: float) -> tuple[int, str, str]:
-    """run_tool, but Grok Build, which can go on reading until the time is up, is then stopped and asked for its
-    answer in the same session. The other tools run without a saved session, so they get the whole time at once."""
+    """run_tool, but Grok Build, which can go on reading until the time is up or stop without an answer, is then asked
+    for it in the same session. The other tools run without a saved session, so they get the whole time at once."""
     if tool != "grok":
         return run_tool(tool, binary, prompt, limit)
     session = str(uuid.uuid4())
     effort = ("--reasoning-effort", "medium")
     finish = min(RIVAL_FINISH_S, limit / 3)
     code, answer, error = run_tool(tool, binary, prompt, limit - finish, extra=(*effort, "--session-id", session))
-    if code == 0 or not error.startswith(NO_ANSWER):
-        return code, answer, error
+    if parse_verdicts(answer, numbers) if code == 0 else not error.startswith(NO_ANSWER):
+        return code, answer, error  # it answered, or it failed for a reason that asking again won't change
     code, answer, error = run_tool(tool, binary, RIVAL_FINISH.format(numbers=", ".join(map(str, numbers))), finish,
                                    extra=(*effort, "--resume", session))
     return code, answer, f"{NO_ANSWER} {limit / 60:.0f} minutes" if error.startswith(NO_ANSWER) else error
