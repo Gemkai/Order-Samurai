@@ -108,7 +108,8 @@ describe("AgentReportView", () => {
 
   it("shows no label without a rival, and never runs markup from the report", () => {
     const shown = html("<script>alert(1)</script>", SAVED)
-    expect(shown).not.toMatch(/audit-pill|<script>/)
+    expect(shown).not.toContain("audit-pill")
+    expect(shown).not.toContain("<script>")
     expect(shown).toContain("&lt;script&gt;")
   })
 })
