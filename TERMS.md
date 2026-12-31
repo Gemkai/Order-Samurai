@@ -1,6 +1,6 @@
 # Order Samurai — Terms of Service & End User License Agreement (EULA)
 
-*Effective Date: July 20, 2026*
+*Effective Date: December 31, 2026*
 
 Welcome to **Order Samurai** ("Service", "Software", "We", "Us"). By installing, downloading, accessing, or using Order Samurai, you agree to be bound by these Terms of Service and End User License Agreement ("Terms").
 
@@ -12,6 +12,8 @@ Order Samurai operates under a dual-tier distribution model:
 
 1. **Open Source Core (OSS Core)**: Licensed under the Apache License 2.0. Includes the scoring engines, the Security pillar dashboard, CLI security hooks (PreToolUse / PostToolUse), and basic alerting capabilities.
 2. **Order Samurai Pro (Commercial Tier)**: Commercial software licensed per user on a lifetime basis ($199 one-time purchase). Includes the Bow, Brush and Arts pillar dashboards, full report history, and offline perpetual license key activation.
+
+Products and services sold separately, such as compliance evidence packs, framework mappings, readiness reviews or consulting, are not part of either tier. They have their own price and terms.
 
 ---
 
@@ -28,7 +30,7 @@ We want you to be completely satisfied with Order Samurai Pro.
 ## 3. License Grant & Restrictions
 
 ### 3.1 Pro Perpetual License
-Subject to payment of the applicable $199 fee, We grant you a perpetual, non-exclusive, non-transferable, worldwide license to install and run Order Samurai Pro on your developer devices.
+Subject to payment of the applicable $199 fee, We grant you a perpetual, non-exclusive, non-transferable, worldwide license to install and run Order Samurai Pro on your developer devices. The license includes all minor and major updates to Order Samurai Pro, but not products or services sold separately (Section 1).
 
 Each Pro license key can be activated on up to three (3) of your developer devices. Every successful activation uses one seat, including re-activating the same device after a reinstall; deactivating a device does not free its seat. To reset the count after replacing a device, email `support@agentica-llc.biz` with your purchase receipt.
 

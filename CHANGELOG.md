@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The license and terms say what Pro covers. It keeps every update to the Pro tier for life; products and services sold separately, such as compliance evidence packs, have their own price and terms.
 - The agents number their findings. The dashboard stops a run after 15 minutes instead of 5, to leave time for the rival.
 
 ### Fixed
