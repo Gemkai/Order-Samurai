@@ -9,7 +9,7 @@ import path from 'path'
 import { ORDER_SAMURAI_ROOT, GOVERNANCE_ROOT, WID_PAYLOAD_PATH, VERDICT_RECORD_SCHEMA_PATH } from './state.js'
 import { ReflexEngine, checkWarnOnly, type ReflexEntry } from './reflex-engine.js'
 import { resolvePythonBin } from './python-bin.js'
-import { agentRunArgs } from './agent-run.js'
+import { agentRunArgs, isRivalSetting, lineBuffer, runRival } from './agent-run.js'
 import { createVersionHandler } from './version.js'
 import type { RoninStatus, ServerMsg, ClientMsg, VerdictRecord } from './types.js'
 
@@ -158,15 +158,12 @@ function spawnExec(command: string, scope?: string): void {
   }, EXEC_TIMEOUT_MS)
 
   let outputBuffer = ''
-  const handleData = (data: Buffer) => {
-    const chunk = data.toString()
-    outputBuffer += chunk
-    chunk.split('\n')
-      .filter(l => l.trim())
-      .forEach(line => broadcast({ type: 'exec_output', line: line.slice(0, 4000) }))
-  }
-  child.stdout?.on('data', handleData)
-  child.stderr?.on('data', handleData)
+  const streams = [child.stdout, child.stderr].map((stream) => {
+    const lines = lineBuffer((line) => broadcast({ type: 'exec_output', line: line.slice(0, 4000) }))
+    stream?.setEncoding('utf8')
+    stream?.on('data', (chunk: string) => { outputBuffer += chunk; lines.push(chunk) })
+    return lines
+  })
 
   child.on('close', (code) => {
     clearTimeout(killTimer)
@@ -175,6 +172,7 @@ function spawnExec(command: string, scope?: string): void {
     else return  // superseded by a newer run — don't stomp its status broadcasts
     if (settled) return
     settled = true
+    streams.forEach((lines) => lines.end())
 
     const isLimit = code !== 0 && /5-hour limit|weekly limit|quota exceeded|limit reached|rate limit/i.test(outputBuffer)
     if (isLimit) {
@@ -304,6 +302,26 @@ reflexEngine.on('auto_reflex_skipped', (data: { reflex_id: string; reason: strin
 // ── REST API ──────────────────────────────────────────────────────────────────
 // Intentionally public: this read-only route reveals only version strings.
 app.get('/api/version', createVersionHandler(ORDER_SAMURAI_ROOT))
+
+// The rival: a second tool that tries to refute an agent's findings (Pro, off until turned on).
+app.get('/api/agents/rival', requireLocalTrusted, async (_req, res) => {
+  const { code, stdout } = await runRival('--rival-status')
+  try {
+    if (code !== 0) throw new Error('failed')
+    res.json(JSON.parse(stdout))
+  } catch {
+    res.status(500).json({ error: 'the rival setting could not be read' })
+  }
+})
+
+app.post('/api/agents/rival', requireLocalTrusted, async (req, res) => {
+  const setting = (req.body as { setting?: unknown } | undefined)?.setting
+  if (!isRivalSetting(setting)) return res.status(400).json({ error: 'unknown rival setting' })
+  const { code, stderr } = await runRival(`--rival=${setting}`)
+  if (code === 2) return res.status(403).json({ error: stderr.trim() })
+  if (code !== 0) return res.status(500).json({ error: 'the rival setting could not be saved' })
+  return res.json({ setting })
+})
 
 app.get('/api/health', (_req, res) => {
   res.json({

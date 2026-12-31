@@ -177,3 +177,13 @@ def test_the_seeded_check_shows_no_answer_and_no_searchable_name():
         rows = rival_check.disguise((case / "evidence.jsonl").read_text())
         shown = rival_check.report_for(finding) + rival_check.background(finding, rows) + rows
         assert "Synthetic_" not in shown and "expected" not in shown and case.name not in shown
+
+
+def test_the_dashboard_reads_the_same_setting_and_words(duel):
+    duel.turn("auto")
+    status = json.loads(duel.run("--rival-status").stdout)
+    assert (status["pro"], status["setting"], status["installed"]) == (True, "auto", ["claude"])
+    assert "second one" in status["problems"]["auto"] and "No `grok`" in status["problems"]["grok"]
+    duel.rival("codex")
+    status = json.loads(duel.run("--rival-status").stdout)
+    assert status["problems"]["auto"] == "" and status["notices"]["codex"] in duel.turn("codex").stdout
