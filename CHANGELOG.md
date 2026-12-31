@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Seven of the dashboard's checks, including the one for leaked secrets, crashed at the start in every installed copy, because they looked for the product's own code one folder too high. An agent that ran one got the error message instead of a result.
+- The secret scan skipped `config/`, `execution/` and `scouts/` in every installed copy, because it looked for them in a folder that only exists in the private repository. It now scans them, and counts only the folders it found.
 - Grok Build no longer starts the MCP servers from your Claude, Cursor or Codex setup when it runs as an agent.
 - The agents start in Codex 0.166. They passed `--web-search`, which that version rejects, so every Codex run failed there.
 

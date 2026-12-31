@@ -106,7 +106,21 @@ def test_a_rival_that_hangs_is_stopped_and_the_report_stays(duel, monkeypatch, t
     monkeypatch.setattr(run_agent, "installed_tools", lambda: {"codex": str(duel.home / "path/codex")})
     monkeypatch.setattr(run_agent, "RIVAL_TRY_S", 0.5)
     text, found = run_agent.challenge("codex", "claude", "Security", FINDINGS, "")
-    assert not found and "No independent check" in text and "Codex did not finish the check: no answer within" in text
+    assert not found and "No independent check" in text and "Codex gave no answer within" in text
+
+
+def test_grok_is_stopped_while_it_reads_and_asked_for_its_answer(duel, monkeypatch):
+    """It keeps its session, so what it read is not lost. Twice it read until the time was up and answered nothing."""
+    duel.rival("grok", answer=verdicts((1, "confirmed"), (2, "suspect")), body=(
+        "import time\nopen(box / 'grok.calls', 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n"
+        "if '--resume' not in sys.argv: time.sleep(30)"))
+    monkeypatch.setattr(run_agent, "installed_tools", lambda: {"grok": str(duel.home / "path/grok")})
+    monkeypatch.setattr(run_agent, "RIVAL_TRY_S", 6)
+    text, found = run_agent.challenge("grok", "claude", "Security", FINDINGS, "")
+    assert found == {1: ("confirmed", "reason 1"), 2: ("suspect", "reason 2")}, text
+    first, second = map(json.loads, (duel.home / "grok.calls").read_text().splitlines())
+    assert first[first.index("--session-id") + 1] == second[second.index("--resume") + 1]
+    assert "read_file,list_dir,grep" in second and "search_tool,use_tool" in second  # still held to reading
 
 
 def test_a_run_stopped_during_the_check_keeps_the_report_as_unchecked(duel):

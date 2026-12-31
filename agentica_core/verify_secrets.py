@@ -109,6 +109,8 @@ def _default_roots() -> list[Path]:
     governance = _THIS.parents[1]            # Governance
     agentica = governance.parent             # Agentica OS
     os_repo = governance / "Order Samurai"
+    if not os_repo.is_dir():                 # an installed copy: those folders sit at the top
+        os_repo = governance
     # Data is scoped to telemetry + reports — the surfaces OUR pipelines write,
     # where a leaked secret would be ours. Ingest categories (Data/<cat>/raw/)
     # hold scraped third-party content whose embedded token-shaped strings are
@@ -116,7 +118,7 @@ def _default_roots() -> list[Path]:
     # Secrets_Detected breached and burned 5 no-op /security-* fires
     # (SENSEI-7, 2026-07-26). This also matches the module docstring, which
     # always said "Data telemetry" — the implementation over-scanned.
-    return [
+    roots = [
         governance / "agentica_core",
         governance / "api" / "src",
         governance / "dashboard-ui" / "src",
@@ -133,15 +135,15 @@ def _default_roots() -> list[Path]:
         agentica / "Data" / "telemetry",
         agentica / "Data" / "reports",
     ]
+    return list(dict.fromkeys(roots))        # bin is named twice in an installed copy
 
 
 def run_checks(roots: list[Path] | None = None) -> list[VerifierResult]:
     roots = roots if roots is not None else _default_roots()
     results: list[VerifierResult] = []
     all_findings: list[dict] = []
+    roots = [root for root in roots if root.exists()]
     for root in roots:
-        if not root.exists():
-            continue
         all_findings.extend(scan_path(root))
 
     if not all_findings:

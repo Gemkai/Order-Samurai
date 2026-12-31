@@ -111,8 +111,8 @@ describe("AgentReportView", () => {
       "- Finding 1: **suspect**. See `client.ts`, 2 * 3 ** 4.")
     expect(shown).toContain("Rival: See <code>client.ts</code>, 2 * 3 ** 4.")
     const listed = renderToStaticMarkup(createElement(AgentReportView, { report: parseAgentReport(
-      ["## Findings", "### 1. `a.ts`", "**Real.** Two:", "- one", "  - two"])! }))
-    expect(listed).toContain("<strong>Real.</strong> Two:\n\u2022 one\n  \u2022 two")
+      ["## Findings", "### 1. `a.ts`", "**Real.** Two:", "- one", "  - two", "**In `b.ts`:** x"])! }))
+    expect(listed).toContain("<strong>Real.</strong> Two:\n\u2022 one\n  \u2022 two\n<strong>In <code>b.ts</code>:</strong> x")
   })
 
   it("shows no label without a rival, and never runs markup from the report", () => {
